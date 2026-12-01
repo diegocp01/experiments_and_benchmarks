@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Slow-Motion Melted Chocolate &amp; Fresh Strawberries</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070505;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas.dragging {
+    cursor: grabbing;
+  }
+  #hud {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(12, 9, 8, 0.52);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 240, 228, 0.11);
+    color: rgba(255, 246, 238, 0.78);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+    white-space: nowrap;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  }
+  #hud.dimmed {
+    opacity: 0.0;
+  }
+  #error-msg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: #0c0807;
+    color: #f3e6dd;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="hud">Drag to orbit 360° &nbsp;·&nbsp; Scroll or pinch to zoom</div>
+<div id="error-msg"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('glcanvas');
+  const hud = document.getElementById('hud');
+  const errorBox = document.getElementById('error-msg');
+
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    depth: false,
+    stencil: false,
+    alpha: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: false
+  });
+
+  if (!gl) {
+    errorBox.style.display = 'flex';
+    errorBox.textContent = 'WebGL 2 is required to view this real-time scene.';
+    return;
+  }
+
+  const extColorBufferFloat = gl.getExtension('EXT_color_buffer_float');
+  const extFloatLinear = gl.getExtension('OES_texture_float_linear');
+  const useHDRFBO = Boolean(extColorBufferFloat);
+
+  // ============================================================================
+  // Exact JS-side Strawberry Placement & Lobe-Matched Pendant Drip Anchors
+  // ============================================================================
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function mix(a, b, t) { return a + (b - a) * t; }
+
+  function plateTopY(r) {
+    const well = 0.032 * Math.pow(clamp(r / 1.95, 0, 1), 2.0);
+    const rimT = smoothstep(1.88, 3.35, r);
+    const rim = 0.315 * rimT * rimT * (1.18 - 0.18 * rimT);
+    return well + rim;
+  }
+
+  function makeWorldToLocalMat3(yaw, pitch, roll) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const cr = Math.cos(roll), sr = Math.sin(roll);
+
+    const rx0x = cr, rx0y = cp * sr, rx0z = sp * sr;
+    const rx1x = -sr, rx1y = cp * cr, rx1z = sp * cr;
+    const rx2x = 0, rx2y = -sp, rx2z = cp;
+
+    const l2w = [
+      cy * rx0x + sy * rx0z,
+      rx0y,
+      -sy * rx0x + cy * rx0z,
+      cy * rx1x + sy * rx1z,
+      rx1y,
+      -sy * rx1x + cy * rx1z,
+      cy * rx2x + sy * rx2z,
+      rx2y,
+      -sy * rx2x + cy * rx2z
+    ];
+
+    return {
+      w2l: new Float32Array([
+        l2w[0], l2w[3], l2w[6],
+        l2w[1], l2w[4], l2w[7],
+        l2w[2], l2w[5], l2w[8]
+      ]),
+      l2w
+    };
+  }
+
+  function localToWorldDir(l2w, lx, ly, lz) {
+    return [
+      l2w[0] * lx + l2w[3] * ly + l2w[6] * lz,
+      l2w[1] * lx + l2w[4] * ly + l2w[7] * lz,
+      l2w[2] * lx + l2w[5] * ly + l2w[8] * lz
+    ];
+  }
+
+  function approxBerryRadius(ly, theta, phase) {
+    let r = 0.0;
+    if (ly < -0.39) {
+      const dy = ly + 0.39;
+      r = Math.sqrt(Math.max(0, 0.135 * 0.135 - dy * dy));
+    } else if (ly > 0.15) {
+      const dy = ly - 0.15;
+      r = Math.sqrt(Math.max(0, 0.415 * 0.415 - dy * dy));
+    } else {
+      const t = (ly + 0.39) / 0.54;
+      r = mix(0.135, 0.415, t) + 0.026 * Math.sin(Math.PI * t);
+    }
+    const lobe = 1.0 + 0.032 * Math.cos(3.0 * theta + phase) + 0.018 * Math.sin(2.0 * theta - phase * 1.7);
+    return r * lobe;
+  }
+
+  // 5 Strawberries in a natural cluster: leafy calyxes facing cleanly outward/sideways,
+  // plump crimson shoulders nestled under the pouring chocolate ribbon!
+  const rawBerries = [
+    // 0: Hero central strawberry, tilted (~66 deg) so its green calyx emerges cleanly on the upper-left-back
+    //    without clipping through the top dome, while its plump crimson belly faces front-up under the pour!
+    [-0.03, -0.02, 1.15, -1.45,  1.16,  0.08, 0.4, 0.085],
+    // 1: Front-left strawberry, calyx facing outer-left, plump crimson cheek facing front/center
+    [-0.68,  0.44, 1.00, -1.95,  1.28,  0.20, 1.9, 0.000],
+    // 2: Front-right strawberry, calyx facing outer-right-front, inner belly near Hero
+    [ 0.62,  0.34, 1.03,  1.15,  1.25, -0.18, 3.5, 0.000],
+    // 3: Back-left strawberry, calyx facing rear-left, inner shoulder catching chocolate overflow
+    [-0.42, -0.66, 0.96, -2.55,  1.18,  0.15, 4.8, 0.000],
+    // 4: Back-right fresh accent strawberry resting on white porcelain, base nestled in glossy pool
+    [ 0.54, -0.62, 0.92,  2.25,  1.30, -0.22, 2.7, 0.000]
+  ];
+
+  const berryCenters = new Float32Array(5 * 4);
+  const berryRotations = new Float32Array(5 * 9);
+  const berryPhases = new Float32Array(5);
+  const berryMeta = [];
+
+  for (let i = 0; i < 5; i++) {
+    const [bx, bz, scale, yaw, pitch, roll, phase, extraLift] = rawBerries[i];
+    const { w2l, l2w } = makeWorldToLocalMat3(yaw, pitch, roll);
+
+    let maxPenetration = -1e9;
+    let maxWorldY = -1e9;
+    let minWorldY = 1e9;
+
+    for (let yi = 0; yi <= 40; yi++) {
+      const ly = mix(-0.524, 0.56, yi / 40);
+      for (let ti = 0; ti < 36; ti++) {
+        const th = (ti / 36) * Math.PI * 2;
+        const lr = approxBerryRadius(ly, th, phase);
+        const lx = lr * Math.cos(th) + 0.032 * ly * ly;
+        const lz = lr * Math.sin(th);
+        const [wxOff, wyOff, wzOff] = localToWorldDir(l2w, lx * scale, ly * scale, lz * scale);
+        const wx = bx + wxOff;
+        const wz = bz + wzOff;
+        const pY = plateTopY(Math.hypot(wx, wz));
+        const neededCenterY = pY - wyOff;
+        if (neededCenterY > maxPenetration) maxPenetration = neededCenterY;
+      }
+    }
+
+    const by = maxPenetration - 0.006 + extraLift;
+    for (let yi = 0; yi <= 30; yi++) {
+      const ly = mix(-0.52, 0.54, yi / 30);
+      for (let ti = 0; ti < 24; ti++) {
+        const th = (ti / 24) * Math.PI * 2;
+        const lr = approxBerryRadius(ly, th, phase);
+        const [ox, oy, oz] = localToWorldDir(l2w, (lr * Math.cos(th) + 0.032 * ly * ly) * scale, ly * scale, lr * Math.sin(th) * scale);
+        maxWorldY = Math.max(maxWorldY, by + oy);
+        minWorldY = Math.min(minWorldY, by + oy);
+      }
+    }
+
+    berryCenters[i * 4 + 0] = bx;
+    berryCenters[i * 4 + 1] = by;
+    berryCenters[i * 4 + 2] = bz;
+    berryCenters[i * 4 + 3] = scale;
+
+    berryRotations.set(w2l, i * 9);
+    berryPhases[i] = phase;
+    berryMeta.push({ bx, by, bz, scale, w2l, l2w, phase, minWorldY, maxWorldY });
+  }
+
+  // Exact world-angle lobe function matching GLSL finger lobes (all away from calyx shields!)
+  const berryDripLobeAngles = [
+    // Berry 0 (Hero): 3 prominent hanging finger lobes (front-center, front-right, front-left)
+    [0,  1.42, 11.2, 0.34, 0.28],
+    [0,  0.55, 14.4, 0.68, 0.30],
+    [0,  2.25, 12.8, 0.12, 0.31],
+    // Berry 1 (Front-left): 2 finger lobes on front-inner & front cheek (away from outer-left calyx)
+    [1,  0.65, 13.4, 0.48, 0.31],
+    [1,  1.42, 15.6, 0.82, 0.33],
+    // Berry 2 (Front-right): 2 finger lobes on front-left & inner-front cheek (well away from right calyx!)
+    [2,  1.92, 12.0, 0.32, 0.28],
+    [2,  2.55, 15.0, 0.68, 0.32],
+    // Berry 3 (Back-left): rear-side finger lobe
+    [3, -1.55, 13.8, 0.44, 0.30]
+  ];
+
+  // Find exact cheek point on berry `bi` at world azimuth `wAngTarget` right inside the lobe tip `lobeTipY`!
+  function findCheekOverhangAtAngle(bi, wAngTarget, lobeTipY) {
+    const bm = berryMeta[bi];
+    const dirX = Math.cos(wAngTarget);
+    const dirZ = Math.sin(wAngTarget);
+    let bestPt = [bm.bx + 0.3 * dirX, lobeTipY + 0.03, bm.bz + 0.3 * dirZ];
+    let bestScore = -1e9;
+
+    for (let yi = 1; yi <= 38; yi++) {
+      const ly = mix(-0.51, 0.14, yi / 39); // strictly away from upper calyx collar (ly <= 0.14)!
+      for (let ti = 0; ti < 72; ti++) {
+        const th = (ti / 72) * Math.PI * 2;
+        const lr = approxBerryRadius(ly, th, bm.phase) + 0.020;
+        const lx = lr * Math.cos(th) + 0.032 * ly * ly;
+        const lz = lr * Math.sin(th);
+        const [ox, oy, oz] = localToWorldDir(bm.l2w, lx * bm.scale, ly * bm.scale, lz * bm.scale);
+        const rHoriz = Math.hypot(ox, oz) || 1e-4;
+        const align = (ox * dirX + oz * dirZ) / rHoriz;
+        if (align < 0.965) continue;
+
+        const wx = bm.bx + ox;
+        const wy = bm.by + oy;
+        const wz = bm.bz + oz;
+        const floorY = plateTopY(Math.hypot(wx, wz)) + 0.045;
+        if (wy < floorY + 0.08) continue;
+
+        // Match right inside the tip of the hanging chocolate lobe (lobeTipY + 0.035)
+        const targetY = lobeTipY + 0.035;
+        const score = rHoriz * 0.8 - Math.abs(wy - targetY) * 3.2;
+        if (score > bestScore) {
+          bestScore = score;
+          bestPt = [wx, wy, wz];
+        }
+      }
+    }
+    const floorY = plateTopY(Math.hypot(bestPt[0], bestPt[2])) + 0.042;
+    return { pt: bestPt, floorY };
+  }
+
+  const dripAnchors = new Float32Array(8 * 4);
+  const dripParams  = new Float32Array(8 * 4);
+
+  for (let k = 0; k < 8; k++) {
+    const [bi, wAng, period, pOff, lobeTipY] = berryDripLobeAngles[k];
+    const { pt, floorY } = findCheekOverhangAtAngle(bi, wAng, lobeTipY);
+    dripAnchors[k * 4 + 0] = pt[0];
+    dripAnchors[k * 4 + 1] = pt[1];
+    dripAnchors[k * 4 + 2] = pt[2];
+    dripAnchors[k * 4 + 3] = floorY;
+
+    dripParams[k * 4 + 0] = bi;
+    dripParams[k * 4 + 1] = wAng;
+    dripParams[k * 4 + 2] = period;
+    dripParams[k * 4 + 3] = pOff;
+  }
+
+  // ============================================================================
+  // Shaders
+  // ============================================================================
+  const fullscreenVS = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    vUv = pos;
+    gl_Position = vec4(pos * 2.0 - 1.0, 0.0, 1.0);
+  }`;
+
+  const sceneFS = `#version 300 es
+  precision highp float;
+
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform vec3 uCamPos;
+  uniform mat3 uCamMat;
+  uniform float uFocalLength;
+  uniform float uFocusDist;
+
+  uniform vec4 uBerryCenter[5];
+  uniform mat3 uBerryRot[5];
+  uniform float uBerryPhase[5];
+
+  uniform vec4 uDripAnchor[8];
+  uniform vec4 uDripParam[8];
+
+  const float PI = 3.14159265359;
+  const float TAU = 6.28318530718;
+
+  const float MAT_TABLE = 1.0;
+  const float MAT_PLATE = 2.0;
+  const float MAT_BERRY = 3.0;
+  const float MAT_SEED  = 4.0;
+  const float MAT_LEAF  = 5.0;
+  const float MAT_CHOC  = 6.0;
+
+  float smin(float a, float b, float k) {
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+  }
+
+  float smax(float a, float b, float k) {
+    return -smin(-a, -b, k);
+  }
+
+  float sq(float x) {
+    return x * x;
+  }
+
+  float safePow(float x, float y) {
+    return pow(max(x, 1e-6), y);
+  }
+
+  float safeAtan(float y, float x) {
+    return (abs(x) + abs(y) > 1e-7) ? atan(y, x) : 0.0;
+  }
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float noise2D(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash12(i);
+    float b = hash12(i + vec2(1.0, 0.0));
+    float c = hash12(i + vec2(0.0, 1.0));
+    float d = hash12(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float sdUnevenCapsule2D(vec2 p, float r1, float r2, float h) {
+    p.x = abs(p.x);
+    float b = (r1 - r2) / h;
+    float a = sqrt(max(1.0 - b * b, 1e-5));
+    float k = dot(p, vec2(-b, a));
+    if (k < 0.0) return length(p) - r1;
+    if (k > a * h) return length(p - vec2(0.0, h)) - r2;
+    return dot(p, vec2(a, b)) - r1;
+  }
+
+  float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+    vec3 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    return length(pa - ba * h) - r;
+  }
+
+  float sdTaperedCapsule(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+    vec3 pa = p - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    return length(pa - ba * h) - mix(ra, rb, h);
+  }
+
+  float plateSurfaceY(float r) {
+    float well = 0.032 * sq(clamp(r / 1.95, 0.0, 1.0));
+    float rimT = smoothstep(1.88, 3.35, r);
+    float rim = 0.315 * rimT * rimT * (1.18 - 0.18 * rimT);
+    return well + rim;
+  }
+
+  // Smooth C1 Porcelain Plate SDF (zero bounding discontinuities!)
+  float sdPlateOnly(vec3 p) {
+    float r = length(p.xz);
+    float topY = plateSurfaceY(min(r, 3.45));
+    float footBump = 0.095 * exp(-sq((r - 1.72) / 0.14));
+    float baseDrop = 0.135 * (1.0 - smoothstep(1.72, 2.35, r));
+    float thick = 0.072 + baseDrop + footBump;
+    float botY = topY - thick;
+    float midY = 0.5 * (topY + botY);
+    float halfH = 0.5 * (topY - botY);
+
+    float radialOut = r - 3.35;
+    if (radialOut > 0.0) {
+      return length(vec2(radialOut, p.y - midY)) - halfH;
+    }
+    return max(radialOut, abs(p.y - midY) - halfH);
+  }
+
+  vec2 mapPlateAndTable(vec3 p) {
+    float dTable = p.y + 0.26;
+    float dPlate = sdPlateOnly(p);
+    return (dTable < dPlate) ? vec2(dTable, MAT_TABLE) : vec2(dPlate, MAT_PLATE);
+  }
+
+  float sdBerryMacroLocal(vec3 q, float phase, out float outTheta, out float outLobe) {
+    vec3 p = q;
+    p.x += 0.032 * p.y * p.y;
+    outTheta = safeAtan(p.z, p.x);
+    outLobe = 1.0 + 0.032 * cos(3.0 * outTheta + phase) + 0.018 * sin(2.0 * outTheta - phase * 1.7);
+
+    float r = length(p.xz) / outLobe;
+    float d = sdUnevenCapsule2D(vec2(r, p.y + 0.39), 0.135, 0.415, 0.54);
+
+    float midT = clamp((p.y + 0.39) / 0.54, 0.0, 1.0);
+    d -= 0.024 * sin(PI * midT) * exp(-max(d, 0.0) * 4.0);
+
+    float dCrownDimple = length(vec3(p.x, (p.y - 0.61) * 1.4, p.z)) - 0.145;
+    d = smax(d, -dCrownDimple, 0.065);
+
+    return d * 0.95;
+  }
+
+  vec2 applyStrawberrySeedsAndDimples(vec3 q, float dMacro, float scale) {
+    vec3 p = q;
+    p.x += 0.032 * p.y * p.y;
+
+    float crownFade = 1.0 - smoothstep(0.43, 0.53, p.y);
+    if (crownFade <= 0.005) return vec2(dMacro * scale, MAT_BERRY);
+
+    float u = safeAtan(p.z, p.x) / TAU;
+    float yn = clamp((p.y + 0.53) / 1.07, 0.001, 0.999);
+    float v = safePow(yn, 0.78) * 1.08;
+
+    vec2 lat = vec2(16.0 * u + 10.0 * v, -10.0 * u + 16.0 * v);
+    vec2 cellCenter = floor(lat) + 0.5;
+    vec2 f = lat - cellCenter;
+
+    const vec2 dirV = vec2(10.0, 16.0) * 0.052999894;
+    const vec2 dirU = vec2(16.0, -10.0) * 0.052999894;
+
+    float localAlong = dot(f, dirV);
+    float localAcross = dot(f, dirU);
+
+    float rSurf = max(length(p.xz), 0.045);
+    float cellPhysU = (TAU * rSurf) / 18.868;
+    float cellPhysV = 1.07 / 18.868;
+
+    vec2 tang = vec2(localAcross * cellPhysU, localAlong * cellPhysV);
+
+    float tearTaper = 1.0 - 0.30 * clamp(tang.y / 0.018, -1.0, 1.0);
+    vec2 pitCoord = vec2(tang.x / max(tearTaper, 0.52), tang.y * 0.76);
+    float rPit = length(pitCoord);
+
+    float pitRadius = 0.0180;
+    float tPit = clamp(1.0 - (rPit * rPit) / (pitRadius * pitRadius), 0.0, 1.0);
+    float rimSwell = 0.0026 * exp(-sq((rPit - pitRadius * 1.05) / 0.0075));
+    float microSkin = 0.00028 * (noise2D(lat * 3.7) - 0.5);
+    float pitDepth = (0.0122 * tPit * tPit - rimSwell + microSkin) * crownFade;
+
+    float dFlesh = (dMacro + pitDepth) * scale;
+
+    if (rPit < 0.0145 && crownFade > 0.14) {
+      float seedTaper = max(1.0 - 0.38 * clamp(tang.y / 0.010, -1.0, 1.0), 0.42);
+      vec2 seedXY = vec2(tang.x / seedTaper, (tang.y + 0.0014) * 0.65);
+      float seedCenterNormal = -0.0062 * crownFade;
+      float dSeedLocal = length(vec3(seedXY, dMacro - seedCenterNormal)) - 0.0069 * crownFade;
+      float dSeed = dSeedLocal * scale;
+      if (dSeed < dFlesh) {
+        return vec2(dSeed, MAT_SEED);
+      }
+    }
+
+    return vec2(dFlesh, MAT_BERRY);
+  }
+
+  float sdCalyxLocal(vec3 q, float phase, bool detail) {
+    vec3 crown = q - vec3(0.016, 0.50, 0.0);
+    float dBound = length(crown) - 0.52;
+    if (dBound > 0.08) return dBound;
+
+    vec3 stemP = crown - vec3(0.0, 0.01, 0.0);
+    stemP.x -= 0.22 * stemP.y * stemP.y;
+    stemP.z += 0.12 * stemP.y;
+    float dStem = sdTaperedCapsule(stemP, vec3(0.0, -0.02, 0.0), vec3(0.035, 0.23, -0.025), 0.025, 0.017);
+
+    float r = length(crown.xz);
+    float ang = safeAtan(crown.z, crown.x);
+
+    float dLeaves = 1e5;
+    for (int w = 0; w < 2; w++) {
+      float fw = float(w);
+      const float nBlades = 6.0;
+      const float sector = TAU / nBlades;
+      float aOff = phase + fw * (sector * 0.5) + 0.06 * sin(3.0 * ang + fw * 1.7);
+      float shifted = ang + aOff;
+      float localA = mod(shifted + 0.5 * sector, sector) - 0.5 * sector;
+
+      float leafIdx = mod(floor((shifted + 0.5 * sector) / sector), nBlades);
+      float lenVar = 0.36 + 0.055 * sin(leafIdx * 2.4 + phase + fw * 1.9) - fw * 0.05;
+      float tR = clamp(r / lenVar, 0.0, 1.35);
+
+      float archLift = mix(0.035, 0.075, fw);
+      float leafY = 0.030 + archLift * sin(tR * 2.1) - 0.125 * tR * tR + 0.115 * safePow(max(tR - 0.52, 0.0), 1.85);
+
+      float serrate = detail ? (1.0 + 0.07 * sin(tR * 24.0) * smoothstep(0.2, 0.85, tR)) : 1.0;
+      float tc = clamp(tR, 0.0, 1.0);
+      float profileW = sin(PI * safePow(tc, 0.65)) * (1.0 - 0.25 * sq(tc));
+      float halfWidth = max(0.27 * profileW * serrate * max(r, 0.04), 0.0025);
+
+      float across = abs(localA) * r;
+      float cupLift = 0.28 * across * across;
+      float midrib = detail ? (0.004 * exp(-across * 110.0) * sin(PI * clamp(tR, 0.0, 1.0))) : 0.0;
+
+      float dx = max(across - halfWidth, 0.0);
+      float dr = max(r - lenVar, 0.0);
+      float leafThick = 0.0095 * (1.0 - 0.62 * clamp(tR, 0.0, 1.0));
+      float dy = abs(crown.y - (leafY + cupLift - midrib)) - leafThick;
+
+      float dBlade = length(vec3(dx, max(dy, 0.0), dr)) + min(max(dx, max(dy, dr)), 0.0);
+      dLeaves = smin(dLeaves, dBlade, 0.015);
+    }
+
+    return smin(dStem, dLeaves, 0.022) * 0.88;
+  }
+
+  vec2 mapBerriesOnly(vec3 p, bool detail) {
+    vec2 res = vec2(1e5, MAT_BERRY);
+    for (int i = 0; i < 5; i++) {
+      vec4 bc = uBerryCenter[i];
+      vec3 rel = p - bc.xyz;
+      float bScale = bc.w;
+      float dBound = length(rel) - 0.82 * bScale;
+      if (dBound > res.x) continue;
+
+      vec3 q = (uBerryRot[i] * rel) / bScale;
+      float theta, lobe;
+      float dMacroLocal = sdBerryMacroLocal(q, uBerryPhase[i], theta, lobe);
+      float dBerry = dMacroLocal * bScale;
+
+      if (detail && dBerry < 0.042) {
+        vec2 det = applyStrawberrySeedsAndDimples(q, dMacroLocal, bScale);
+        if (det.x < res.x) res = det;
+      } else if (dBerry < res.x) {
+        res = vec2(dBerry, MAT_BERRY);
+      }
+    }
+    return res;
+  }
+
+  float mapLeavesOnly(vec3 p, bool detail) {
+    float dMin = 1e5;
+    for (int i = 0; i < 5; i++) {
+      vec4 bc = uBerryCenter[i];
+      vec3 rel = p - bc.xyz;
+      float bScale = bc.w;
+      float dBound = length(rel) - 0.90 * bScale;
+      if (dBound > dMin) continue;
+      vec3 q = (uBerryRot[i] * rel) / bScale;
+      float dLeaf = sdCalyxLocal(q, uBerryPhase[i], detail) * bScale;
+      dMin = min(dMin, dLeaf);
+    }
+    return dMin;
+  }
+
+  // Angular gaussian-cosine lobe helper (periodic in TAU, 100% NaN-safe!)
+  float angularLobe(float wAng, float targetAng, float sharpness) {
+    return safePow(clamp(0.5 + 0.5 * cos(wAng - targetAng), 0.0, 1.0), sharpness);
+  }
+
+  // ============================================================================
+  // Viscous Melted Chocolate SDF (Continuous Stream + Rich Berry Lobes + Drips + Mirror Pool)
+  // ============================================================================
+  float mapChocolate(vec3 p, bool detail) {
+    float t = uTime;
+    float rXZ = length(p.xz);
+
+    // ------------------------------------------------------------------------
+    // 1. Continuous Falling Chocolate Stream + Viscous Folding Coils at Impact
+    //    Evaluated branchlessly across all R^3 for 100% smooth distance field!
+    // ------------------------------------------------------------------------
+    float yClamped = clamp(p.y, 0.80, 7.0);
+    float h = clamp((yClamped - 0.92) / 4.2, 0.0, 1.0);
+
+    // Viscous liquid-rope coiling right above Hero Berry upper shoulder
+    float coilEnv = exp(-h * 11.5) * smoothstep(0.0, 0.025, h + 0.015);
+    float coilPhase = yClamped * 16.5 + t * 2.05;
+    float cx = -0.01 + 0.026 * sin(t * 0.40 - yClamped * 0.34) + 0.050 * coilEnv * cos(coilPhase);
+    float cz =  0.03 + 0.022 * cos(t * 0.33 - yClamped * 0.30) + 0.046 * coilEnv * sin(coilPhase);
+
+    vec2 ds = p.xz - vec2(cx, cz);
+    float twist = yClamped * 0.95 + t * 0.42;
+    float cs = cos(twist), sn = sin(twist);
+    vec2 rds = vec2(cs * ds.x - sn * ds.y, sn * ds.x + cs * ds.y);
+    rds.x *= 0.80;
+    rds.y *= 1.22;
+
+    float streamR = 0.062 + 0.056 * safePow(h, 0.64) + 0.022 * coilEnv;
+    float streamWave = 0.0036 * sin(yClamped * 6.0 + t * 2.6) + 0.0018 * sin(yClamped * 12.0 + t * 4.0);
+    float dyStream = max(0.80 - p.y, p.y - 7.0);
+    float dStream = (length(vec2(length(rds) - (streamR + streamWave), max(dyStream, 0.0))) + min(max(length(rds) - (streamR + streamWave), dyStream), 0.0)) * 0.82;
+
+    // Stacked glossy viscous folds piling smoothly onto Hero Berry top dome!
+    if (length(p - vec3(-0.01, 0.96, 0.03)) < 0.50) {
+      for (int c = 0; c < 3; c++) {
+        float fc = float(c);
+        float cAge = fract(t * 0.28 + fc * 0.3333);
+        float cAng = t * 1.0 + fc * 2.094;
+        float foldY = mix(1.06, 0.90, cAge);
+        float foldSpan = mix(0.05, 0.14, cAge);
+        float foldR = mix(0.050, 0.036, cAge) * sin(PI * clamp(cAge * 1.12, 0.06, 0.98));
+        vec3 fDir = vec3(cos(cAng), -0.11, sin(cAng)) * foldSpan;
+        vec3 fMid = vec3(-0.01, foldY, 0.03);
+        dStream = smin(dStream, sdCapsule(p, fMid - fDir, fMid + fDir, foldR), 0.078);
+      }
+    }
+
+    float dChoc = dStream;
+
+    // True conservative Euclidean bound outside lower berry + pool box (rXZ <= 2.15, y in [-0.12, 1.28])
+    float dyBox = max(max(p.y - 1.28, -0.12 - p.y), 0.0);
+    float drBox = max(rXZ - 2.15, 0.0);
+    float dLowerBound = length(vec2(drBox, dyBox));
+    if (dLowerBound > 0.22) {
+      return min(dChoc, dLowerBound);
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Sculpted Viscous Chocolate Mantles & Pronounced Finger Rivulets on Berries!
+    //    Radial pole fade eliminates zenith pucker; sculpted fingers reveal glistening
+    //    ruby seed-dimpled strawberry skin between rich dark chocolate lobes!
+    // ------------------------------------------------------------------------
+    float creep = 0.048 * smoothstep(0.0, 26.0, t);
+
+    for (int i = 0; i < 4; i++) {
+      vec4 bc = uBerryCenter[i];
+      vec3 rel = p - bc.xyz;
+      float bScale = bc.w;
+      float dSphere = length(rel) - 0.72 * bScale;
+      if (dSphere > 0.14) {
+        dChoc = min(dChoc, dSphere);
+        continue;
+      }
+
+      vec3 q = (uBerryRot[i] * rel) / bScale;
+      float theta, lobe;
+      float dMacro = sdBerryMacroLocal(q, uBerryPhase[i], theta, lobe) * bScale;
+
+      float wAng = safeAtan(rel.z, rel.x);
+      // Smooth radial fade at berry zenith pole -> 100% C-infinity glass-smooth dome apex (zero star crease!)
+      float rHoriz = length(rel.xz);
+      float poleFade = smoothstep(0.03, 0.25, rHoriz);
+
+      // Gentle smooth calyx shield keeps green leafy crowns lush and clean without sharp rim creases
+      float calyxShield = smoothstep(0.16, 0.46, q.y) * (i == 0 ? 0.56 : 0.40);
+
+      float baseBottomY = 0.58;
+      float fingerSpine = 0.0;
+
+      if (i == 0) {
+        // Hero Berry: thick glossy dome parting into pronounced viscous finger rivulets!
+        float L1 = angularLobe(wAng,  1.42, 7.5) * (0.88 + 0.12 * sin(t * 0.42));
+        float L2 = angularLobe(wAng,  0.55, 7.5) * (0.88 + 0.12 * cos(t * 0.36 + 1.0));
+        float L3 = angularLobe(wAng,  2.25, 7.5) * (0.88 + 0.12 * sin(t * 0.39 + 2.1));
+        float L4 = angularLobe(wAng, -0.45, 5.5);
+        float L5 = angularLobe(wAng, -1.50, 5.5);
+        fingerSpine = max(max(L1, L2), max(L3, max(L4, L5))) * poleFade;
+        float lobeDrop = (0.38 * L1 + 0.35 * L2 + 0.34 * L3 + 0.28 * L4 + 0.24 * L5) * poleFade;
+        baseBottomY = 0.62 - lobeDrop - creep;
+      }
+      else if (i == 1) {
+        // Front-Left Berry 1: sculptural chocolate lobes on inner-front shoulder
+        // revealing gleaming ruby seed-dimpled lower cheek & tip!
+        float innerWeight = angularLobe(wAng, -0.45, 2.0) * poleFade;
+        float L1 = angularLobe(wAng, 0.65, 8.0) * (0.86 + 0.14 * sin(t * 0.35 + 0.6)) * poleFade;
+        float L2 = angularLobe(wAng, 1.42, 8.0) * (0.86 + 0.14 * cos(t * 0.41 + 1.8)) * poleFade;
+        fingerSpine = max(L1, L2);
+        baseBottomY = 0.62 - 0.22 * innerWeight - 0.33 * L1 - 0.30 * L2 - creep * 0.75;
+      }
+      else if (i == 2) {
+        // Front-Right Berry 2: ~50% draped on inner shoulder + two sculptural front finger lobes!
+        float innerWeight = angularLobe(wAng, -2.55, 1.8) * poleFade;
+        float L1 = angularLobe(wAng, 1.92, 8.0) * (0.86 + 0.14 * cos(t * 0.38 + 0.4)) * poleFade;
+        float L2 = angularLobe(wAng, 2.55, 7.5) * (0.86 + 0.14 * sin(t * 0.33 + 2.3)) * poleFade;
+        fingerSpine = max(L1, L2);
+        baseBottomY = 0.60 - 0.22 * innerWeight - 0.34 * L1 - 0.30 * L2 - creep * 0.75;
+      }
+      else {
+        // Back-Left Berry 3: partial rear overflow + distinct rear finger rivulet
+        float innerWeight = angularLobe(wAng, 1.05, 1.8) * poleFade;
+        float L1 = angularLobe(wAng, -1.55, 7.5) * (0.88 + 0.12 * sin(t * 0.37 + 1.4)) * poleFade;
+        float L2 = angularLobe(wAng, -2.60, 6.5) * poleFade;
+        fingerSpine = max(L1, L2);
+        baseBottomY = 0.58 - 0.22 * innerWeight - 0.30 * L1 - 0.20 * L2 - creep * 0.7;
+      }
+
+      // Gentle Lipschitz-safe scaling (0.64) guarantees plump, crease-free rounded meniscus lips!
+      float coatFront = (baseBottomY + calyxShield - p.y) * 0.64;
+
+      float meniscusBead = 0.0095 * exp(-sq((coatFront + 0.020) / 0.038));
+      float domeThick = (i == 0) ? 0.018 * smoothstep(0.48, 0.90, p.y) : 0.006;
+      float spineSwell = 0.010 * fingerSpine * smoothstep(0.07, -0.05, coatFront);
+
+      float halfThick = 0.024 + 0.5 * domeThick + meniscusBead + spineSwell;
+      float centerOff = 0.010 + 0.5 * domeThick + meniscusBead * 0.68 + spineSwell * 0.65;
+
+      float slowWave = detail ? (0.0010 * poleFade * sin(p.y * 13.0 + t * 1.5 + 1.4 * sin(2.0 * wAng))) : 0.0;
+      float dSheet = length(vec2(max(coatFront, 0.0), dMacro - centerOff)) - (halfThick + slowWave);
+      dChoc = smin(dChoc, dSheet, 0.054);
+    }
+
+    // Thick viscous saddle bridges where central berries lean together
+    dChoc = smin(dChoc, sdTaperedCapsule(p, vec3(-0.06, 0.68, 0.02), vec3(-0.46, 0.50, 0.28), 0.075, 0.055), 0.085);
+    dChoc = smin(dChoc, sdTaperedCapsule(p, vec3( 0.04, 0.66, 0.04), vec3( 0.42, 0.48, 0.22), 0.072, 0.052), 0.085);
+    dChoc = smin(dChoc, sdTaperedCapsule(p, vec3(-0.10, 0.64,-0.10), vec3(-0.32, 0.48,-0.46), 0.062, 0.046), 0.075);
+
+    // ------------------------------------------------------------------------
+    // 3. Slow-Motion Sliding Pendant Drips & Stretching Viscous Filaments!
+    // ------------------------------------------------------------------------
+    for (int k = 0; k < 8; k++) {
+      vec4 anc = uDripAnchor[k];
+      vec2 dz = p.xz - anc.xz;
+      float dCyl = length(dz) - 0.09;
+      if (dCyl > 0.09) {
+        dChoc = min(dChoc, dCyl);
+        continue;
+      }
+
+      float period = uDripParam[k].z;
+      float ph = fract(t / period + uDripParam[k].w);
+
+      float topY = anc.y + 0.035;
+      float botY = anc.w;
+
+      float swell = smoothstep(0.0, 0.30, ph);
+      float fallT = clamp((ph - 0.28) / 0.48, 0.0, 1.0);
+      float grav = fallT * fallT * (0.58 + 0.42 * fallT);
+
+      float headY = (anc.y - 0.018 * swell) - (anc.y - botY) * grav;
+      float drain = 1.0 - smoothstep(0.76, 0.98, ph);
+
+      float headR = (0.020 + 0.022 * swell) * (1.0 - 0.40 * smoothstep(0.76, 0.97, ph));
+      vec3 headPos = vec3(anc.x, headY, anc.z);
+      vec3 dpH = p - headPos;
+      float stretch = 1.0 + 0.36 * sin(PI * fallT);
+      float dHead = length(vec3(dpH.x, dpH.y / stretch, dpH.z)) - headR;
+
+      float rUpper = (0.026 + 0.012 * swell) * (0.60 + 0.40 * drain);
+      float rWaist = mix(0.020, 0.0068, safePow(fallT, 0.60)) * drain;
+      float dBridge = 1e5;
+      if (rWaist > 0.0018) {
+        vec3 a = vec3(anc.x, topY, anc.z);
+        vec3 pa = p - a;
+        vec3 ba = headPos - a;
+        float hSeg = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+        float profR = mix(rUpper, rWaist, sin(PI * safePow(hSeg, 0.78)));
+        dBridge = length(pa - ba * hSeg) - profR;
+      }
+
+      float dDrip = smin(dHead, dBridge, 0.028);
+      dChoc = smin(dChoc, dDrip, 0.046);
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. Deep, Velvety Liquid-Mirror Chocolate Pool on the White Porcelain Plate
+    // ------------------------------------------------------------------------
+    float grow = 1.0 + 0.16 * smoothstep(0.0, 28.0, t);
+    float ang = safeAtan(p.z, p.x);
+    float organic = 0.075 * sin(3.0 * ang + 0.5) + 0.045 * cos(5.0 * ang - 0.8);
+
+    float dFoot = length(p.xz - vec2(-0.04, 0.02)) - (1.15 * grow + organic);
+    dFoot = smin(dFoot, length(p.xz - vec2(-0.58, 0.38)) - 0.80 * grow, 0.48);
+    dFoot = smin(dFoot, length(p.xz - vec2( 0.54, 0.28)) - 0.78 * grow, 0.48);
+    dFoot = smin(dFoot, length(p.xz - vec2(-0.34,-0.52)) - 0.70 * grow, 0.48);
+
+    float pSurfY = plateSurfaceY(min(rXZ, 3.35));
+    float centerMound = 0.034 * exp(-dot(p.xz, p.xz) * 0.85);
+    float rimBead = 0.0095 * exp(-sq((dFoot + 0.034) / 0.045));
+
+    float viscousSwells = 0.0;
+    if (detail && dFoot < 0.05) {
+      viscousSwells += 0.0014 * sin(rXZ * 7.5 - t * 0.95) * exp(-rXZ * 1.2);
+      for (int k = 0; k < 6; k++) {
+        vec4 anc = uDripAnchor[k];
+        float period = uDripParam[k].z;
+        float ph = fract(t / period + uDripParam[k].w);
+        float impAge = mod(ph - 0.74 + 1.0, 1.0);
+        if (impAge < 0.50) {
+          float dImp = length(p.xz - anc.xz);
+          float swellR = 0.06 + impAge * 0.32;
+          float env = exp(-sq((dImp - swellR * 0.6) / 0.11)) * sin(PI * (impAge / 0.50));
+          viscousSwells += 0.0045 * env;
+        }
+      }
+    }
+
+    float halfPoolH = 0.029 + 0.5 * centerMound + rimBead + viscousSwells;
+    float poolMidY = pSurfY + halfPoolH - 0.014;
+    float dPool = length(vec2(max(dFoot, 0.0), p.y - poolMidY)) - halfPoolH;
+
+    // Smooth central draining columns uniting coated berries seamlessly with the pool
+    dPool = smin(dPool, sdCapsule(p, vec3(-0.04, 0.48, 0.00), vec3(-0.04, pSurfY + 0.02, 0.00), 0.21), 0.13);
+    dPool = smin(dPool, sdCapsule(p, vec3(-0.54, 0.30, 0.36), vec3(-0.54, pSurfY + 0.02, 0.36), 0.13), 0.10);
+    dPool = smin(dPool, sdCapsule(p, vec3( 0.50, 0.30, 0.26), vec3( 0.50, pSurfY + 0.02, 0.26), 0.13), 0.10);
+
+    dChoc = smin(dChoc, dPool, 0.075);
+    return dChoc;
+  }
+
+  // Master Scene SDF
+  vec2 mapScene(vec3 p, bool detail) {
+    vec2 res = mapPlateAndTable(p);
+
+    vec2 berries = mapBerriesOnly(p, detail);
+    if (berries.x < res.x) res = berries;
+
+    float leaves = mapLeavesOnly(p, detail);
+    if (leaves < res.x) res = vec2(leaves, MAT_LEAF);
+
+    float dChoc = mapChocolate(p, detail);
+    if (dChoc < res.x) res = vec2(dChoc, MAT_CHOC);
+
+    return res;
+  }
+
+  // Material-specific surface normals eliminate V-crease halo artifacts at contact lines!
+  vec3 calcNormalMat(vec3 p, float mat, float eps) {
+    vec2 e = vec2(1.0, -1.0) * 0.57735027 * eps;
+    if (mat == MAT_CHOC) {
+      return normalize(
+        e.xyy * mapChocolate(p + e.xyy, true) +
+        e.yyx * mapChocolate(p + e.yyx, true) +
+        e.yxy * mapChocolate(p + e.yxy, true) +
+        e.xxx * mapChocolate(p + e.xxx, true)
+      );
+    }
+    if (mat == MAT_BERRY || mat == MAT_SEED) {
+      return normalize(
+        e.xyy * mapBerriesOnly(p + e.xyy, true).x +
+        e.yyx * mapBerriesOnly(p + e.yyx, true).x +
+        e.yxy * mapBerriesOnly(p + e.yxy, true).x +
+        e.xxx * mapBerriesOnly(p + e.xxx, true).x
+      );
+    }
+    if (mat == MAT_LEAF) {
+      return normalize(
+        e.xyy * mapLeavesOnly(p + e.xyy, true) +
+        e.yyx * mapLeavesOnly(p + e.yyx, true) +
+        e.yxy * mapLeavesOnly(p + e.yxy, true) +
+        e.xxx * mapLeavesOnly(p + e.xxx, true)
+      );
+    }
+    if (mat == MAT_PLATE) {
+      return normalize(
+        e.xyy * sdPlateOnly(p + e.xyy) +
+        e.yyx * sdPlateOnly(p + e.yyx) +
+        e.yxy * sdPlateOnly(p + e.yxy) +
+        e.xxx * sdPlateOnly(p + e.xxx)
+      );
+    }
+    return vec3(0.0, 1.0, 0.0);
+  }
+
+  vec3 calcNormalFast(vec3 p, float mat) {
+    if (mat == MAT_TABLE) return vec3(0.0, 1.0, 0.0);
+    vec2 e = vec2(1.0, -1.0) * 0.57735027 * 0.0022;
+    return normalize(
+      e.xyy * mapScene(p + e.xyy, false).x +
+      e.yyx * mapScene(p + e.yyx, false).x +
+      e.yxy * mapScene(p + e.yxy, false).x +
+      e.xxx * mapScene(p + e.xxx, false).x
+    );
+  }
+
+  // Clean, artifact-free soft area shadow (zero triangulation phantom arcs!)
+  float calcSoftShadow(vec3 ro, vec3 rd, float tmin, float tmax, float k) {
+    float res = 1.0;
+    float t = tmin;
+    for (int i = 0; i < 34; i++) {
+      float h = mapScene(ro + rd * t, false).x;
+      if (h < 0.0005) return 0.0;
+      res = min(res, k * h / t);
+      t += clamp(h, 0.015, 0.18);
+      if (t > tmax) break;
+    }
+    return smoothstep(0.0, 1.0, clamp(res, 0.0, 1.0));
+  }
+
+  float calcAO(vec3 p, vec3 n) {
+    float occ = 0.0;
+    float sca = 1.0;
+    for (int i = 0; i < 5; i++) {
+      float h = 0.014 + 0.052 * float(i);
+      float d = mapScene(p + h * n, false).x;
+      occ += (h - d) * sca;
+      sca *= 0.68;
+    }
+    return clamp(1.0 - 3.0 * occ, 0.05, 1.0);
+  }
+
+  // ============================================================================
+  // Studio Tabletop HDR Softbox Environment
+  // ============================================================================
+  float softboxRect(vec3 rd, vec3 boxDir, vec3 upHint, vec2 halfSize, float edgeFeather) {
+    vec3 f = normalize(boxDir);
+    float facing = dot(rd, f);
+    if (facing <= 0.0) return 0.0;
+    vec3 r = normalize(cross(upHint, f));
+    vec3 u = cross(f, r);
+    vec2 uv = vec2(dot(rd, r), dot(rd, u)) / facing;
+    vec2 d = abs(uv) - halfSize;
+    float boxMask = (1.0 - smoothstep(-edgeFeather, edgeFeather, d.x)) *
+                    (1.0 - smoothstep(-edgeFeather, edgeFeather, d.y));
+    float centerFalloff = 1.0 - 0.26 * clamp(length(uv / (halfSize + 1e-4)), 0.0, 1.2);
+    return boxMask * centerFalloff;
+  }
+
+  vec3 sampleStudioEnv(vec3 rd, float roughness) {
+    // Natural studio silk-diffuser feathering prevents hard contour banding while keeping crisp glossy highlights!
+    float feather = 0.068 + roughness * 0.60;
+
+    vec3 env = mix(vec3(0.010, 0.008, 0.007), vec3(0.025, 0.023, 0.026), smoothstep(-0.2, 0.85, rd.y));
+
+    // 1. Key Overhead-Back-Left Silk Softbox
+    float sbKey = softboxRect(rd, normalize(vec3(-0.48, 0.74, -0.46)), vec3(0.0, 0.0, 1.0), vec2(0.46, 0.30), feather);
+    env += vec3(15.2, 14.1, 12.7) * sbKey / (1.0 + roughness * 3.5);
+
+    // 2. Right-Front Tall Strip Softbox (long liquid white ribbons along pour stream, lobes & drips!)
+    float sbStrip = softboxRect(rd, normalize(vec3(0.76, 0.38, 0.52)), vec3(0.0, 1.0, 0.0), vec2(0.14, 0.60), feather * 0.85);
+    env += vec3(9.5, 9.8, 10.6) * sbStrip / (1.0 + roughness * 3.0);
+
+    // 3. Rear-Right Rim Strip Box
+    float sbRim = softboxRect(rd, normalize(vec3(0.45, 0.52, -0.72)), vec3(0.0, 1.0, 0.0), vec2(0.16, 0.48), feather * 0.90);
+    env += vec3(7.6, 7.2, 6.7) * sbRim / (1.0 + roughness * 3.0);
+
+    // 4. Overhead Fill Scrim
+    float sbTop = softboxRect(rd, normalize(vec3(0.08, 0.96, 0.24)), vec3(1.0, 0.0, 0.0), vec2(0.32, 0.20), feather * 1.25);
+    env += vec3(4.6, 4.5, 4.4) * sbTop / (1.0 + roughness * 2.5);
+
+    env += vec3(0.10, 0.08, 0.065) * smoothstep(0.1, -0.55, rd.y);
+    return env;
+  }
+
+  float D_GGX(float NoH, float rough) {
+    float a = rough * rough;
+    float a2 = a * a;
+    float d = (NoH * a2 - NoH) * NoH + 1.0;
+    return a2 / max(PI * d * d, 1e-6);
+  }
+
+  vec3 F_Schlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * safePow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+  }
+
+  vec3 shadeSecondaryHit(vec3 p, vec3 rd, float mat) {
+    vec3 n = calcNormalFast(p, mat);
+    vec3 L = normalize(vec3(-0.48, 0.74, -0.46));
+    float diff = clamp(dot(n, L), 0.0, 1.0);
+    float wrap = clamp((dot(n, L) + 0.45) / 1.45, 0.0, 1.0);
+    vec3 refl = reflect(rd, n);
+
+    if (mat == MAT_BERRY) {
+      vec3 col = vec3(0.44, 0.012, 0.016) * (0.25 + 1.35 * wrap) + vec3(0.70, 0.045, 0.016) * sq(wrap) * 0.45;
+      col += sampleStudioEnv(refl, 0.07) * 0.04;
+      return col;
+    }
+    if (mat == MAT_SEED) {
+      return vec3(0.46, 0.31, 0.055) * (0.25 + 1.1 * diff);
+    }
+    if (mat == MAT_LEAF) {
+      return vec3(0.05, 0.20, 0.025) * (0.3 + 1.3 * wrap);
+    }
+    if (mat == MAT_CHOC) {
+      return vec3(0.015, 0.0045, 0.0016) * (0.2 + diff) + sampleStudioEnv(refl, 0.028) * 0.05;
+    }
+    if (mat == MAT_PLATE) {
+      return vec3(0.66, 0.65, 0.63) * (0.22 + 0.92 * diff);
+    }
+    return vec3(0.012, 0.010, 0.009) * (0.3 + diff);
+  }
+
+  vec3 traceReflection(vec3 ro, vec3 rd, float roughness) {
+    vec3 envCol = sampleStudioEnv(rd, roughness);
+    float t = 0.014;
+    for (int i = 0; i < 42; i++) {
+      vec3 p = ro + rd * t;
+      if (p.y > 4.5 || length(p.xz) > 3.55) break;
+      vec2 h = mapScene(p, false);
+      if (h.x < 0.0011 * (1.0 + t)) {
+        vec3 hitCol = shadeSecondaryHit(p, rd, h.y);
+        float distFade = exp(-t * 0.32);
+        return mix(envCol, hitCol, distFade);
+      }
+      t += h.x * 0.94;
+      if (t > 3.2) break;
+    }
+    return envCol;
+  }
+
+  vec3 shadePrimary(vec3 p, vec3 rd, float mat, float hitT) {
+    float eps = clamp(0.00048 * hitT, 0.00030, 0.0015);
+    vec3 N = calcNormalMat(p, mat, eps);
+    vec3 V = -rd;
+    float NoV = clamp(dot(N, V), 0.001, 1.0);
+
+    vec3 keyDir = normalize(vec3(-0.48, 0.74, -0.46));
+    vec3 fillDir = normalize(vec3(0.76, 0.38, 0.52));
+    vec3 keyCol = vec3(2.65, 2.46, 2.24);
+    vec3 fillCol = vec3(0.92, 0.96, 1.06);
+
+    float shadowKey = calcSoftShadow(p + N * 0.005, keyDir, 0.015, 4.0, 9.5);
+    float ao = calcAO(p, N);
+
+    float NoL1 = max(dot(N, keyDir), 0.0);
+    float NoL2 = max(dot(N, fillDir), 0.0);
+    vec3 H1 = normalize(keyDir + V);
+
+    vec3 R = reflect(rd, N);
+    vec3 color = vec3(0.0);
+
+    if (mat == MAT_CHOC) {
+      // Rich tempered dark-milk couveture chocolate!
+      vec3 albedo = vec3(0.0165, 0.0049, 0.0017);
+      float roughness = 0.020;
+      vec3 F0 = vec3(0.044);
+
+      vec3 diff = albedo * (keyCol * NoL1 * shadowKey + fillCol * NoL2 + vec3(0.16, 0.12, 0.10) * ao);
+
+      // Warm ruby-mahogany translucency strictly through thin free-standing drip filaments & thin edges!
+      float dThrough = mapScene(p - N * 0.026, false).x;
+      float isThinInAir = clamp((dThrough + 0.008) / 0.018, 0.0, 1.0);
+      float backAlign = sq(clamp(dot(V, -keyDir) * 0.5 + 0.5, 0.0, 1.0));
+      vec3 sss = vec3(0.28, 0.052, 0.007) * isThinInAir * isThinInAir * (0.3 + 0.9 * backAlign);
+
+      // Subtle dark contact crevice right where the chocolate meniscus touches berry skin or porcelain!
+      float dSolidNear = min(mapBerriesOnly(p, false).x, sdPlateOnly(p));
+      float contactCrease = smoothstep(0.0, 0.012, max(dSolidNear, 0.0));
+      float contactAO = mix(0.55, 1.0, contactCrease);
+
+      vec3 F = F_Schlick(NoV, F0);
+      vec3 reflCol = traceReflection(p + N * 0.005, R, roughness);
+      vec3 sheenEnv = sampleStudioEnv(R, 0.13);
+
+      color = (diff + sss) * contactAO + (reflCol * (0.76 + 0.24 * ao) + sheenEnv * 0.10) * F * mix(0.75, 1.0, contactCrease);
+    }
+    else if (mat == MAT_BERRY) {
+      float bestCrownT = 0.0;
+      float minB = 1e5;
+      for (int i = 0; i < 5; i++) {
+        vec4 bc = uBerryCenter[i];
+        float d = length(p - bc.xyz) - 0.55 * bc.w;
+        if (d < minB) {
+          minB = d;
+          vec3 q = (uBerryRot[i] * (p - bc.xyz)) / bc.w;
+          bestCrownT = smoothstep(0.28, 0.49, q.y);
+        }
+      }
+
+      // Darken subtly right beneath overhanging chocolate meniscus for juicy wet contact realism!
+      float chocNear = clamp(mapChocolate(p, false) / 0.028, 0.0, 1.0);
+      float wetShadow = mix(0.52, 1.0, chocNear);
+
+      vec3 deepRed = vec3(0.35, 0.0085, 0.011);
+      vec3 collarBlush = vec3(0.64, 0.17, 0.095);
+      vec3 albedo = mix(deepRed, collarBlush, bestCrownT * 0.65);
+
+      float wrap1 = clamp((dot(N, keyDir) + 0.52) / 1.52, 0.0, 1.0);
+      float wrap2 = clamp((dot(N, fillDir) + 0.45) / 1.45, 0.0, 1.0);
+      float transProbe = clamp(mapScene(p - N * 0.12 + keyDir * 0.12, false).x / 0.12 + 0.55, 0.0, 1.0);
+      float backGlow = safePow(clamp(dot(V, -keyDir), 0.0, 1.0), 2.2) * transProbe;
+
+      vec3 sssCol = mix(vec3(0.88, 0.055, 0.016), vec3(0.95, 0.28, 0.12), bestCrownT * 0.5);
+      vec3 diff = albedo * (keyCol * NoL1 * shadowKey + fillCol * NoL2 + vec3(0.16, 0.12, 0.11) * ao);
+      vec3 sss = sssCol * (0.28 * wrap1 * wrap1 * (0.35 + 0.65 * shadowKey) + 0.12 * wrap2 + 0.50 * backGlow);
+
+      vec3 F = F_Schlick(NoV, vec3(0.029));
+      vec3 envSpec = sampleStudioEnv(R, 0.045) * (0.55 + 0.45 * ao);
+      float specGGX = D_GGX(max(dot(N, H1), 0.0), 0.062) * shadowKey * 0.042;
+
+      color = (diff * 0.65 + sss) * wetShadow + (envSpec + keyCol * specGGX) * F * mix(0.7, 1.0, chocNear);
+    }
+    else if (mat == MAT_SEED) {
+      float vHash = noise2D(p.xz * 140.0 + p.y * 90.0);
+      vec3 seedAlbedo = mix(vec3(0.38, 0.24, 0.042), vec3(0.58, 0.40, 0.082), vHash);
+      vec3 diff = seedAlbedo * (keyCol * (0.22 + 0.78 * NoL1) * (0.32 + 0.68 * shadowKey) + fillCol * NoL2 + vec3(0.18, 0.13, 0.09) * ao);
+      vec3 F = F_Schlick(NoV, vec3(0.035));
+      vec3 spec = sampleStudioEnv(R, 0.22) * F * ao * 0.55;
+      color = diff + spec;
+    }
+    else if (mat == MAT_LEAF) {
+      float leafVar = noise2D(p.xz * 26.0 + p.y * 20.0);
+      vec3 leafAlbedo = mix(vec3(0.032, 0.135, 0.016), vec3(0.082, 0.235, 0.034), leafVar);
+      float wrap1 = clamp((dot(N, keyDir) + 0.45) / 1.45, 0.0, 1.0);
+      float backTrans = sq(clamp(dot(V, -keyDir) * 0.65 + 0.35, 0.0, 1.0)) * (1.0 - abs(dot(N, keyDir)) * 0.35);
+
+      vec3 diff = leafAlbedo * (keyCol * wrap1 * (0.28 + 0.72 * shadowKey) + fillCol * NoL2 + vec3(0.14, 0.18, 0.11) * ao);
+      vec3 trans = vec3(0.30, 0.56, 0.048) * backTrans * 0.28 * (0.4 + 0.6 * shadowKey);
+      vec3 F = F_Schlick(NoV, vec3(0.032));
+      vec3 spec = sampleStudioEnv(R, 0.26) * F * ao * 0.48;
+      color = diff + trans + spec;
+    }
+    else if (mat == MAT_PLATE) {
+      vec3 porcelain = vec3(0.89, 0.885, 0.872);
+      float wrap1 = clamp((dot(N, keyDir) + 0.18) / 1.18, 0.0, 1.0);
+      vec3 diff = porcelain * (keyCol * wrap1 * (0.16 + 0.84 * shadowKey) + fillCol * NoL2 + vec3(0.18, 0.175, 0.17) * ao);
+      diff += vec3(0.070, 0.056, 0.048) * (1.0 - shadowKey) * ao;
+
+      vec3 F = F_Schlick(NoV, vec3(0.042));
+      vec3 reflCol = traceReflection(p + N * 0.005, R, 0.042);
+      color = diff * (1.0 - F * 0.48) + reflCol * F * (0.62 + 0.38 * ao);
+    }
+    else {
+      float grain = noise2D(p.xz * vec2(14.0, 3.5)) * 0.65 + noise2D(p.xz * 42.0) * 0.35;
+      vec3 tableAlbedo = mix(vec3(0.011, 0.009, 0.0085), vec3(0.019, 0.015, 0.013), grain);
+      float tableRough = mix(0.24, 0.42, grain);
+      float radialVignette = exp(-dot(p.xz, p.xz) * 0.045);
+
+      vec3 diff = tableAlbedo * (keyCol * NoL1 * shadowKey + fillCol * NoL2 + vec3(0.14, 0.12, 0.11) * ao);
+      vec3 F = F_Schlick(NoV, vec3(0.035));
+      vec3 spec = sampleStudioEnv(R, tableRough) * F * ao * 0.65;
+      color = (diff + spec) * radialVignette;
+    }
+
+    float fog = 1.0 - exp(-max(hitT - 7.0, 0.0) * 0.14);
+    vec3 bgCol = vec3(0.009, 0.007, 0.0068);
+    return mix(color, bgCol, clamp(fog, 0.0, 1.0));
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+    vec3 ro = uCamPos;
+    vec3 rd = normalize(uCamMat * vec3(uv, uFocalLength));
+
+    float tMin = 0.05;
+    float tMax = 22.0;
+
+    if (ro.y > 7.1 && rd.y < -1e-4) {
+      tMin = max(tMin, (7.1 - ro.y) / rd.y);
+    }
+    if (rd.y < -1e-4) {
+      tMax = min(tMax, (-0.265 - ro.y) / rd.y + 0.05);
+    } else if (ro.y > 7.15 && rd.y >= 0.0) {
+      tMax = 0.0;
+    }
+
+    float t = tMin;
+    float hitMat = 0.0;
+    bool hit = false;
+
+    for (int i = 0; i < 110; i++) {
+      if (t > tMax) break;
+      vec3 p = ro + rd * t;
+      vec2 h = mapScene(p, false);
+      if (h.x < 0.040 && i > 3) {
+        h = mapScene(p, true);
+      }
+
+      float eps = 0.00040 * t;
+      if (h.x < eps) {
+        hit = true;
+        hitMat = h.y;
+        break;
+      }
+      t += h.x * 0.90;
+    }
+
+    vec3 col;
+    float linearDepth = 14.0;
+
+    if (hit) {
+      vec3 hitPos = ro + rd * t;
+      col = shadePrimary(hitPos, rd, hitMat, t);
+      linearDepth = t;
+    } else {
+      float grad = smoothstep(-0.15, 0.65, rd.y);
+      float glow = exp(-length(rd.xz - vec2(-0.25, -0.35)) * 2.2) * 0.5;
+      col = mix(vec3(0.010, 0.008, 0.0075), vec3(0.024, 0.019, 0.018), grad) + vec3(0.018, 0.013, 0.010) * glow;
+    }
+
+    float coc = clamp((linearDepth - uFocusDist) / max(linearDepth, 0.35), -1.0, 1.0);
+    fragColor = vec4(max(col, vec3(0.0)), coc);
+  }`;
+
+  const postFS = `#version 300 es
+  precision highp float;
+
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform sampler2D uSceneTex;
+  uniform vec2 uResolution;
+  uniform float uAperture;
+  uniform bool uUseDOF;
+
+  vec3 acesTonemap(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  float getLuma(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
+  }
+
+  void main() {
+    vec2 texel = 1.0 / uResolution;
+    vec4 centerSample = texture(uSceneTex, vUv);
+    vec3 col = centerSample.rgb;
+
+    // Directional edge-aware subpixel anti-aliasing on crisp in-focus silhouettes & specular highlights!
+    vec3 nCol = texture(uSceneTex, vUv + vec2(0.0, texel.y)).rgb;
+    vec3 sCol = texture(uSceneTex, vUv - vec2(0.0, texel.y)).rgb;
+    vec3 eCol = texture(uSceneTex, vUv + vec2(texel.x, 0.0)).rgb;
+    vec3 wCol = texture(uSceneTex, vUv - vec2(texel.x, 0.0)).rgb;
+
+    float lM = getLuma(col);
+    float lN = getLuma(nCol), lS = getLuma(sCol), lE = getLuma(eCol), lW = getLuma(wCol);
+    float range = max(max(lN, lS), max(lE, max(lW, lM))) - min(min(lN, lS), min(lE, min(lW, lM)));
+    if (range > max(0.08, lM * 0.18)) {
+      vec2 edgeDir = vec2(-(lN - lS), (lE - lW));
+      float dirReduce = max((lN + lS + lE + lW) * 0.0625, 1e-4);
+      float rcpMin = 1.0 / (min(abs(edgeDir.x), abs(edgeDir.y)) + dirReduce);
+      edgeDir = clamp(edgeDir * rcpMin, vec2(-2.5), vec2(2.5)) * texel;
+      vec3 aaA = 0.5 * (
+        texture(uSceneTex, clamp(vUv + edgeDir * (1.0 / 3.0 - 0.5), vec2(0.001), vec2(0.999))).rgb +
+        texture(uSceneTex, clamp(vUv + edgeDir * (2.0 / 3.0 - 0.5), vec2(0.001), vec2(0.999))).rgb
+      );
+      col = mix(col, aaA, 0.65);
+    }
+
+    if (uUseDOF) {
+      float centerCoC = centerSample.a;
+      float maxRadiusPx = uAperture * min(uResolution.x, uResolution.y);
+      float baseRadius = abs(centerCoC) * maxRadiusPx;
+
+      vec3 accCol = col * 1.45;
+      float accWeight = 1.45;
+      vec3 glintBloom = max(col - vec3(1.25), vec3(0.0)) * 0.12;
+
+      const float GOLDEN_ANGLE = 2.39996323;
+      float ang = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2831853;
+
+      for (int i = 1; i <= 24; i++) {
+        float fi = float(i);
+        float rNorm = sqrt(fi / 24.5);
+        ang += GOLDEN_ANGLE;
+        vec2 dir = vec2(cos(ang), sin(ang));
+
+        if (baseRadius > 0.65) {
+          float searchR = baseRadius * rNorm;
+          vec2 sUv = clamp(vUv + dir * texel * searchR, vec2(0.001), vec2(0.999));
+          vec4 tap = texture(uSceneTex, sUv);
+
+          float tapRadius = abs(tap.a) * maxRadiusPx;
+          float w = (tap.a >= centerCoC - 0.04) ? 1.0 : smoothstep(0.0, 1.0, tapRadius / max(searchR, 0.5));
+          w *= smoothstep(searchR - 0.8, searchR + 0.8, max(baseRadius, tapRadius * 0.85));
+
+          float luma = getLuma(tap.rgb);
+          w *= 1.0 + 0.25 * clamp(luma - 1.2, 0.0, 4.0) * abs(tap.a);
+
+          accCol += tap.rgb * w;
+          accWeight += w;
+        }
+
+        vec2 bloomUv = clamp(vUv + dir * texel * (rNorm * 13.0), vec2(0.001), vec2(0.999));
+        vec3 bTap = texture(uSceneTex, bloomUv).rgb;
+        glintBloom += max(bTap - vec3(1.45), vec3(0.0)) * (1.0 - rNorm * 0.65) * 0.018;
+      }
+
+      col = (accCol / max(accWeight, 1e-4)) + glintBloom;
+    }
+
+    col *= 1.08;
+    col = acesTonemap(col);
+
+    vec2 vigUv = vUv * 2.0 - 1.0;
+    float vig = 1.0 - 0.20 * dot(vigUv * vec2(0.85, 1.0), vigUv * vec2(0.85, 1.0));
+    col *= clamp(vig, 0.0, 1.0);
+
+    col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+    float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+    col += dither;
+
+    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }`;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const info = gl.getShaderInfoLog(sh);
+      console.error('Shader compile error:\n', info);
+      throw new Error(info);
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const prog = gl.createProgram();
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      const info = gl.getProgramInfoLog(prog);
+      console.error('Program link error:\n', info);
+      throw new Error(info);
+    }
+    return prog;
+  }
+
+  let sceneProg, postProg;
+  try {
+    sceneProg = createProgram(fullscreenVS, sceneFS);
+    postProg = createProgram(fullscreenVS, postFS);
+  } catch (err) {
+    errorBox.style.display = 'flex';
+    errorBox.textContent = 'Shader compilation error: ' + err.message;
+    return;
+  }
+
+  const emptyVAO = gl.createVertexArray();
+
+  const uScene = {
+    uResolution: gl.getUniformLocation(sceneProg, 'uResolution'),
+    uTime: gl.getUniformLocation(sceneProg, 'uTime'),
+    uCamPos: gl.getUniformLocation(sceneProg, 'uCamPos'),
+    uCamMat: gl.getUniformLocation(sceneProg, 'uCamMat'),
+    uFocalLength: gl.getUniformLocation(sceneProg, 'uFocalLength'),
+    uFocusDist: gl.getUniformLocation(sceneProg, 'uFocusDist'),
+    uBerryCenter: gl.getUniformLocation(sceneProg, 'uBerryCenter[0]'),
+    uBerryRot: gl.getUniformLocation(sceneProg, 'uBerryRot[0]'),
+    uBerryPhase: gl.getUniformLocation(sceneProg, 'uBerryPhase[0]'),
+    uDripAnchor: gl.getUniformLocation(sceneProg, 'uDripAnchor[0]'),
+    uDripParam: gl.getUniformLocation(sceneProg, 'uDripParam[0]')
+  };
+
+  const uPost = {
+    uSceneTex: gl.getUniformLocation(postProg, 'uSceneTex'),
+    uResolution: gl.getUniformLocation(postProg, 'uResolution'),
+    uAperture: gl.getUniformLocation(postProg, 'uAperture'),
+    uUseDOF: gl.getUniformLocation(postProg, 'uUseDOF')
+  };
+
+  gl.useProgram(sceneProg);
+  gl.uniform4fv(uScene.uBerryCenter, berryCenters);
+  gl.uniformMatrix3fv(uScene.uBerryRot, false, berryRotations);
+  gl.uniform1fv(uScene.uBerryPhase, berryPhases);
+  gl.uniform4fv(uScene.uDripAnchor, dripAnchors);
+  gl.uniform4fv(uScene.uDripParam, dripParams);
+
+  // ============================================================================
+  // Framebuffer & Adaptive Quality
+  // ============================================================================
+  let fbo = null;
+  let fboTex = null;
+  let fboWidth = 0;
+  let fboHeight = 0;
+  let renderScale = 1.0;
+
+  function updateFBO(w, h) {
+    if (w === fboWidth && h === fboHeight && fbo) return;
+    fboWidth = w;
+    fboHeight = h;
+
+    if (fboTex) gl.deleteTexture(fboTex);
+    if (fbo) gl.deleteFramebuffer(fbo);
+
+    fboTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    if (useHDRFBO) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+      const filter = extFloatLinear ? gl.LINEAR : gl.NEAREST;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.65);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const rw = Math.max(1, Math.floor(canvas.width * renderScale));
+    const rh = Math.max(1, Math.floor(canvas.height * renderScale));
+    updateFBO(rw, rh);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // ============================================================================
+  // Interactive 360° Camera + Scroll/Pinch Zoom + Automatic Cinematic Drift
+  // ============================================================================
+  const cam = {
+    yaw: 0.34,
+    pitch: 0.35,
+    radius: 4.60,
+    targetYaw: 0.34,
+    targetPitch: 0.35,
+    targetRadius: 4.60,
+    minPitch: 0.08,
+    maxPitch: 1.44,
+    minRadius: 2.00,
+    maxRadius: 8.60
+  };
+
+  let lastInputTime = -10.0;
+  const IDLE_RESUME_DELAY = 3.0;
+  let hudFadeTimer = setTimeout(() => hud.classList.add('dimmed'), 5500);
+
+  function markUserInput() {
+    lastInputTime = performance.now() * 0.001;
+    hud.classList.add('dimmed');
+    clearTimeout(hudFadeTimer);
+  }
+
+  let isMouseDragging = false;
+  let lastMouseX = 0;
+  let lastMouseY = 0;
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    isMouseDragging = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    canvas.classList.add('dragging');
+    markUserInput();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isMouseDragging) return;
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+
+    const sens = 0.0062;
+    cam.targetYaw -= dx * sens;
+    cam.targetPitch = clamp(cam.targetPitch + dy * sens, cam.minPitch, cam.maxPitch);
+    markUserInput();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isMouseDragging = false;
+    canvas.classList.remove('dragging');
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = clamp(e.deltaY, -120, 120);
+    cam.targetRadius = clamp(cam.targetRadius * Math.exp(delta * 0.0014), cam.minRadius, cam.maxRadius);
+    markUserInput();
+  }, { passive: false });
+
+  // Touch Controls (1-finger drag to orbit 360°, 2-finger pinch to zoom)
+  let prevTouchCount = 0;
+  let prevTouchX = 0;
+  let prevTouchY = 0;
+  let prevPinchDist = 0;
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    markUserInput();
+    if (e.touches.length === 1) {
+      prevTouchCount = 1;
+      prevTouchX = e.touches[0].clientX;
+      prevTouchY = e.touches[0].clientY;
+    } else if (e.touches.length >= 2) {
+      prevTouchCount = 2;
+      const dx = e.touches[1].clientX - e.touches[0].clientX;
+      const dy = e.touches[1].clientY - e.touches[0].clientY;
+      prevPinchDist = Math.hypot(dx, dy);
+      prevTouchX = 0.5 * (e.touches[0].clientX + e.touches[1].clientX);
+      prevTouchY = 0.5 * (e.touches[0].clientY + e.touches[1].clientY);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    markUserInput();
+    if (e.touches.length === 1) {
+      const tx = e.touches[0].clientX;
+      const ty = e.touches[0].clientY;
+      if (prevTouchCount === 1) {
+        const dx = tx - prevTouchX;
+        const dy = ty - prevTouchY;
+        const sens = 0.0068;
+        cam.targetYaw -= dx * sens;
+        cam.targetPitch = clamp(cam.targetPitch + dy * sens, cam.minPitch, cam.maxPitch);
+      }
+      prevTouchCount = 1;
+      prevTouchX = tx;
+      prevTouchY = ty;
+    } else if (e.touches.length >= 2) {
+      const t0 = e.touches[0];
+      const t1 = e.touches[1];
+      const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+      const midX = 0.5 * (t0.clientX + t1.clientX);
+      const midY = 0.5 * (t0.clientY + t1.clientY);
+
+      if (prevTouchCount === 2 && prevPinchDist > 4) {
+        const scaleRatio = prevPinchDist / Math.max(dist, 4);
+        cam.targetRadius = clamp(cam.targetRadius * Math.pow(scaleRatio, 1.05), cam.minRadius, cam.maxRadius);
+
+        const dx = midX - prevTouchX;
+        const dy = midY - prevTouchY;
+        cam.targetYaw -= dx * 0.0045;
+        cam.targetPitch = clamp(cam.targetPitch + dy * 0.0045, cam.minPitch, cam.maxPitch);
+      }
+
+      prevTouchCount = 2;
+      prevPinchDist = dist;
+      prevTouchX = midX;
+      prevTouchY = midY;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', (e) => {
+    markUserInput();
+    if (e.touches.length === 1) {
+      prevTouchCount = 1;
+      prevTouchX = e.touches[0].clientX;
+      prevTouchY = e.touches[0].clientY;
+    } else {
+      prevTouchCount = 0;
+    }
+  }, { passive: false });
+
+  // ============================================================================
+  // Render Loop
+  // ============================================================================
+  let prevNow = performance.now() * 0.001;
+  let simTime = 0.0;
+  let avgFrameMs = 16.6;
+
+  resizeCanvas();
+
+  function renderFrame(nowMs) {
+    const now = nowMs * 0.001;
+    const rawDt = Math.min(Math.max(now - prevNow, 0.001), 0.1);
+    prevNow = now;
+    simTime += rawDt;
+
+    const frameMs = rawDt * 1000.0;
+    avgFrameMs = mix(avgFrameMs, frameMs, 0.08);
+    const interacting = isMouseDragging || prevTouchCount > 0 || (now - lastInputTime < 0.25);
+
+    let desiredScale = renderScale;
+    if (avgFrameMs > 34.0 && renderScale > 0.65) {
+      desiredScale = Math.max(0.65, renderScale - 0.04);
+    } else if (avgFrameMs < 20.0 && renderScale < 1.0 && !interacting) {
+      desiredScale = Math.min(1.0, renderScale + 0.02);
+    }
+    if (Math.abs(desiredScale - renderScale) > 0.015) {
+      renderScale = desiredScale;
+      resizeCanvas();
+    }
+
+    const idleSec = now - lastInputTime;
+    const autoBlend = (!isMouseDragging && prevTouchCount === 0)
+      ? smoothstep(IDLE_RESUME_DELAY, IDLE_RESUME_DELAY + 2.2, idleSec)
+      : 0.0;
+
+    if (autoBlend > 0.0001) {
+      cam.targetYaw += rawDt * 0.115 * autoBlend;
+    }
+
+    const damp = 1.0 - Math.exp(-11.0 * rawDt);
+    cam.yaw = mix(cam.yaw, cam.targetYaw, damp);
+    cam.pitch = mix(cam.pitch, cam.targetPitch, damp);
+    cam.radius = mix(cam.radius, cam.targetRadius, damp);
+
+    const breathPitch = cam.pitch + 0.028 * Math.sin(simTime * 0.21) * autoBlend;
+    const breathRadius = cam.radius * (1.0 + 0.020 * Math.sin(simTime * 0.16 + 1.1) * autoBlend);
+
+    const effPitch = clamp(breathPitch, cam.minPitch, cam.maxPitch);
+    const cp = Math.cos(effPitch), sp = Math.sin(effPitch);
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+
+    const zoomInT = 1.0 - clamp((breathRadius - cam.minRadius) / (4.6 - cam.minRadius), 0.0, 1.0);
+    const targetX = 0.0;
+    const targetY = mix(0.46, 0.42, zoomInT);
+    const targetZ = 0.0;
+
+    const camX = targetX + breathRadius * cp * sy;
+    const camY = targetY + breathRadius * sp;
+    const camZ = targetZ + breathRadius * cp * cy;
+
+    let fx = targetX - camX, fy = targetY - camY, fz = targetZ - camZ;
+    const fLen = Math.hypot(fx, fy, fz);
+    fx /= fLen; fy /= fLen; fz /= fLen;
+
+    let rx = -fz, ry = 0.0, rz = fx;
+    const rLen = Math.hypot(rx, ry, rz) || 1.0;
+    rx /= rLen; ry /= rLen; rz /= rLen;
+
+    const ux = ry * fz - rz * fy;
+    const uy = rz * fx - rx * fz;
+    const uz = rx * fy - ry * fx;
+
+    const camMat = new Float32Array([
+      rx, ry, rz,
+      ux, uy, uz,
+      fx, fy, fz
+    ]);
+
+    const focalLength = 1.50;
+    const focusDist = fLen;
+
+    gl.bindVertexArray(emptyVAO);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fboWidth, fboHeight);
+    gl.useProgram(sceneProg);
+    gl.uniform2f(uScene.uResolution, fboWidth, fboHeight);
+    gl.uniform1f(uScene.uTime, simTime);
+    gl.uniform3f(uScene.uCamPos, camX, camY, camZ);
+    gl.uniformMatrix3fv(uScene.uCamMat, false, camMat);
+    gl.uniform1f(uScene.uFocalLength, focalLength);
+    gl.uniform1f(uScene.uFocusDist, focusDist);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(postProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(uPost.uSceneTex, 0);
+    gl.uniform2f(uPost.uResolution, canvas.width, canvas.height);
+    const aperture = mix(0.010, 0.019, zoomInT);
+    gl.uniform1f(uPost.uAperture, aperture);
+    gl.uniform1i(uPost.uUseDOF, useHDRFBO ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
