@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Kansas Supercell — Procedural Tornado</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #070a0b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    touch-action: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw; height: 100vh;
+    cursor: grab;
+  }
+  canvas.dragging { cursor: grabbing; }
+
+  /* Subtle cinematic HUD that auto-fades during viewing */
+  #hud {
+    position: fixed; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px 24px;
+    transition: opacity 0.8s ease;
+    z-index: 10;
+  }
+  #hud.idle { opacity: 0.0; }
+  #hud.idle:hover { opacity: 1.0; }
+
+  .hud-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  }
+  .title-block {
+    color: rgba(235, 238, 224, 0.88);
+    text-shadow: 0 2px 14px rgba(0,0,0,0.75);
+  }
+  .title-block h1 {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(232, 236, 214, 0.92);
+  }
+  .title-block .sub {
+    margin-top: 4px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(188, 206, 178, 0.72);
+  }
+
+  .hud-controls {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn {
+    appearance: none; border: 1px solid rgba(215, 226, 202, 0.2);
+    background: rgba(12, 17, 17, 0.55);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: rgba(232, 238, 224, 0.88);
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 7px 12px; border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .btn:hover {
+    background: rgba(26, 36, 34, 0.78);
+    border-color: rgba(218, 232, 192, 0.42);
+    color: #fff;
+  }
+  .btn.active {
+    border-color: rgba(218, 212, 134, 0.65);
+    color: #ece6a8;
+  }
+
+  .hud-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  }
+  .status-line {
+    font-size: 11px; letter-spacing: 0.08em;
+    color: rgba(214, 224, 204, 0.76);
+    text-shadow: 0 1px 10px rgba(0,0,0,0.85);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .phase-dot {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: #c8cf7a;
+    box-shadow: 0 0 8px rgba(200, 207, 122, 0.8);
+    margin-right: 6px;
+  }
+  .hint {
+    font-size: 11px; letter-spacing: 0.05em;
+    color: rgba(206, 216, 198, 0.62);
+    text-shadow: 0 1px 10px rgba(0,0,0,0.85);
+    text-align: right;
+  }
+
+  #error-overlay {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: #0a0d0e; color: #e8e6d8;
+    padding: 40px; font-family: monospace; white-space: pre-wrap; overflow: auto;
+  }
+
+  @media (max-width: 640px) {
+    #hud { padding: 14px 16px; }
+    .hint { display: none; }
+    .btn { padding: 6px 10px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+
+<div id="hud">
+  <div class="hud-top">
+    <div class="title-block">
+      <h1>Kansas Plains &middot; Supercell</h1>
+      <div class="sub" id="phaseLabel">Mesocyclone Lowering</div>
+    </div>
+    <div class="hud-controls">
+      <button class="btn" id="btnSound" title="Toggle procedural storm audio (M)">Sound Off</button>
+      <button class="btn" id="btnPause" title="Pause / Resume (Space)">Pause</button>
+      <button class="btn" id="btnAuto" title="Resume automatic camera path (R)">Auto Cam</button>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div class="status-line">
+      <span><span class="phase-dot"></span><span id="camStatus">Auto Camera</span></span>
+      <span id="fovLabel">FOV 50&deg;</span>
+    </div>
+    <div class="hint">Drag to look 360&deg; &middot; Scroll / Pinch to zoom &middot; Auto-resumes after idle</div>
+  </div>
+</div>
+
+<div id="error-overlay"></div>
+
+<script>
+(() => {
+"use strict";
+
+// ============================================================================
+// URL Query Debug/Inspection Overrides (completely silent during normal use)
+// ============================================================================
+const params = new URLSearchParams(window.location.search);
+const qsFloat = (k, def) => (params.has(k) ? parseFloat(params.get(k)) : def);
+const qsBool  = (k) => params.get(k) === "1" || params.get(k) === "true";
+
+const canvas = document.getElementById("glcanvas");
+const hudEl = document.getElementById("hud");
+const phaseLabelEl = document.getElementById("phaseLabel");
+const camStatusEl = document.getElementById("camStatus");
+const fovLabelEl = document.getElementById("fovLabel");
+const btnSound = document.getElementById("btnSound");
+const btnPause = document.getElementById("btnPause");
+const btnAuto = document.getElementById("btnAuto");
+const errorOverlay = document.getElementById("error-overlay");
+
+function showError(msg) {
+  console.error(msg);
+  errorOverlay.style.display = "block";
+  errorOverlay.textContent = "WebGL2 Error:\n" + msg;
+}
+
+const gl = canvas.getContext("webgl2", {
+  antialias: false,
+  alpha: false,
+  depth: false,
+  stencil: false,
+  powerPreference: "high-performance",
+  preserveDrawingBuffer: qsBool("preserve") || true
+});
+
+if (!gl) {
+  showError("WebGL2 is required to render this scene.");
+  return;
+}
+
+// Check float color buffer extensions for HDR pipeline
+const extColorFloat = gl.getExtension("EXT_color_buffer_float");
+const extColorHalf  = gl.getExtension("EXT_color_buffer_half_float");
+const extFloatLin   = gl.getExtension("OES_texture_float_linear");
+const useHDR = Boolean(extColorFloat || extColorHalf);
+const hdrInternalFormat = extColorFloat ? gl.RGBA16F : (extColorHalf ? gl.RGBA16F : gl.RGBA8);
+const hdrType = useHDR ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+
+// ============================================================================
+// Shared World Math (Identical on CPU & GLSL!)
+// ============================================================================
+function roadCenterX(z) {
+  // Subtle gentle Kansas section-line dirt road curve so horizon feels natural
+  return Math.sin(z * 0.0022) * 14.0 + Math.sin(z * 0.0065 + 0.7) * 2.4;
+}
+
+function terrainHeight(x, z) {
+  // Gently rolling central Kansas prairie (flat near camera, gentle 1-4m swells far out)
+  const r2 = x * x + z * z;
+  const flatFade = 1.0 - Math.exp(-r2 * 0.000018);
+  let h = (
+    Math.sin(x * 0.0042 + z * 0.0029) * 2.2 +
+    Math.cos(x * 0.0091 - z * 0.0074 + 1.3) * 1.15 +
+    Math.sin(x * 0.021 + z * 0.017) * 0.35
+  ) * flatFade;
+
+  // Dirt road bed crown, tire ruts, and roadside drainage ditch
+  const dx = x - roadCenterX(z);
+  const adx = Math.abs(dx);
+  // Subtle crown on road (width ~3.6m half-width)
+  const roadMask = Math.max(0.0, 1.0 - adx / 4.0);
+  const crown = roadMask * roadMask * 0.16;
+  // Two shallow wheel ruts at |dx| ~ 1.08m
+  const rut1 = Math.exp(-Math.pow((dx - 1.08) / 0.42, 2.0));
+  const rut2 = Math.exp(-Math.pow((dx + 1.08) / 0.42, 2.0));
+  const ruts = -(rut1 + rut2) * 0.075;
+  // Shallow drainage ditch on either side around |dx| ~ 5.0m
+  const ditch = -Math.exp(-Math.pow((adx - 4.9) / 1.15, 2.0)) * 0.28;
+  // Slight embankment rise entering the wheat field
+  const fieldRise = 0.12 / (1.0 + Math.exp(-(adx - 6.0) * 1.3));
+
+  return h + crown + ruts + ditch + fieldRise;
+}
+
+// ============================================================================
+// Cinematic Storm & Tornado Lifecycle State
+// ============================================================================
+const CYCLE_DURATION = 58.0; // Smooth looping 58s cinematic sequence
+
+function smoothstep(e0, e1, x) {
+  const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+// Lightning system state (deterministic + chaotic multi-flicker strikes)
+const lightningState = {
+  intensity: 0.0,
+  boltIntensity: 0.0,
+  pos: [ -180.0, 420.0, -980.0 ],
+  boltSeed: 1.0,
+  boltStartX: -260.0,
+  boltZ: -1020.0,
+  thunderPending: []
+};
+
+function evaluateLightning(t) {
+  // Deterministic scripted + pseudo-random lightning bursts across the 58s cycle
+  // Each burst has a time, position, peak, and whether it includes a visible forked bolt
+  const events = [
+    { t0: 3.2,  x: -320, y: 460, z: -1080, amp: 0.85, bolt: false, seed: 11.3 },
+    { t0: 9.6,  x: -240, y: 390, z: -960,  amp: 1.15, bolt: true,  seed: 23.7 },
+    { t0: 14.8, x: -120, y: 430, z: -910,  amp: 1.35, bolt: true,  seed: 37.1 },
+    { t0: 21.4, x: -360, y: 480, z: -1020, amp: 0.95, bolt: false, seed: 41.9 },
+    { t0: 27.5, x:   40, y: 410, z: -870,  amp: 1.45, bolt: true,  seed: 53.4 },
+    { t0: 34.2, x: -190, y: 440, z: -930,  amp: 1.05, bolt: false, seed: 67.8 },
+    { t0: 41.8, x:  180, y: 400, z: -860,  amp: 1.30, bolt: true,  seed: 79.2 },
+    { t0: 49.5, x: -290, y: 470, z: -1050, amp: 0.90, bolt: false, seed: 91.5 }
+  ];
+  const ct = ((t % CYCLE_DURATION) + CYCLE_DURATION) % CYCLE_DURATION;
+  let totalSheet = 0.0;
+  let totalBolt = 0.0;
+  let bestPos = [-220, 420, -960];
+  let bestSeed = 11.3;
+  let bestAmp = 0.0;
+
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    let dt = ct - ev.t0;
+    if (dt < -CYCLE_DURATION * 0.5) dt += CYCLE_DURATION;
+    if (dt >= 0.0 && dt < 0.85) {
+      // Realistic multi-stroke restrike flicker
+      const f1 = Math.exp(-dt * 18.0) * (0.65 + 0.35 * Math.sin(dt * 95.0));
+      const f2 = dt > 0.11 ? Math.exp(-(dt - 0.11) * 14.0) * 0.92 : 0.0;
+      const f3 = dt > 0.27 ? Math.exp(-(dt - 0.27) * 10.0) * 0.55 : 0.0;
+      const flash = Math.max(0.0, f1 + f2 + f3) * ev.amp;
+      totalSheet += flash;
+      if (ev.bolt) {
+        const b1 = Math.exp(-dt * 26.0);
+        const b2 = dt > 0.11 ? Math.exp(-(dt - 0.11) * 20.0) * 0.88 : 0.0;
+        totalBolt += (b1 + b2) * ev.amp;
+      }
+      if (flash > bestAmp) {
+        bestAmp = flash;
+        bestPos = [ev.x, ev.y, ev.z];
+        bestSeed = ev.seed;
+      }
+    }
+  }
+  lightningState.intensity = Math.min(2.2, totalSheet);
+  lightningState.boltIntensity = Math.min(2.0, totalBolt);
+  lightningState.pos = bestPos;
+  lightningState.boltSeed = bestSeed;
+  return lightningState;
+}
+
+function evaluateStormState(rawTime) {
+  const ct = ((rawTime % CYCLE_DURATION) + CYCLE_DURATION) % CYCLE_DURATION;
+
+  // Phase 1 (0..11s): Supercell building & wall cloud lowering, funnel drops
+  // Phase 2 (11..15s): Touchdown & violent debris cloud eruption
+  // Phase 3 (15..44s): Mature intense tornado sweeping diagonally across Kansas wheat fields
+  // Phase 4 (44..54s): Rope-out & drift into rain curtain
+  // Phase 5 (54..58s): Seamless re-organization for continuous loop
+
+  // Funnel drop progress: 0 = nub in wall cloud, 1 = full touchdown on wheat field
+  const dropIn = smoothstep(1.0, 11.2, ct);
+  const ropeOut = 1.0 - smoothstep(48.5, 55.2, ct);
+  const funnelDrop = dropIn * ropeOut;
+
+  // Ground contact & debris eruption intensity
+  const groundSwirl = smoothstep(5.5, 11.5, ct) * (1.0 - smoothstep(46.0, 53.5, ct));
+  const touchdown = smoothstep(10.2, 13.8, ct) * (1.0 - smoothstep(44.5, 52.0, ct));
+
+  // Maturity / width factor (starts sleek cone, broadens into menacing classic trunk, then thins to rope)
+  const matureBroaden = smoothstep(12.5, 22.0, ct) * (1.0 - smoothstep(39.0, 48.0, ct));
+  const ropeThin = smoothstep(41.5, 51.0, ct);
+
+  // Wall cloud lowering depth (meters) — broad brooding dark murus hanging low over the plains!
+  const wallBaseY = lerp(248.0, 206.0, smoothstep(0.0, 14.0, ct) * (1.0 - smoothstep(46.0, 56.0, ct)));
+
+  // Tornado ground track across the wheat fields (safe distance ~760m - 960m away)
+  const travel = smoothstep(0.0, 54.0, ct);
+  const baseX = lerp(-210.0, 215.0, travel) + Math.sin(ct * 0.18) * 20.0;
+  const baseZ = lerp(-930.0, -765.0, smoothstep(2.0, 44.0, ct)) - smoothstep(44.0, 56.0, ct) * 140.0 + Math.cos(ct * 0.14) * 15.0;
+  const baseY = terrainHeight(baseX, baseZ);
+
+  // Funnel radius profile (meters)
+  const funnelRadius = lerp(23.0, 44.0, matureBroaden) * lerp(1.0, 0.33, ropeThin) * lerp(0.56, 1.0, dropIn);
+  const debrisIntensity = Math.min(1.0, groundSwirl * 0.40 + touchdown * 0.98);
+
+  // Overall storm intensity (drives wind gusts, wheat bending, rain density, camera tremor)
+  const gustWave = 0.5 + 0.5 * Math.sin(rawTime * 0.53) * Math.cos(rawTime * 0.29 + 0.8);
+  const windStrength = lerp(0.58, 1.08, touchdown) + gustWave * 0.24;
+
+  // Human-readable phase label for subtle HUD
+  let phaseName = "Supercell Building";
+  if (ct < 4.5) phaseName = "Wall Cloud Lowering";
+  else if (ct < 11.0) phaseName = "Funnel Descending";
+  else if (ct < 16.5) phaseName = "Tornado Touchdown";
+  else if (ct < 41.5) phaseName = "Mature Vortex Crossing Plains";
+  else if (ct < 51.5) phaseName = "Roping Out in Rain Curtain";
+  else phaseName = "Mesocyclone Cycling";
+
+  return {
+    ct,
+    funnelDrop,
+    groundSwirl,
+    touchdown,
+    matureBroaden,
+    ropeThin,
+    wallBaseY,
+    baseX,
+    baseY,
+    baseZ,
+    funnelRadius,
+    debrisIntensity,
+    windStrength,
+    phaseName
+  };
+}
+
+// ============================================================================
+// WebGL Shader Compilation & FBO Helpers
+// ============================================================================
+function compileShader(type, src, name) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(s);
+    const lines = src.split("\n").map((l, i) => `${i + 1}: ${l}`).join("\n");
+    throw new Error(`Shader "${name}" compile failed:\n${log}\n\n${lines.slice(0, 2000)}`);
+  }
+  return s;
+}
+
+function createProgram(vsSrc, fsSrc, name) {
+  const vs = compileShader(gl.VERTEX_SHADER, vsSrc, name + " VS");
+  const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc, name + " FS");
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    throw new Error(`Program "${name}" link failed:\n${gl.getProgramInfoLog(prog)}`);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  const uniforms = {};
+  const count = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const info = gl.getActiveUniform(prog, i);
+    uniforms[info.name] = gl.getUniformLocation(prog, info.name);
+  }
+  return { prog, u: uniforms };
+}
+
+function createFullscreenVAO() {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindVertexArray(null);
+  return vao;
+}
+
+const FULLSCREEN_VS = `#version 300 es
+precision highp float;
+out vec2 vUv;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+`;
+
+// ============================================================================
+// GPU Precomputed Seamless 3D Perlin-Worley Cloud & Vortex Noise Volume (96^3)
+// ============================================================================
+const NOISE3D_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform float uSliceZ;
+
+vec3 hash33(vec3 p, float period) {
+  p = mod(p, period);
+  p = vec3(
+    dot(p, vec3(127.1, 311.7, 74.7)),
+    dot(p, vec3(269.5, 183.3, 246.1)),
+    dot(p, vec3(113.5, 271.9, 124.6))
+  );
+  return fract(sin(p) * 43758.5453123);
+}
+
+float perlin3D(vec3 x, float period) {
+  vec3 p = x * period;
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+  float n000 = dot(hash33(i + vec3(0,0,0), period) * 2.0 - 1.0, f - vec3(0,0,0));
+  float n100 = dot(hash33(i + vec3(1,0,0), period) * 2.0 - 1.0, f - vec3(1,0,0));
+  float n010 = dot(hash33(i + vec3(0,1,0), period) * 2.0 - 1.0, f - vec3(0,1,0));
+  float n110 = dot(hash33(i + vec3(1,1,0), period) * 2.0 - 1.0, f - vec3(1,1,0));
+  float n001 = dot(hash33(i + vec3(0,0,1), period) * 2.0 - 1.0, f - vec3(0,0,1));
+  float n101 = dot(hash33(i + vec3(1,0,1), period) * 2.0 - 1.0, f - vec3(1,0,1));
+  float n011 = dot(hash33(i + vec3(0,1,1), period) * 2.0 - 1.0, f - vec3(0,1,1));
+  float n111 = dot(hash33(i + vec3(1,1,1), period) * 2.0 - 1.0, f - vec3(1,1,1));
+
+  float nx00 = mix(n000, n100, u.x);
+  float nx10 = mix(n010, n110, u.x);
+  float nx01 = mix(n001, n101, u.x);
+  float nx11 = mix(n011, n111, u.x);
+  float nxy0 = mix(nx00, nx10, u.y);
+  float nxy1 = mix(nx01, nx11, u.y);
+  return mix(nxy0, nxy1, u.z) * 0.5 + 0.5;
+}
+
+float worley3D(vec3 x, float period) {
+  vec3 p = x * period;
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  float minD = 1.0;
+  for (int z = -1; z <= 1; z++) {
+    for (int y = -1; y <= 1; y++) {
+      for (int xx = -1; xx <= 1; xx++) {
+        vec3 nb = vec3(float(xx), float(y), float(z));
+        vec3 pt = hash33(i + nb, period);
+        vec3 d = nb + pt - f;
+        minD = min(minD, dot(d, d));
+      }
+    }
+  }
+  return 1.0 - clamp(sqrt(minD), 0.0, 1.0);
+}
+
+float remap(float v, float l0, float h0, float l1, float h1) {
+  return l1 + (clamp((v - l0) / max(1e-5, h0 - l0), 0.0, 1.0)) * (h1 - l1);
+}
+
+void main() {
+  vec3 uvw = vec3(vUv, uSliceZ);
+
+  // Perlin FBM
+  float pFbm = perlin3D(uvw, 4.0) * 0.52 + perlin3D(uvw, 8.0) * 0.28 + perlin3D(uvw, 16.0) * 0.14 + perlin3D(uvw, 32.0) * 0.06;
+
+  // Multi-octave inverted Worley for cauliflower cloud shapes
+  float w1 = worley3D(uvw, 4.0);
+  float w2 = worley3D(uvw, 8.0);
+  float w3 = worley3D(uvw, 16.0);
+  float w4 = worley3D(uvw, 24.0);
+
+  float worleyFbmLow  = w1 * 0.625 + w2 * 0.25 + w3 * 0.125;
+  float worleyFbmMed  = w2 * 0.625 + w3 * 0.25 + w4 * 0.125;
+  float worleyFbmHigh = w3 * 0.68  + w4 * 0.32;
+
+  // Classic Horizon Zero Dawn / Nubis Perlin-Worley combination
+  float perlinWorley = remap(pFbm, 1.0 - worleyFbmLow, 1.0, 0.0, 1.0);
+  perlinWorley = clamp(mix(perlinWorley, worleyFbmLow, 0.38), 0.0, 1.0);
+
+  fragColor = vec4(perlinWorley, worleyFbmMed, worleyFbmHigh, pFbm);
+}
+`;
+
+function generateCloudNoise3D(size, fsVao) {
+  const prog = createProgram(FULLSCREEN_VS, NOISE3D_FS, "Noise3DGen");
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, tex);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, size, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.REPEAT);
+
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, size, size);
+  gl.useProgram(prog.prog);
+  gl.bindVertexArray(fsVao);
+
+  for (let z = 0; z < size; z++) {
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, 0, z);
+    gl.uniform1f(prog.u.uSliceZ, (z + 0.5) / size);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(fbo);
+  gl.deleteProgram(prog.prog);
+  return tex;
+}
+
+// ============================================================================
+// Common GLSL Terrain, Wind & Storm Lighting Library
+// ============================================================================
+const COMMON_WORLD_GLSL = `
+float roadCenterX(float z) {
+  return sin(z * 0.0022) * 14.0 + sin(z * 0.0065 + 0.7) * 2.4;
+}
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float vnoise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm2(vec2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise2(p);
+    p = m * p * 2.04 + vec2(17.1, 31.7);
+    a *= 0.5;
+  }
+  return s;
+}
+
+// Dynamic inflow wind gust field: pulls toward tornado + traveling gust waves (honami!)
+vec2 computeWindGust(vec2 xz, float time, vec2 tornadoXZ, float windStrength) {
+  vec2 toTorn = tornadoXZ - xz;
+  float distT = max(length(toTorn), 25.0);
+  vec2 inflowDir = toTorn / distT;
+  // Cyclonic tangent bias
+  vec2 tangDir = vec2(-inflowDir.y, inflowDir.x);
+  vec2 mainDir = normalize(inflowDir * 0.86 + tangDir * 0.34);
+
+  // Traveling wind-gust fronts moving along mainDir + oblique cross-waves
+  float proj = dot(xz, mainDir);
+  float crossP = dot(xz, tangDir);
+
+  float wave1 = sin(proj * 0.075 - time * 3.1 + sin(crossP * 0.045 + time * 0.6) * 2.2);
+  float wave2 = sin(proj * 0.165 - time * 5.2 + crossP * 0.06);
+  float gustMacro = fbm2(xz * 0.018 - mainDir * time * 0.85);
+  float gustMicro = vnoise2(xz * 0.14 - mainDir * time * 2.8);
+
+  float strength = windStrength * (0.48 + 0.32 * (wave1 * 0.5 + 0.5) + 0.18 * (wave2 * 0.5 + 0.5) + 0.42 * gustMacro + 0.15 * gustMicro);
+  // Stronger near the tornado
+  strength *= (1.0 + 0.45 * exp(-distT * 0.0022));
+
+  // Cross-gust wobble
+  vec2 dir = normalize(mainDir + tangDir * (0.28 * sin(proj * 0.05 + time * 1.4) + (gustMacro - 0.5) * 0.45));
+  return dir * strength;
+}
+
+// Storm cloud & tornado ground shadow factor (0.18 = deep shadow under storm core, 1.0 = eerie sunlit RFD break)
+float stormGroundShadow(vec2 xz, vec2 tornadoXZ, float time) {
+  // Deep shadow pool beneath tornado & wall cloud
+  float dTorn = length(xz - tornadoXZ);
+  float tornShadow = smoothstep(70.0, 520.0, dTorn);
+  // Heavy FFD rain core darkens left/far-left plains (-X, -Z)
+  float coreDist = length((xz - (tornadoXZ + vec2(-380.0, -240.0))) * vec2(0.75, 1.0));
+  float coreShadow = smoothstep(260.0, 1050.0, coreDist);
+  // Eerie sunlit RFD slot brightens right/right-front plains (+X)
+  float rfdAngle = smoothstep(-280.0, 480.0, xz.x - tornadoXZ.x * 0.65);
+  // Drifting broken cloud shadows across near/mid wheat fields
+  float cloudPatch = fbm2(xz * 0.0022 + vec2(-time * 0.018, time * 0.012));
+  float baseLight = mix(0.24, 0.72, cloudPatch);
+  baseLight *= mix(0.32, 1.0, tornShadow);
+  baseLight *= mix(0.38, 1.0, coreShadow);
+  baseLight += rfdAngle * 0.38 * smoothstep(240.0, 720.0, dTorn);
+  return clamp(baseLight, 0.14, 1.18);
+}
+`;
+
+// ============================================================================
+// Pass 1A: Terrain (Kansas Dirt Road, Roadside Ditch, Vast Wheat Field Ground)
+// ============================================================================
+const TERRAIN_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+
+uniform mat4 uViewProj;
+out vec3 vWorldPos;
+out vec3 vNormal;
+
+void main() {
+  vWorldPos = aPos;
+  vNormal = aNormal;
+  gl_Position = uViewProj * vec4(aPos, 1.0);
+}
+`;
+
+const TERRAIN_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+
+uniform float uTime;
+uniform vec3 uCamPos;
+uniform vec2 uTornadoXZ;
+uniform float uWindStrength;
+uniform vec3 uSunDir;
+uniform vec3 uLightningPos;
+uniform float uLightningInt;
+
+${COMMON_WORLD_GLSL}
+
+void main() {
+  vec2 xz = vWorldPos.xz;
+  float dist = length(vWorldPos - uCamPos);
+  float rc = roadCenterX(xz.y);
+  float dx = xz.x - rc;
+  float adx = abs(dx);
+
+  // Masks: dirt road (0..3.6m), dusty shoulder/ditch (3.4..6.0m), wheat field (>5.8m)
+  float roadEdgeNoise = (fbm2(xz * 0.45) - 0.5) * 0.65;
+  float roadMask = 1.0 - smoothstep(3.15, 3.95, adx + roadEdgeNoise);
+  float shoulderMask = (1.0 - smoothstep(5.4, 6.4, adx + roadEdgeNoise * 1.4)) * (1.0 - roadMask);
+  float wheatMask = smoothstep(5.4, 6.4, adx + roadEdgeNoise * 1.4);
+
+  // Procedural multi-scale micro details
+  float nFine  = vnoise2(xz * 6.5);
+  float nMed   = fbm2(xz * 1.25);
+  float nBroad = fbm2(xz * 0.12);
+  float gravel = vnoise2(xz * 26.0) * 0.55 + vnoise2(xz * 58.0) * 0.45;
+
+  // --- DIRT ROAD ALBEDO & NORMALS ---
+  // Tire tracks at |dx| ~ 1.08m
+  float rutMask = exp(-pow((dx - 1.08) / 0.48, 2.0)) + exp(-pow((dx + 1.08) / 0.48, 2.0));
+  rutMask = clamp(rutMask, 0.0, 1.0);
+  // Center grassy strip between ruts
+  float centerWeeds = exp(-pow(dx / 0.42, 2.0)) * smoothstep(0.42, 0.72, nMed);
+
+  vec3 dirtDry  = vec3(0.36, 0.28, 0.20);
+  vec3 dirtRut  = vec3(0.21, 0.16, 0.115);
+  vec3 dirtGrav = vec3(0.46, 0.39, 0.30);
+  vec3 roadCol  = mix(dirtDry, dirtGrav, smoothstep(0.38, 0.78, gravel) * 0.65);
+  roadCol = mix(roadCol, dirtRut, rutMask * 0.72);
+  roadCol = mix(roadCol, vec3(0.22, 0.24, 0.12), centerWeeds * 0.52);
+  roadCol *= (0.82 + 0.34 * nBroad);
+
+  // --- SHOULDER / DITCH ALBEDO ---
+  vec3 ditchSoil  = vec3(0.17, 0.135, 0.095);
+  vec3 ditchGrass = vec3(0.26, 0.24, 0.13);
+  vec3 shoulderCol = mix(ditchSoil, ditchGrass, smoothstep(0.28, 0.72, nMed + 0.15 * nFine));
+
+  // --- WHEAT FIELD GROUND & DISTANT CANOPY ---
+  // Near camera (<50m): rich dark Kansas soil + golden fallen straw beneath 3D instanced wheat
+  // Far (>55m): lush billowing golden-ochre wheat canopy with traveling wind waves!
+  float canopyBlend = smoothstep(26.0, 125.0, dist);
+  float furrows = 0.5 + 0.5 * sin(xz.x * 2.6 + sin(xz.y * 0.04) * 1.2);
+  vec3 nearSoil = mix(vec3(0.12, 0.095, 0.065), vec3(0.26, 0.21, 0.11), 0.32 * nFine + 0.18 * furrows);
+
+  // Traveling wind gust waves rippling across the distant golden wheat plains
+  vec2 wind = computeWindGust(xz, uTime, uTornadoXZ, uWindStrength);
+  float gustMag = length(wind);
+  float waveHighlight = smoothstep(0.62, 1.38, gustMag);
+
+  // Distant field patchwork (classic Kansas quarter-section variations, color-matched to 3D wheat!)
+  float patchVar = fbm2(xz * 0.0026 + vec2(3.1, 7.4));
+  vec3 wheatDeep   = vec3(0.29, 0.24, 0.105);
+  vec3 wheatGold   = vec3(0.54, 0.45, 0.205);
+  vec3 wheatTip    = vec3(0.75, 0.64, 0.30);
+  vec3 wheatFarCol = mix(wheatDeep, wheatGold, 0.48 + 0.32 * patchVar + 0.14 * furrows * (1.0 - smoothstep(80.0, 450.0, dist)));
+  // Honami wind waves expose brighter pale-gold bent ears and darker shadowed troughs
+  wheatFarCol = mix(wheatFarCol * 0.72, wheatTip, waveHighlight * 0.78);
+  // Subtle green-olive fallow strip far away for realism
+  float greenPatch = smoothstep(0.70, 0.84, fbm2(xz * 0.0014 + vec2(12.0, -5.0))) * smoothstep(260.0, 560.0, dist);
+  wheatFarCol = mix(wheatFarCol, vec3(0.18, 0.23, 0.12), greenPatch * 0.58);
+
+  vec3 wheatGroundCol = mix(nearSoil, wheatFarCol, canopyBlend);
+
+  vec3 albedo = roadCol * roadMask + shoulderCol * shoulderMask + wheatGroundCol * wheatMask;
+
+  // Perturbed normal for gravel/ruts/furrows
+  float bumpEps = 0.15;
+  float bC = gravel * roadMask * 0.12 + nMed * 0.08 + furrows * wheatMask * (1.0 - canopyBlend) * 0.04;
+  float bX = (vnoise2((xz + vec2(bumpEps, 0.0)) * 26.0) * 0.55) * roadMask * 0.12 + fbm2((xz + vec2(bumpEps, 0.0)) * 1.25) * 0.08;
+  float bZ = (vnoise2((xz + vec2(0.0, bumpEps)) * 26.0) * 0.55) * roadMask * 0.12 + fbm2((xz + vec2(0.0, bumpEps)) * 1.25) * 0.08;
+  vec3 N = normalize(vNormal + vec3(bC - bX, 0.0, bC - bZ) * (1.5 / (1.0 + dist * 0.05)));
+
+  // In distant wheat canopy, wind tilts the effective surface normal for shimmering anisotropic light waves
+  if (wheatMask > 0.1 && canopyBlend > 0.05) {
+    vec2 wDir = wind / max(gustMag, 0.001);
+    vec3 canopyN = normalize(vec3(wDir.x * 0.42 * waveHighlight, 1.0, wDir.y * 0.42 * waveHighlight));
+    N = normalize(mix(N, canopyN, wheatMask * canopyBlend * 0.7));
+  }
+
+  // --- EERIE KANSAS SUPERCELL LIGHTING ---
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunDir);
+  float shadow = stormGroundShadow(xz, uTornadoXZ, uTime);
+
+  // RFD eerie amber-chartreuse directional light
+  vec3 sunCol = vec3(1.18, 1.02, 0.56) * 0.88;
+  // Overhead brooding green-slate storm canopy ambient
+  vec3 skyAmb = mix(vec3(0.11, 0.17, 0.16), vec3(0.22, 0.29, 0.21), smoothstep(-300.0, 500.0, xz.x));
+
+  float ndl = max(dot(N, L), 0.0);
+  // Soft wrap lighting for diffuse wheat canopy
+  float wrapNdl = max((dot(N, L) + 0.35) / 1.35, 0.0);
+  float diff = mix(ndl, wrapNdl, wheatMask * canopyBlend);
+
+  vec3 col = albedo * (skyAmb * (0.58 + 0.42 * shadow) + sunCol * diff * shadow);
+
+  // Subtle wet-damp sheen on compacted dirt road ruts and sunlit wheat tips
+  vec3 H = normalize(L + V);
+  float ndh = max(dot(N, H), 0.0);
+  float specPow = mix(18.0, 46.0, roadMask * rutMask);
+  float specAmt = roadMask * (0.04 + 0.12 * rutMask) + wheatMask * canopyBlend * waveHighlight * 0.14;
+  col += sunCol * pow(ndh, specPow) * specAmt * shadow;
+
+  // Backlit translucent glow on far wheat waves
+  float backRim = pow(clamp(dot(-V, L), 0.0, 1.0), 3.0) * wheatMask * canopyBlend * waveHighlight;
+  col += vec3(0.45, 0.44, 0.18) * backRim * 0.38 * shadow;
+
+  // Dynamic Lightning Flash Illumination
+  if (uLightningInt > 0.005) {
+    vec3 toL = uLightningPos - vWorldPos;
+    float dL = length(toL);
+    vec3 lDir = toL / max(dL, 1.0);
+    float lAtten = 1.0 / (1.0 + dL * dL * 0.0000018);
+    float lNdl = max(dot(N, lDir) * 0.7 + 0.3, 0.0);
+    col += albedo * vec3(0.68, 0.80, 1.05) * (uLightningInt * 1.15 * lAtten * lNdl);
+  }
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// ============================================================================
+// Pass 1B: Instanced 3D Golden Wheat Stalks (Near Hero + Mid Field + Roadside Grass)
+// ============================================================================
+const WHEAT_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aLocalPos;   // x, y (0..1 normalized height), z
+layout(location = 1) in vec3 aLocalNorm;
+layout(location = 2) in vec2 aPartInfo;   // x: part type (0=stem, 0.5=leaf, 1=grain head), y: u-coord
+layout(location = 3) in vec4 aInstPos;    // x, y(ground), z, scaleHeight
+layout(location = 4) in vec4 aInstMeta;   // x: yaw, y: tint, z: phase, w: kind (0=wheat, 1=roadside grass)
+
+uniform mat4 uViewProj;
+uniform float uTime;
+uniform vec2 uTornadoXZ;
+uniform float uWindStrength;
+uniform vec3 uCamPos;
+
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec4 vWheatData; // x: normHeight, y: partType, z: tint, w: kind
+out float vGustMag;
+
+${COMMON_WORLD_GLSL}
+
+void main() {
+  vec3 basePos = aInstPos.xyz;
+  float hScale = aInstPos.w;
+  float yaw = aInstMeta.x;
+  float tint = aInstMeta.y;
+  float phase = aInstMeta.z;
+  float kind = aInstMeta.w;
+
+  // Rotate local stalk around Y
+  float c = cos(yaw), s = sin(yaw);
+  vec3 lp = vec3(
+    aLocalPos.x * c - aLocalPos.z * s,
+    aLocalPos.y,
+    aLocalPos.x * s + aLocalPos.z * c
+  );
+  vec3 ln = vec3(
+    aLocalNorm.x * c - aLocalNorm.z * s,
+    aLocalNorm.y,
+    aLocalNorm.x * s + aLocalNorm.z * c
+  );
+
+  // Sample traveling inflow wind gust field
+  vec2 wind = computeWindGust(basePos.xz, uTime, uTornadoXZ, uWindStrength);
+  float gustMag = length(wind);
+  vec2 wDir = wind / max(gustMag, 0.001);
+
+  // Rapid individual stalk flutter + gust turbulence
+  float flutter = sin(uTime * (6.2 + tint * 3.5) + phase * 6.2831 + basePos.x * 0.7) * 0.14 * gustMag;
+  float flutter2 = cos(uTime * 11.4 + phase * 19.0) * 0.05 * gustMag;
+  vec2 perpDir = vec2(-wDir.y, wDir.x);
+
+  // Physically inextensible bending along stalk height h (keeps stalk length natural!)
+  float h = clamp(lp.y, 0.0, 1.0);
+  float stiffness = mix(0.88, 1.22, tint) * (kind > 0.5 ? 1.15 : 1.0);
+  float bendAngle = clamp((gustMag * 0.68 + flutter) * stiffness, 0.0, 1.24);
+
+  // Parabolic arc bending: tip bends strongly, root stays anchored in soil
+  float localAngle = bendAngle * pow(h, 1.38);
+  float ca = cos(localAngle);
+  float sa = sin(localAngle);
+
+  // Displace stalk centerline along wind direction
+  float arcH = h * hScale;
+  float horizDisp = arcH * sa * 0.78;
+  float vertY = arcH * (0.28 + 0.72 * ca);
+
+  // Lateral cross-flutter
+  vec2 lateral = perpDir * (flutter2 * arcH * h);
+
+  // Scale width slightly with height; widen distant clusters gently to prevent subpixel aliasing
+  float camDist = length(basePos - uCamPos);
+  float widthBoost = 1.0 + smoothstep(14.0, 95.0, camDist) * 1.45;
+
+  vec3 worldPos = basePos;
+  worldPos.x += lp.x * widthBoost + wDir.x * horizDisp + lateral.x;
+  worldPos.z += lp.z * widthBoost + wDir.y * horizDisp + lateral.y;
+  worldPos.y += vertY;
+
+  // Tilt normal along wind bend
+  vec3 bentN = normalize(ln + vec3(wDir.x * sa * 0.85, -sa * 0.25, wDir.y * sa * 0.85));
+
+  vWorldPos = worldPos;
+  vNormal = bentN;
+  vWheatData = vec4(h, aPartInfo.x, tint, kind);
+  vGustMag = gustMag;
+
+  gl_Position = uViewProj * vec4(worldPos, 1.0);
+}
+`;
+
+const WHEAT_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec4 vWheatData;
+in float vGustMag;
+out vec4 fragColor;
+
+uniform float uTime;
+uniform vec3 uCamPos;
+uniform vec2 uTornadoXZ;
+uniform vec3 uSunDir;
+uniform vec3 uLightningPos;
+uniform float uLightningInt;
+
+${COMMON_WORLD_GLSL}
+
+void main() {
+  float h = vWheatData.x;
+  float part = vWheatData.y; // 0 = stem, 0.5 = leaf, 1.0 = bearded wheat head
+  float tint = vWheatData.z;
+  float kind = vWheatData.w; // 0 = golden Kansas wheat, 1 = roadside prairie grass/weeds
+
+  vec3 N = normalize(vNormal);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunDir);
+
+  // Color palette: authentic Kansas mature golden-ochre winter wheat
+  vec3 colBase, colMid, colHead;
+  if (kind < 0.5) {
+    colBase = mix(vec3(0.24, 0.20, 0.095), vec3(0.28, 0.25, 0.11), tint);
+    colMid  = mix(vec3(0.54, 0.44, 0.19),  vec3(0.64, 0.53, 0.24), tint);
+    colHead = mix(vec3(0.76, 0.62, 0.27),  vec3(0.88, 0.74, 0.35), tint);
+  } else {
+    // Dusty green-olive / dry tan roadside weeds
+    colBase = vec3(0.14, 0.16, 0.08);
+    colMid  = mix(vec3(0.25, 0.29, 0.13), vec3(0.38, 0.34, 0.16), tint);
+    colHead = mix(vec3(0.45, 0.40, 0.21), vec3(0.58, 0.50, 0.25), tint);
+  }
+
+  vec3 albedo = mix(colBase, colMid, smoothstep(0.05, 0.68, h));
+  albedo = mix(albedo, colHead, smoothstep(0.66, 0.82, h) * (0.55 + 0.45 * part));
+
+  // Procedural grain kernel texture along wheat head
+  if (kind < 0.5 && part > 0.65) {
+    float kernelStripe = 0.84 + 0.26 * sin(h * 115.0 + tint * 20.0);
+    albedo *= kernelStripe;
+  }
+
+  // Deep vertical root Ambient Occlusion (crucial for lush thick wheat field depth!)
+  float ao = mix(0.24, 1.0, smoothstep(0.0, 0.72, h));
+
+  float shadow = stormGroundShadow(vWorldPos.xz, uTornadoXZ, uTime);
+  vec3 sunCol = vec3(1.22, 1.06, 0.55) * 0.92;
+  vec3 skyAmb = mix(vec3(0.12, 0.19, 0.17), vec3(0.24, 0.31, 0.21), smoothstep(-250.0, 400.0, vWorldPos.x));
+
+  // Two-sided foliage wrap diffuse
+  float ndl = abs(dot(N, L)) * 0.65 + max(dot(N, L), 0.0) * 0.35;
+  float wrapDiff = clamp((ndl + 0.28) / 1.28, 0.0, 1.0);
+
+  // Eerie golden-green backlit subsurface translucency through wheat heads!
+  float backLight = pow(clamp(dot(-V, L), 0.0, 1.0), 2.4);
+  float rimView = pow(1.0 - abs(dot(N, V)), 2.2);
+  float sss = (backLight * 0.85 + rimView * 0.35) * smoothstep(0.35, 0.95, h);
+  vec3 sssCol = vec3(0.95, 0.84, 0.36) * (0.42 + 0.35 * smoothstep(0.65, 1.35, vGustMag));
+
+  vec3 col = albedo * (skyAmb * (0.62 + 0.38 * shadow) + sunCol * wrapDiff * shadow) * ao;
+  col += sssCol * sss * (0.38 + 0.62 * shadow) * (kind < 0.5 ? 1.0 : 0.45);
+
+  // Subtle sunlit glints on bent golden wheat ears
+  vec3 H = normalize(L + V);
+  float spec = pow(max(abs(dot(N, H)), 0.0), 18.0) * smoothstep(0.6, 1.0, h) * 0.16 * shadow;
+  col += sunCol * spec;
+
+  // Lightning flash on foreground & mid wheat
+  if (uLightningInt > 0.005) {
+    vec3 toL = uLightningPos - vWorldPos;
+    float dL = length(toL);
+    float lAtten = 1.0 / (1.0 + dL * dL * 0.0000018);
+    col += albedo * vec3(0.70, 0.84, 1.08) * (uLightningInt * 1.1 * lAtten * ao);
+  }
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// ============================================================================
+// Pass 1C: Roadside Props (Wooden Fence Posts, Barbed Wire, Utility Poles,
+//          Wind-Swaying Power Lines, Distant Silo/Barn & Shelterbelt Trees)
+// ============================================================================
+const PROPS_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec4 aMat; // x: matID (0=wood, 1=wire/metal, 2=silo, 3=barn, 4=tree), y: swayAmt, z: seed, w: ao
+
+uniform mat4 uViewProj;
+uniform float uTime;
+uniform vec2 uTornadoXZ;
+uniform float uWindStrength;
+
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec4 vMat;
+
+${COMMON_WORLD_GLSL}
+
+void main() {
+  vec3 p = aPos;
+  // Wind sway for sagging power lines, barbed wire, and distant shelterbelt trees
+  if (aMat.y > 0.001) {
+    vec2 wind = computeWindGust(p.xz, uTime, uTornadoXZ, uWindStrength);
+    float wMag = length(wind);
+    float osc = sin(uTime * (2.6 + aMat.z * 1.7) + p.z * 0.08 + aMat.z * 6.28);
+    float sway = aMat.y * (0.45 * wMag + 0.35 * wMag * osc);
+    p.x += wind.x * sway * 0.45;
+    p.z += wind.y * sway * 0.45;
+    p.y -= abs(sway) * 0.06;
+  }
+  vWorldPos = p;
+  vNormal = aNormal;
+  vMat = aMat;
+  gl_Position = uViewProj * vec4(p, 1.0);
+}
+`;
+
+const PROPS_FS = `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec4 vMat;
+out vec4 fragColor;
+
+uniform float uTime;
+uniform vec3 uCamPos;
+uniform vec2 uTornadoXZ;
+uniform vec3 uSunDir;
+uniform vec3 uLightningPos;
+uniform float uLightningInt;
+
+${COMMON_WORLD_GLSL}
+
+void main() {
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 L = normalize(uSunDir);
+  float matID = vMat.x;
+  float seed = vMat.z;
+  float ao = vMat.w;
+
+  vec3 albedo = vec3(0.2);
+  float rough = 0.85;
+  float metal = 0.0;
+
+  if (matID < 0.5) {
+    // Weathered silver-brown cedar fence post / creosote utility pole
+    float grain = fbm2(vec2(vWorldPos.y * 2.8 + seed * 7.0, (vWorldPos.x + vWorldPos.z) * 14.0));
+    vec3 woodDark = vec3(0.14, 0.11, 0.085);
+    vec3 woodWeath = vec3(0.29, 0.255, 0.21);
+    albedo = mix(woodDark, woodWeath, smoothstep(0.25, 0.8, grain));
+    rough = 0.88;
+  } else if (matID < 1.5) {
+    // Barbed wire / power line / steel bracket
+    albedo = vec3(0.11, 0.115, 0.12);
+    rough = 0.45;
+    metal = 0.6;
+  } else if (matID < 2.5) {
+    // Distant galvanized steel grain silo
+    float rib = 0.92 + 0.08 * sin(vWorldPos.y * 5.5);
+    albedo = vec3(0.46, 0.48, 0.47) * rib;
+    rough = 0.36;
+    metal = 0.72;
+  } else if (matID < 3.5) {
+    // Distant weathered Kansas barn (muted faded red-ochre timber)
+    albedo = vec3(0.28, 0.13, 0.10);
+    rough = 0.85;
+  } else {
+    // Distant prairie windbreak / cottonwood shelterbelt trees
+    float leafN = fbm2(vWorldPos.xz * 0.45 + vWorldPos.y * 0.35);
+    albedo = mix(vec3(0.08, 0.12, 0.07), vec3(0.18, 0.23, 0.11), leafN);
+    rough = 0.92;
+  }
+
+  float shadow = stormGroundShadow(vWorldPos.xz, uTornadoXZ, uTime);
+  vec3 sunCol = vec3(1.18, 1.02, 0.55) * 0.92;
+  vec3 skyAmb = vec3(0.14, 0.21, 0.19);
+
+  float ndl = max(dot(N, L), 0.0);
+  vec3 col = albedo * (skyAmb * (0.58 + 0.42 * shadow) + sunCol * ndl * shadow) * ao;
+
+  // Specular highlights on galvanized silo, insulators, and wet wire
+  vec3 H = normalize(L + V);
+  float ndh = max(dot(N, H), 0.0);
+  float specPow = mix(12.0, 64.0, 1.0 - rough);
+  vec3 specTint = mix(vec3(1.0), albedo, metal);
+  col += sunCol * specTint * pow(ndh, specPow) * (0.08 + 0.45 * metal) * shadow;
+
+  // Eerie rim light on posts & poles against dark storm sky
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * max(dot(N, L) * 0.5 + 0.5, 0.0);
+  col += vec3(0.55, 0.62, 0.36) * rim * 0.18 * shadow * ao;
+
+  if (uLightningInt > 0.005) {
+    vec3 toL = uLightningPos - vWorldPos;
+    float dL = length(toL);
+    float lAtten = 1.0 / (1.0 + dL * dL * 0.0000018);
+    col += albedo * vec3(0.72, 0.85, 1.08) * (uLightningInt * 1.1 * lAtten);
+  }
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// ============================================================================
+// Pass 2: Volumetric Atmosphere, Supercell Mesocyclone, Wall Cloud,
+//         Rotating Condensation Funnel, Swirling Debris Cloud, Rain Curtains
+//         & Procedural Forked Lightning (Depth-Composited over Pass 1!)
+// ============================================================================
+const VOLUMETRIC_FS = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uSceneColor;
+uniform sampler2D uSceneDepth;
+uniform sampler3D uCloudNoise;
+
+uniform mat4 uInvViewProj;
+uniform vec3 uCamPos;
+uniform vec2 uResolution;
+uniform float uTime;
+uniform int uFrame;
+
+// Storm & Tornado State
+uniform vec3 uTornadoBase;    // x, groundY, z
+uniform float uWallBaseY;     // lowered wall cloud base height
+uniform float uFunnelDrop;    // 0..1 descent from wall cloud to ground
+uniform float uFunnelRadius;  // mid-height radius in meters
+uniform float uDebrisInt;     // 0..1 debris cloud intensity
+uniform float uRopeThin;      // 0..1 rope-out bend/thinning
+uniform float uWindStrength;
+uniform vec3 uSunDir;
+
+// Lightning State
+uniform vec3 uLightningPos;
+uniform float uLightningInt;
+uniform float uBoltInt;
+uniform float uBoltSeed;
+
+const float PI = 3.14159265;
+
+// Interleaved gradient noise for banding-free raymarch jitter
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+float hash11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
+}
+
+// Henyey-Greenstein phase function (dual-lobe forward + back scatter)
+float hgPhase(float cosTheta, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / (4.0 * PI * pow(max(1.0 + g2 - 2.0 * g * cosTheta, 0.001), 1.5));
+}
+
+float dualPhase(float cosTheta) {
+  return mix(hgPhase(cosTheta, 0.62), hgPhase(cosTheta, -0.22), 0.28);
+}
+
+// Reconstruct world position from depth buffer
+vec3 reconstructWorldPos(vec2 uv, float depth) {
+  vec4 ndc = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+  vec4 wp = uInvViewProj * ndc;
+  return wp.xyz / wp.w;
+}
+
+// ----------------------------------------------------------------------------
+// 2D Seamless Rotation Matrix (Zero Polar Branch-Cut Seams!)
+// ----------------------------------------------------------------------------
+vec2 rot2D(vec2 v, float a) {
+  float c = cos(a), s = sin(a);
+  return vec2(v.x * c - v.y * s, v.x * s + v.y * c);
+}
+
+// ----------------------------------------------------------------------------
+// Curved Dynamic Tornado Spine (organic shear tilt + sinuous rope-out S-curve)
+// ----------------------------------------------------------------------------
+vec2 getTornadoSpineXZ(float y) {
+  float h = clamp((y - uTornadoBase.y) / max(uWallBaseY - uTornadoBase.y + 30.0, 1.0), 0.0, 1.35);
+  float ropeSway = 1.0 + uRopeThin * 3.8;
+  float leanX = (-24.0 - uRopeThin * 62.0) * pow(h, 1.42);
+  float leanZ = (-18.0 - uRopeThin * 22.0) * pow(h, 1.35);
+  float waveX = sin(h * 3.4 - uTime * 0.48) * 14.0 * h * (1.0 - 0.22 * h) * ropeSway;
+  float waveZ = cos(h * 2.7 - uTime * 0.38) * 10.0 * h * ropeSway;
+  return uTornadoBase.xz + vec2(leanX + waveX, leanZ + waveZ);
+}
+
+// Funnel condensation radius at normalized height h (0 = ground, 1 = wall cloud base)
+float getFunnelRadius(float h) {
+  // Natural Kansas cone/trunk tapering gracefully into the broad flat-bottomed wall cloud
+  float groundTaper = mix(0.56, 1.0, smoothstep(0.0, 0.44, h));
+  float organicSwell = 1.0 + 0.06 * sin(h * 3.6 - uTime * 0.72) * smoothstep(0.12, 0.78, h);
+  float throatFlare = 1.0 + 1.05 * pow(smoothstep(0.68, 1.08, h), 2.2);
+  return uFunnelRadius * groundTaper * organicSwell * throatFlare;
+}
+
+// ----------------------------------------------------------------------------
+// Volumetric Tornado Funnel + Turbulent Condensation + Ground-Hugging Debris Skirt
+// Returns vec4(condensationDensity, debrisDensity, radialNorm, heightNorm)
+// ----------------------------------------------------------------------------
+vec4 sampleTornadoVolume(vec3 p) {
+  float yRel = p.y - uTornadoBase.y;
+  float wallH = max(uWallBaseY - uTornadoBase.y, 110.0);
+  if (yRel < -8.0 || yRel > wallH + 105.0) return vec4(0.0);
+
+  float h = clamp(yRel / wallH, 0.0, 1.55);
+  vec2 spine = getTornadoSpineXZ(p.y);
+  vec2 d = p.xz - spine;
+  float r = length(d);
+
+  float R = getFunnelRadius(h);
+  float maxPossibleR = max(R * 2.25, 255.0 * smoothstep(0.72, 0.0, h));
+  if (r > maxPossibleR) return vec4(0.0);
+
+  // --- 1. TURBULENT ROTATING CONDENSATION FUNNEL (100% Seamless Rotated-Cartesian 3D Advection!) ---
+  float condDensity = 0.0;
+  float tipH = mix(0.88, -0.06, uFunnelDrop);
+  if (h > tipH - 0.08) {
+    float tipTaper = smoothstep(tipH - 0.03, tipH + 0.24, h);
+    float effR = R * mix(0.14, 1.0, pow(tipTaper, 0.68));
+
+    // Rankine vortex angular rotation (faster near lower narrow trunk, smoothly slowing up into wall cloud)
+    float omega = mix(2.55, 0.95, clamp(h, 0.0, 1.0));
+    float twist1 = -uTime * omega + h * 1.9;
+    float twist2 = -uTime * (omega * 1.55) + h * 3.4;
+
+    // Seamless rotated Cartesian XZ offsets — ZERO polar branch cut, ZERO flat horizontal pancakes!
+    vec2 rd1 = rot2D(d, twist1);
+    vec2 rd2 = rot2D(d, twist2);
+
+    // Coarse asymmetric 3D domain warp (elongated vertically along rising vortex streamlines!)
+    vec3 warpCoord = vec3(rd1.x * 0.0068 + 0.13, yRel * 0.0022 - uTime * 0.22, rd1.y * 0.0068 - 0.27);
+    vec4 nWarp = texture(uCloudNoise, warpCoord);
+
+    // Primary towering turbulent condensation billows (higher horizontal than vertical freq = rising vertical/diagonal wisps!)
+    vec3 swirl1 = vec3(
+      rd1.x * 0.0135 + (nWarp.a - 0.5) * 0.36,
+      yRel * 0.0036 - uTime * 0.34 + (nWarp.r - 0.5) * 0.22,
+      rd1.y * 0.0135 + (nWarp.g - 0.5) * 0.36
+    );
+    // Secondary fine rising fibrous condensation curtains & shear wisps
+    vec3 swirl2 = vec3(
+      rd2.x * 0.026 + (nWarp.g - 0.5) * 0.24 + 0.41,
+      yRel * 0.0062 - uTime * 0.58,
+      rd2.y * 0.026 - (nWarp.b - 0.5) * 0.24 - 0.19
+    );
+
+    vec4 n1 = texture(uCloudNoise, swirl1);
+    vec4 n2 = texture(uCloudNoise, swirl2);
+
+    // Organic billowing silhouette displacement (cauliflower lobes & vertical vapor grooves!)
+    float turb = (n1.r - 0.48) * 0.54 + (n2.r - 0.50) * 0.26 + (nWarp.a - 0.5) * 0.24;
+    float rWarped = r - effR * turb;
+
+    // Solid sculpted condensation core
+    float coreEdge = 1.0 - smoothstep(effR * 0.50, effR * 1.12, rWarped);
+    float coreDetail = mix(0.60, 1.35, n1.r * 0.55 + n2.g * 0.45);
+
+    // Translucent billowing outer condensation sheath & rising vapor collar
+    float sheathBand = (1.0 - smoothstep(effR * 0.82, effR * 1.78, rWarped)) * smoothstep(effR * 0.42, effR * 1.02, r);
+    float sheathFibers = smoothstep(0.36, 0.82, n1.g * 0.48 + n2.r * 0.52);
+
+    // Orbiting multi-vortex suction tendrils near the lower half
+    float subVort = 0.0;
+    if (h < 0.64 && uDebrisInt > 0.2) {
+      float subAng = uTime * 2.05 + h * 2.6;
+      for (int k = 0; k < 2; k++) {
+        float aOff = subAng + float(k) * 3.14159 + (nWarp.a - 0.5) * 0.8;
+        vec2 svPos = vec2(cos(aOff), sin(aOff)) * (effR * (1.08 + 0.20 * float(k)));
+        float svDist = length(d - svPos);
+        float svR = effR * 0.34 * (1.0 - 0.35 * h);
+        subVort += (1.0 - smoothstep(svR * 0.18, svR * 1.38, svDist)) * (0.45 + 0.55 * n2.r) * smoothstep(0.64, 0.06, h);
+      }
+      subVort *= uDebrisInt * 0.52;
+    }
+
+    condDensity = (coreEdge * coreDetail * 1.12 + sheathBand * sheathFibers * 0.46 + subVort) * tipTaper;
+    // Extend & blend top of funnel seamlessly UP INTO the swirling overhead wall cloud / mothership!
+    condDensity *= 1.0 - smoothstep(0.98, 1.38, h);
+  }
+
+  // --- 2. GROUND-HUGGING BOILING KANSAS-SOIL DEBRIS CLOUD (Widest at Ground, Seamless 3D Billows!) ---
+  float debrisDensity = 0.0;
+  if (uDebrisInt > 0.01 && yRel < 155.0) {
+    float dh = clamp(yRel / 138.0, 0.0, 1.0);
+    // Physically accurate broad conical/skirt profile: WIDEST right at ground level sweeping across wheat,
+    // tapering smoothly & organically upward around the lower funnel trunk (NO bulbous onion/vase belly!)
+    float groundR = (R * 4.2 + 68.0) * mix(0.55, 1.0, uDebrisInt);
+    float topR    = R * 1.05;
+    float debrisR = mix(groundR, topR, pow(dh, 0.48));
+
+    if (r < debrisR * 1.55) {
+      // Seamless rotated Cartesian swirling advection (ZERO branch-cut sawtooth edges!)
+      vec2 dr1 = rot2D(d, -uTime * 1.85 + dh * 2.1);
+      vec2 dr2 = rot2D(d, -uTime * 2.95 + dh * 3.6);
+
+      // Outward-curling radial dust expansion near ground + upward eruption
+      vec2 dirOut = d / max(r, 1.0);
+      vec2 adv1 = dr1 - rot2D(dirOut, -uTime * 1.85) * (uTime * 11.0);
+
+      vec3 debCoord1 = vec3(adv1.x * 0.0085, yRel * 0.0072 - uTime * 0.46, adv1.y * 0.0085);
+      vec3 debCoord2 = vec3(dr2.x * 0.0185 + 0.47, yRel * 0.0145 - uTime * 0.72, dr2.y * 0.0185 + 0.19);
+      vec4 dn1 = texture(uCloudNoise, debCoord1);
+      vec4 dn2 = texture(uCloudNoise, debCoord2);
+
+      // Asymmetric erupting cauliflower dust towers around the collar!
+      float billow = dn1.r * 0.56 + dn2.r * 0.28 + dn2.g * 0.16;
+      float rDeb = r - debrisR * (billow - 0.46) * 0.72;
+      float radMask = 1.0 - smoothstep(debrisR * 0.24, debrisR * 1.14, rDeb);
+      // Irregular top silhouette so towering plumes of soil dust surge unevenly up the lower funnel
+      float topCut = 0.62 + 0.38 * dn1.a + 0.18 * (dn2.r - 0.5);
+      float heightMask = smoothstep(-0.04, 0.03, dh) * (1.0 - smoothstep(topCut * 0.45, topCut, dh));
+
+      // Wide low-hugging dusty inflow apron skimming across the distant wheat field
+      float apronH = 1.0 - smoothstep(0.02, 0.24, dh);
+      float apronR = 1.0 - smoothstep(debrisR * 0.60, debrisR * 1.48, r - (dn1.g - 0.5) * 45.0);
+      float apron = apronH * apronR * smoothstep(0.24, 0.76, dn1.r * 0.55 + dn2.r * 0.45);
+
+      debrisDensity = (radMask * heightMask * (0.65 + 1.05 * billow) + apron * 0.72) * uDebrisInt;
+    }
+  }
+
+  return vec4(condDensity, debrisDensity, r / max(R, 1.0), h);
+}
+
+// ----------------------------------------------------------------------------
+// Colossal Brooding Supercell Mesocyclone, Terraced Mothership & Broad Wall Cloud
+// ----------------------------------------------------------------------------
+float sampleSupercellCloud(vec3 p, out float heightFrac, out float wallMaskOut, out float shelfMaskOut) {
+  vec2 relCam = p.xz - uCamPos.xz;
+  float distSq = dot(relCam, relCam);
+  // Natural prairie horizon curvature so the huge supercell deck sweeps low across the entire sky
+  float yEff = p.y + distSq * 0.000011;
+
+  // Mesocyclone axis directly above the tornado throat
+  vec2 mesoCenter = getTornadoSpineXZ(uWallBaseY) + vec2(-25.0, -25.0);
+  vec2 dM = p.xz - mesoCenter;
+  float rM = length(dM);
+
+  // BROAD, HEAVY, FLAT-BOTTOMED WALL CLOUD (super-Gaussian r^4 plateau ~1.5km across!)
+  // Sits solidly across the upper sky so the tornado emerges cleanly from its brooding flat belly!
+  float wallFactor = exp(-pow(rM / 780.0, 3.6));
+  // Colossal Mothership Mesocyclone shelf surrounding it (radius ~2600m)
+  float shelfFactor = exp(-pow(rM / 2550.0, 1.7));
+  // Heavy dark FFD inflow flank extending far to the left (-X) over the rain curtains
+  float leftFlank = smoothstep(260.0, -750.0, dM.x) * exp(-pow(dM.y / 1450.0, 2.0));
+  // Eerie glowing RFD Clear Slot carved cleanly to the RIGHT (+X) of the wall cloud!
+  vec2 rfdCenter = mesoCenter + vec2(1240.0, 280.0);
+  float rfdClear = exp(-pow(length((p.xz - rfdCenter) * vec2(0.75, 1.05)) / 720.0, 2.2)) * (1.0 - wallFactor * 0.82);
+
+  // Low, heavy, dramatic Plains storm ceiling overlapping the funnel throat by ~18m:
+  float baseAlt = mix(365.0, 255.0, shelfFactor);
+  baseAlt = mix(baseAlt, 224.0, leftFlank * 0.70);
+  baseAlt = mix(baseAlt, uWallBaseY - 16.0, wallFactor);
+  baseAlt += rfdClear * 245.0; // RFD break lifts ceiling on far right so sickly yellow-green light pours in!
+
+  float topAlt = 1550.0 + shelfFactor * 550.0;
+  heightFrac = clamp((yEff - baseAlt) / max(topAlt - baseAlt, 1.0), 0.0, 1.0);
+  wallMaskOut = max(wallFactor, leftFlank * 0.60);
+  shelfMaskOut = shelfFactor;
+
+  if (yEff < baseAlt - 44.0 || yEff > topAlt) return 0.0;
+
+  // Seamless rotated Cartesian swirl around mesocyclone center (ZERO atan branch seam!)
+  float rotSpeed = mix(0.018, 0.095, wallFactor) + shelfFactor * 0.025;
+  float rotAng = -uTime * rotSpeed + rM * 0.00085 - heightFrac * 0.85;
+  vec2 rotPos = rot2D(dM, rotAng);
+
+  // Concentric terraced "mothership" inflow striations curving across the upper sky
+  float striation = sin(rM * 0.0052 - heightFrac * 12.5 + sin(rotPos.x * 0.0022) * 1.4) * 0.5 + 0.5;
+  float shelfTerrace = mix(1.0, 0.45 + 0.55 * striation, shelfFactor * smoothstep(0.02, 0.42, heightFrac) * (1.0 - wallFactor * 0.55));
+
+  vec3 cUVW = vec3(rotPos.x * 0.00044, yEff * 0.00072, rotPos.y * 0.00044) + vec3(-uTime * 0.006, 0.0, uTime * 0.004);
+  vec4 nLo = texture(uCloudNoise, cUVW);
+  vec3 cUVWHi = vec3(rotPos.x * 0.00155, yEff * 0.00195, rotPos.y * 0.00155) + vec3(uTime * 0.010, -uTime * 0.014, 0.0);
+  vec4 nHi = texture(uCloudNoise, cUVWHi);
+
+  // CRISP, HEAVY, OMINOUS FLAT-BOTTOMED SUPERCELL BASE (ramps solid within ~24m!)
+  float vProf = smoothstep(0.0, 0.022, heightFrac) * (1.0 - smoothstep(0.74, 1.0, heightFrac));
+
+  // Ragged dark scud / lowering collar & inflow tail cloud feeding horizontally from left rain core into wall cloud
+  float scudAlt = smoothstep(-44.0, 12.0, yEff - baseAlt) * (1.0 - smoothstep(12.0, 68.0, yEff - baseAlt));
+  float tailMask = exp(-pow(length((p.xz - (mesoCenter + vec2(-360.0, -30.0))) * vec2(0.45, 1.35)) / 420.0, 2.0));
+  float scud = scudAlt * max(wallFactor * 0.9, tailMask * 0.85) * smoothstep(0.32, 0.76, nHi.r * 0.6 + nLo.r * 0.4) * 0.82;
+
+  // Thick brooding canopy across the forward & overhead sky; gently breaking up far behind (+Z)
+  float rearBreak = smoothstep(650.0, 2400.0, p.z - uCamPos.z) * 0.42;
+  float coverage = 0.84 + 0.16 * shelfFactor + 0.18 * wallFactor + 0.12 * leftFlank - rfdClear * 0.64 - rearBreak;
+
+  float baseShape = nLo.r * shelfTerrace;
+  float eroded = baseShape - (1.0 - nHi.g) * 0.20 * (1.0 - wallFactor * 0.45);
+  float dens = smoothstep(1.0 - clamp(coverage, 0.14, 0.985), 0.88, eroded) * vProf;
+  dens = max(dens, scud);
+
+  return clamp(dens, 0.0, 1.0);
+}
+
+// ----------------------------------------------------------------------------
+// Volumetric Rain Curtains (Crisp Slanted Falling Precipitation Shafts!)
+// ----------------------------------------------------------------------------
+float sampleRainCurtain(vec3 p, out float streakMod, out float coreDepth) {
+  streakMod = 0.5;
+  coreDepth = 0.0;
+  if (p.y < -5.0 || p.y > uWallBaseY + 140.0) return 0.0;
+
+  // Wind-sheared slanted rain curtain shafts (~16 deg slant driven by storm outflow!)
+  vec2 shearedXZ = p.xz - vec2(p.y * 0.27, p.y * 0.06);
+
+  // Heavy sweeping FFD rain core clearly visible across the left third of the frame!
+  vec2 ffd1C = uTornadoBase.xz + vec2(-290.0, -90.0);
+  vec2 ffd2C = uTornadoBase.xz + vec2(-580.0, 60.0);
+  float ffd1 = exp(-pow(length((shearedXZ - ffd1C) * vec2(0.75, 1.05)) / 320.0, 2.2));
+  float ffd2 = exp(-pow(length((shearedXZ - ffd2C) * vec2(0.65, 0.95)) / 420.0, 2.0)) * 0.92;
+
+  // Translucent curved rear-flank rain veil behind-right of the tornado
+  vec2 rfdRainC = uTornadoBase.xz + vec2(275.0, -390.0);
+  float rfdRain = exp(-pow(length((shearedXZ - rfdRainC) * vec2(0.85, 1.15)) / 330.0, 2.2)) * 0.52;
+
+  float mask = max(max(ffd1, ffd2), rfdRain);
+  if (mask < 0.02) return 0.0;
+
+  // High-contrast vertical curtain shafts (high XZ freq, ultra-low Y freq -> tall distinct slanted sheets!)
+  vec3 rUVW1 = vec3(shearedXZ.x * 0.0095, p.y * 0.00016 + uTime * 0.16, shearedXZ.y * 0.0095);
+  vec3 rUVW2 = vec3(shearedXZ.x * 0.026,  p.y * 0.00042 + uTime * 0.34, shearedXZ.y * 0.026);
+  float shafts = smoothstep(0.24, 0.76, texture(uCloudNoise, rUVW1).r);
+  float fineCurtain = smoothstep(0.22, 0.78, texture(uCloudNoise, rUVW2).g);
+  streakMod = pow(clamp(mix(shafts, fineCurtain, 0.42), 0.0, 1.0), 1.25);
+  coreDepth = max(ffd1, ffd2);
+
+  float topFade = 1.0 - smoothstep(uWallBaseY - 22.0, uWallBaseY + 75.0, p.y);
+  return mask * (0.22 + 1.55 * streakMod) * topFade;
+}
+
+// ----------------------------------------------------------------------------
+// Eerie Kansas Supercell Sky Background (High-Contrast Core vs RFD Slot)
+// ----------------------------------------------------------------------------
+vec3 evaluateStormSky(vec3 rd) {
+  float y = clamp(rd.y, -0.1, 1.0);
+  vec3 L = normalize(uSunDir);
+  float sunDot = max(dot(rd, L), 0.0);
+
+  vec2 hDir = normalize(vec2(rd.x, rd.z) + 1e-5);
+  float coreSide = smoothstep(-0.25, 0.85, dot(hDir, normalize(vec2(-0.75, -0.66))));
+  float rfdSide  = smoothstep(-0.20, 0.85, dot(hDir, normalize(vec2(0.80, -0.60))));
+  float backSide = smoothstep(0.0, 0.85, rd.z);
+
+  vec3 zenithCol    = vec3(0.026, 0.048, 0.054);
+  vec3 coreHoriz    = vec3(0.068, 0.115, 0.122);  // Brooding dark teal-slate storm core
+  vec3 midHoriz     = vec3(0.18, 0.27, 0.21);     // Eerie bruised hail-green behind the tornado
+  vec3 rfdHoriz     = vec3(0.72, 0.67, 0.30);     // Glowing sulfur-amber-chartreuse RFD break!
+  vec3 backHoriz    = vec3(0.38, 0.34, 0.21);
+
+  vec3 horizCol = mix(midHoriz, coreHoriz, coreSide * 0.85);
+  horizCol = mix(horizCol, rfdHoriz, rfdSide * 0.96);
+  horizCol = mix(horizCol, backHoriz, backSide * 0.68);
+
+  float horizGrad = pow(1.0 - clamp(y, 0.0, 1.0), 4.2);
+  float hailBand  = exp(-pow((y - 0.11) / 0.14, 2.0));
+
+  vec3 sky = mix(zenithCol, horizCol, horizGrad);
+  // Signature Kansas eerie emerald-olive vault glow near the RFD transition
+  sky += vec3(0.14, 0.29, 0.17) * hailBand * (0.28 + 0.92 * rfdSide) * (1.0 - coreSide * 0.55);
+
+  // Warm muted sulfur-gold low sun scattering in the RFD break
+  float sunGlow = pow(sunDot, 4.5) * 0.45 + pow(sunDot, 22.0) * 0.58;
+  sky += vec3(0.98, 0.80, 0.34) * sunGlow * smoothstep(-0.02, 0.26, y + 0.04) * (0.25 + 0.75 * rfdSide);
+
+  if (uLightningInt > 0.005) {
+    vec3 lDir = normalize(uLightningPos - uCamPos);
+    float lDot = max(dot(rd, lDir), 0.0);
+    sky += vec3(0.55, 0.74, 1.08) * uLightningInt * (0.12 + 0.65 * pow(lDot, 6.0));
+  }
+  return sky;
+}
+
+// ----------------------------------------------------------------------------
+// Jagged Fractal Forked Cloud-to-Ground Lightning Bolt (Sharp Angular Kinks!)
+// ----------------------------------------------------------------------------
+float jaggedNoise1D(float x, float seed) {
+  float i = floor(x);
+  float f = fract(x);
+  float a = hash11(i * 19.31 + seed * 7.13) * 2.0 - 1.0;
+  float b = hash11((i + 1.0) * 19.31 + seed * 7.13) * 2.0 - 1.0;
+  return mix(a, b, f);
+}
+
+float boltPath(float h, float seed) {
+  return
+    jaggedNoise1D(h * 7.0,  seed)       * 48.0 +
+    jaggedNoise1D(h * 19.0, seed + 3.1) * 18.0 +
+    jaggedNoise1D(h * 47.0, seed + 8.7) * 6.5  +
+    jaggedNoise1D(h * 110.0, seed + 14.2) * 2.2;
+}
+
+vec3 evaluateForkedBolt(vec3 ro, vec3 rd, float maxDist) {
+  if (uBoltInt < 0.02) return vec3(0.0);
+  vec3 bTop = vec3(uLightningPos.x, uWallBaseY + 20.0, uLightningPos.z);
+  vec3 toBolt = bTop - ro;
+  vec3 planeN = normalize(vec3(toBolt.x, 0.0, toBolt.z));
+  float denom = dot(rd, planeN);
+  if (denom < 0.05) return vec3(0.0);
+
+  float tHit = dot(bTop - ro, planeN) / denom;
+  if (tHit <= 0.0 || tHit > maxDist) return vec3(0.0);
+
+  vec3 hp = ro + rd * tHit;
+  if (hp.y < -10.0 || hp.y > bTop.y + 40.0) return vec3(0.0);
+
+  float h = clamp(hp.y / max(bTop.y, 1.0), 0.0, 1.0);
+  vec3 tang = normalize(cross(vec3(0.0, 1.0, 0.0), planeN));
+  float uX = dot(hp - bTop, tang);
+
+  float mainX = boltPath(h, uBoltSeed) + (1.0 - h) * (hash11(uBoltSeed) - 0.5) * 45.0;
+  float distMain = abs(uX - mainX);
+
+  float f1Start = 0.68;
+  float f1Mask = smoothstep(f1Start + 0.015, f1Start - 0.02, h) * smoothstep(0.14, 0.34, h);
+  float f1Dir = (hash11(uBoltSeed + 4.2) > 0.5 ? 1.0 : -1.0);
+  float f1X = boltPath(f1Start, uBoltSeed) + (1.0 - f1Start) * (hash11(uBoltSeed) - 0.5) * 45.0
+            + f1Dir * (f1Start - h) * 145.0 + jaggedNoise1D(h * 34.0, uBoltSeed + 19.0) * 14.0 + jaggedNoise1D(h * 80.0, uBoltSeed + 23.0) * 4.5;
+  float distF1 = abs(uX - f1X);
+
+  float f2Start = 0.46;
+  float f2Mask = smoothstep(f2Start + 0.015, f2Start - 0.02, h) * smoothstep(0.06, 0.22, h);
+  float f2X = boltPath(f2Start, uBoltSeed) + (1.0 - f2Start) * (hash11(uBoltSeed) - 0.5) * 45.0
+            - f1Dir * (f2Start - h) * 115.0 + jaggedNoise1D(h * 42.0, uBoltSeed + 31.0) * 11.0;
+  float distF2 = abs(uX - f2X);
+
+  float coreMain = exp(-distMain * 1.15) * 5.2 + exp(-distMain * 0.14) * 0.68;
+  float coreF1   = (exp(-distF1 * 1.55) * 2.4 + exp(-distF1 * 0.18) * 0.28) * f1Mask;
+  float coreF2   = (exp(-distF2 * 1.75) * 1.6 + exp(-distF2 * 0.22) * 0.18) * f2Mask;
+  // Fade cleanly INTO the dark wall cloud underside so no stray vertical line pokes out above the collar!
+  float topSoft  = 1.0 - smoothstep(0.68, 0.90, h);
+
+  vec3 boltWhite = vec3(1.05, 1.10, 1.35) * (exp(-distMain * 1.6) * 4.5 + exp(-distF1 * 2.0) * 1.6 * f1Mask);
+  vec3 boltHalo  = vec3(0.62, 0.78, 1.25) * (coreMain * 0.45 + coreF1 * 0.5 + coreF2 * 0.55);
+  return (boltWhite + boltHalo) * topSoft * uBoltInt * 1.9;
+}
+
+// ----------------------------------------------------------------------------
+// Ray-Cylinder Bounding Intersection for Tornado & Debris Volume
+// ----------------------------------------------------------------------------
+vec2 intersectCylinderY(vec3 ro, vec3 rd, vec2 cylXZ, float rad, float yMin, float yMax) {
+  vec2 oc = ro.xz - cylXZ;
+  float a = dot(rd.xz, rd.xz);
+  float b = dot(oc, rd.xz);
+  float c = dot(oc, oc) - rad * rad;
+  float disc = b * b - a * c;
+  if (disc < 0.0) return vec2(1e9, -1e9);
+  float sd = sqrt(disc);
+  float t0 = (-b - sd) / max(a, 1e-6);
+  float t1 = (-b + sd) / max(a, 1e-6);
+
+  if (abs(rd.y) > 1e-5) {
+    float ty0 = (yMin - ro.y) / rd.y;
+    float ty1 = (yMax - ro.y) / rd.y;
+    t0 = max(t0, min(ty0, ty1));
+    t1 = min(t1, max(ty0, ty1));
+  } else if (ro.y < yMin || ro.y > yMax) {
+    return vec2(1e9, -1e9);
+  }
+  return vec2(max(t0, 0.0), t1);
+}
+
+void main() {
+  vec3 sceneCol = texture(uSceneColor, vUv).rgb;
+  float sceneDepth = texture(uSceneDepth, vUv).r;
+  bool hitScene = sceneDepth < 0.99998;
+
+  vec3 farP = reconstructWorldPos(vUv, 1.0);
+  vec3 rd = normalize(farP - uCamPos);
+  float maxDist = 4200.0;
+  if (hitScene) {
+    vec3 hitP = reconstructWorldPos(vUv, sceneDepth);
+    maxDist = length(hitP - uCamPos);
+  }
+
+  vec3 L = normalize(uSunDir);
+  float cosTheta = dot(rd, L);
+  float phase = dualPhase(cosTheta);
+  float dither = ign(gl_FragCoord.xy + float(uFrame & 63) * 1.618);
+
+  vec3 bgCol = hitScene ? sceneCol : evaluateStormSky(rd);
+
+  // --------------------------------------------------------------------------
+  // 1. SUPERCELL MESOCYCLONE & BROAD BROODING DARK WALL CLOUD RAYMARCH
+  // --------------------------------------------------------------------------
+  vec3 volLight = vec3(0.0);
+  float volTrans = 1.0;
+
+  if (rd.y > -0.02 && maxDist > 100.0) {
+    float minCloudY = uWallBaseY - 52.0;
+    float tStart = rd.y > 0.03 ? max(55.0, (minCloudY - uCamPos.y) / rd.y) : 300.0;
+    float tEnd = min(maxDist, 5200.0);
+    if (rd.y > 0.14) tEnd = min(tEnd, (1750.0 - uCamPos.y) / rd.y);
+
+    if (tEnd > tStart + 25.0) {
+      const int CLOUD_STEPS = 48;
+      float dt = (tEnd - tStart) / float(CLOUD_STEPS);
+      float t = tStart + dt * dither;
+
+      vec3 sunLightCol = vec3(1.38, 1.24, 0.56);
+      vec3 ambTopCol   = vec3(0.15, 0.24, 0.20);
+      vec3 ambBotCol   = vec3(0.018, 0.038, 0.044); // Deep threatening dark charcoal-teal supercell belly!
+
+      for (int i = 0; i < CLOUD_STEPS; i++) {
+        if (volTrans < 0.015 || t > maxDist) break;
+        vec3 p = uCamPos + rd * t;
+        float hFrac, wallM, shelfM;
+        float dens = sampleSupercellCloud(p, hFrac, wallM, shelfM);
+
+        if (dens > 0.008) {
+          float optD = 0.0;
+          float sStep = 48.0;
+          for (int j = 0; j < 4; j++) {
+            float dh, dw, ds;
+            optD += sampleSupercellCloud(p + L * (sStep * (float(j) + 0.5)), dh, dw, ds) * sStep;
+            sStep *= 1.55;
+          }
+
+          float beer = exp(-optD * 0.0125) * 0.78 + exp(-optD * 0.0028) * 0.22;
+          float powder = 1.0 - exp(-dens * dt * 0.028) * 0.40;
+
+          // Heavy dark flat bottom on the wall cloud & left core, catching eerie yellow-green rims on stepped shelves!
+          float botShadow = smoothstep(0.0, 0.28, hFrac);
+          float wallDarken = mix(0.45 + 0.55 * botShadow, 0.18 + 0.42 * botShadow, wallM);
+          vec3 direct = sunLightCol * beer * powder * (0.35 + 1.15 * phase) * wallDarken;
+          vec3 ambient = mix(ambBotCol, ambTopCol, smoothstep(0.0, 0.55, hFrac)) * mix(1.0, 0.42, wallM * (1.0 - botShadow));
+          // Signature eerie hail-green scatter glowing within mid supercell folds
+          ambient += vec3(0.055, 0.14, 0.085) * shelfM * (1.0 - wallM * 0.6) * smoothstep(0.04, 0.42, hFrac);
+
+          // Internal Sheet Lightning volumetric scattering inside the dark mesocyclone!
+          vec3 lScatter = vec3(0.0);
+          if (uLightningInt > 0.005) {
+            float dL = length(p - uLightningPos);
+            float lFalloff = 1.0 / (1.0 + dL * dL * 0.0000032);
+            lScatter = vec3(0.68, 0.86, 1.25) * (uLightningInt * 2.6 * lFalloff);
+          }
+
+          vec3 stepCol = direct + ambient + lScatter;
+
+          // Light aerial perspective so the dark wall cloud retains menacing heavy weight!
+          float distFog = 1.0 - exp(-max(t - 750.0, 0.0) * 0.00016);
+          vec3 cloudFogCol = mix(vec3(0.065, 0.11, 0.115), vec3(0.26, 0.33, 0.20), smoothstep(-0.15, 0.85, rd.x));
+          stepCol = mix(stepCol, cloudFogCol, distFog * 0.36);
+
+          float sigma = dens * 0.022;
+          float stepT = exp(-sigma * dt);
+          volLight += volTrans * stepCol * (1.0 - stepT);
+          volTrans *= stepT;
+        }
+        t += dt;
+      }
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. VOLUMETRIC RAIN CURTAINS (Distinct Wind-Sheared Precipitation Shafts!)
+  // --------------------------------------------------------------------------
+  float rainTrans = 1.0;
+  vec3 rainLight = vec3(0.0);
+  if (maxDist > 180.0) {
+    float rStart = 260.0;
+    float rEnd = min(maxDist, 2400.0);
+    if (rEnd > rStart + 40.0) {
+      const int RAIN_STEPS = 24;
+      float dt = (rEnd - rStart) / float(RAIN_STEPS);
+      float t = rStart + dt * fract(dither + 0.37);
+
+      vec3 rainDark = vec3(0.048, 0.082, 0.095);
+      vec3 rainEdge = vec3(0.22, 0.29, 0.24);
+      vec3 rainColBase = mix(rainDark, rainEdge, smoothstep(-0.2, 0.72, cosTheta));
+
+      for (int i = 0; i < RAIN_STEPS; i++) {
+        if (rainTrans < 0.06 || t > maxDist) break;
+        vec3 p = uCamPos + rd * t;
+        float sm, coreD;
+        float rDens = sampleRainCurtain(p, sm, coreD);
+        if (rDens > 0.012) {
+          float sigma = rDens * 0.0058;
+          float stepT = exp(-sigma * dt);
+          // Silky atmospheric curtain shaft modulation without overly harsh bright vertical streaks
+          vec3 rCol = mix(rainColBase, rainDark * 0.74, coreD * 0.65) * (0.56 + 0.88 * sm);
+          if (uLightningInt > 0.005) {
+            float dL = length(p - uLightningPos);
+            rCol += vec3(0.48, 0.68, 1.02) * uLightningInt * (1.05 / (1.0 + dL * dL * 0.0000028));
+          }
+          rainLight += rainTrans * rCol * (1.0 - stepT);
+          rainTrans *= stepT;
+        }
+        t += dt;
+      }
+    }
+  }
+
+  // Forked jagged lightning bolt
+  vec3 boltCol = evaluateForkedBolt(uCamPos, rd, maxDist) * (0.38 + 0.62 * volTrans);
+
+  // --------------------------------------------------------------------------
+  // 3. HERO VOLUMETRIC ROTATING TORNADO FUNNEL & BOILING DEBRIS SKIRT
+  //    (Fine-stepped adaptive march -> zero dotted stipple even at telephoto zoom!)
+  // --------------------------------------------------------------------------
+  vec3 tornLight = vec3(0.0);
+  float tornTrans = 1.0;
+  float tornHitDist = 1e6;
+
+  vec2 boundXZ = uTornadoBase.xz + vec2(-16.0, -12.0);
+  vec2 tBounds = intersectCylinderY(uCamPos, rd, boundXZ, 305.0, uTornadoBase.y - 12.0, uWallBaseY + 95.0);
+  float t0 = tBounds.x;
+  float t1 = min(tBounds.y, maxDist + 20.0);
+
+  if (t1 > t0 + 1.0) {
+    const int TORN_STEPS = 96;
+    float baseDt = (t1 - t0) / float(TORN_STEPS);
+    float t = t0 + baseDt * fract(dither + 0.618);
+
+    vec3 condTrunk  = vec3(0.55, 0.60, 0.57);
+    // Match upper throat color closely to the broad wall cloud underside so there is ZERO dark floating oval!
+    vec3 condCollar = vec3(0.32, 0.38, 0.36);
+    vec3 debDark    = vec3(0.062, 0.050, 0.036);
+    vec3 debDust    = vec3(0.22, 0.18, 0.125);
+
+    vec3 sunCol = vec3(1.48, 1.34, 0.64);
+    vec3 ambCol = vec3(0.062, 0.105, 0.100);
+
+    for (int i = 0; i < TORN_STEPS; i++) {
+      if (tornTrans < 0.012 || t > t1) break;
+      vec3 p = uCamPos + rd * t;
+
+      float depthFade = 1.0;
+      if (hitScene) {
+        depthFade = smoothstep(maxDist + 16.0, maxDist - 12.0, t);
+        if (depthFade <= 0.001) break;
+      }
+
+      vec4 vol = sampleTornadoVolume(p);
+      float cDens = vol.x * depthFade;
+      float dDens = vol.y * depthFade;
+      float totalDens = cDens + dDens;
+
+      if (totalDens > 0.005) {
+        tornHitDist = min(tornHitDist, t);
+
+        float shadowOpt = 0.0;
+        float sD = 9.0;
+        for (int j = 0; j < 4; j++) {
+          vec4 sv = sampleTornadoVolume(p + L * sD);
+          shadowOpt += (sv.x * 0.064 + sv.y * 0.090) * sD * 0.56;
+          sD *= 1.82;
+        }
+        float shadowT = exp(-shadowOpt) * 0.80 + exp(-shadowOpt * 0.24) * 0.20;
+
+        float hNorm = vol.w;
+        float collarBlend = smoothstep(0.70, 1.02, hNorm);
+        float vAO = mix(0.38, 0.96, smoothstep(0.0, 0.36, hNorm)) * mix(1.0, 0.72, collarBlend);
+
+        float debRatio = dDens / max(totalDens, 1e-5);
+        vec3 condAlbedo = mix(condTrunk, condCollar, collarBlend);
+        vec3 debAlbedo  = mix(debDark, debDust, smoothstep(0.03, 0.42, hNorm));
+        vec3 albedo = mix(condAlbedo, debAlbedo, debRatio);
+
+        float rimGlow = (1.0 - debRatio) * pow(1.0 - clamp(cDens, 0.0, 1.0), 1.6) * 0.40;
+
+        vec3 lit = albedo * (
+          ambCol * vAO +
+          sunCol * shadowT * (0.40 + 0.92 * phase + rimGlow) * mix(1.0, 0.62, collarBlend)
+        );
+        lit += vec3(0.055, 0.12, 0.072) * (1.0 - debRatio) * shadowT * (1.0 - collarBlend * 0.5);
+
+        if (uLightningInt > 0.005) {
+          float dL = length(p - uLightningPos);
+          float lAtten = 1.0 / (1.0 + dL * dL * 0.0000025);
+          lit += albedo * vec3(0.72, 0.88, 1.25) * (uLightningInt * 1.65 * lAtten * (0.30 + 0.70 * shadowT));
+        }
+
+        float sigma = cDens * 0.072 + dDens * 0.092;
+        float stepT = exp(-sigma * baseDt);
+
+        tornLight += tornTrans * lit * (1.0 - stepT);
+        tornTrans *= stepT;
+      }
+      t += baseDt;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. COMPOSITE LAYERS WITH NATURAL AERIAL PERSPECTIVE
+  // --------------------------------------------------------------------------
+  vec3 color = volLight + volTrans * bgCol + boltCol;
+
+  if (hitScene) {
+    float fogDist = max(maxDist - 28.0, 0.0);
+    float heightFactor = exp(-max(uCamPos.y + rd.y * min(maxDist, 1800.0), 0.0) * 0.0045);
+    float fogAmt = 1.0 - exp(-fogDist * (0.00052 + 0.00028 * heightFactor));
+    fogAmt = clamp(fogAmt, 0.0, 0.92);
+
+    vec2 hDir = normalize(vec2(rd.x, rd.z) + 1e-5);
+    float rfdSide = smoothstep(-0.30, 0.85, dot(hDir, normalize(vec2(0.80, -0.60))));
+    float coreSide = smoothstep(-0.25, 0.85, dot(hDir, normalize(vec2(-0.75, -0.66))));
+    vec3 fogCol = mix(vec3(0.15, 0.21, 0.18), vec3(0.072, 0.118, 0.125), coreSide * 0.78);
+    fogCol = mix(fogCol, vec3(0.48, 0.50, 0.25), rfdSide * 0.85);
+    if (uLightningInt > 0.005) {
+      fogCol += vec3(0.18, 0.25, 0.36) * uLightningInt * 0.45;
+    }
+    color = mix(color, fogCol, fogAmt);
+  }
+
+  // Composite Rain Curtains behind & flanking the tornado
+  color = rainLight + rainTrans * color;
+
+  // Composite Hero Tornado & Debris Cloud
+  if (tornTrans < 0.999) {
+    float tAirFog = 1.0 - exp(-max(tornHitDist - 180.0, 0.0) * 0.00026);
+    vec3 tornFogCol = mix(vec3(0.09, 0.14, 0.14), vec3(0.32, 0.36, 0.22), smoothstep(-0.25, 0.85, rd.x));
+    vec3 attenTorn = mix(tornLight, tornFogCol * (1.0 - tornTrans), tAirFog * 0.28);
+    color = attenTorn + tornTrans * color;
+  }
+
+  // Subtle foreground rain veil in front of the left flank of the tornado for 3D depth wrap
+  color = mix(color, rainLight + rainTrans * color, 0.24);
+
+  fragColor = vec4(max(color, vec3(0.0)), 1.0);
+}
+`;
+
+// ============================================================================
+// Pass 3: 3D Tumbling Tornado Debris + Foreground Windblown Chaff & Rain Streaks
+// ============================================================================
+const PARTICLES_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aQuad;      // -1..1 billboard quad
+layout(location = 1) in vec4 aSeed;      // x: angle0, y: heightFrac, z: radiusFrac, w: kind (0=tornado debris, 1=foreground chaff/rain)
+
+uniform mat4 uViewProj;
+uniform vec3 uCamPos;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+uniform float uTime;
+uniform vec3 uTornadoBase;
+uniform float uWallBaseY;
+uniform float uFunnelRadius;
+uniform float uDebrisInt;
+uniform float uWindStrength;
+
+out vec2 vQuad;
+out vec4 vMeta; // x: kind, y: alpha, z: speedStretch, w: seed
+
+${COMMON_WORLD_GLSL}
+
+void main() {
+  float kind = aSeed.w;
+  vQuad = aQuad;
+
+  if (kind < 0.5) {
+    // --- TORNADO ORBITING 3D DEBRIS SPECKS & SPLINTERS (Compact, Fine-Scale, Physically Believable!) ---
+    if (uDebrisInt < 0.05) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      vMeta = vec4(0.0);
+      return;
+    }
+    // Concentrate 80% tightly inside & hugging the boiling debris collar; only 20% flung slightly wider
+    float radialBias = pow(aSeed.z, 1.85);
+    float h = fract(aSeed.y + uTime * (0.11 + 0.18 * (1.0 - radialBias)));
+    float maxDebrisH = mix(0.34, 0.52, fract(aSeed.x * 3.7));
+    float y = uTornadoBase.y + pow(h, 1.25) * (uWallBaseY - uTornadoBase.y) * maxDebrisH;
+
+    // Tightly anchored to debris skirt radius (NOT spreading past the utility poles!)
+    float rBase = mix(uFunnelRadius * 0.85, uFunnelRadius * 2.35 + 28.0, radialBias) * (0.72 + 0.35 * sin(h * 3.1415));
+    float omega = mix(4.6, 2.0, radialBias) * (1.0 - 0.25 * h);
+    float ang = aSeed.x - uTime * omega + h * 3.6;
+
+    vec3 center = vec3(
+      uTornadoBase.x - 12.0 * h + cos(ang) * rBase,
+      y,
+      uTornadoBase.z - 9.0 * h + sin(ang) * rBase
+    );
+
+    // Fine-scale tiny tumbling debris specks & splinters (0.24m..0.85m, NOT 4-meter birds!)
+    float spin = uTime * (7.5 + aSeed.x * 6.0) + aSeed.z * 24.0;
+    float cs = cos(spin), sn = sin(spin);
+    float sz = mix(0.24, 0.82, pow(fract(aSeed.x * 13.7), 1.8));
+    float aspect = mix(0.7, 2.4, fract(aSeed.y * 9.3));
+    vec2 q = vec2(aQuad.x * sz * aspect, aQuad.y * sz * 0.55);
+    vec2 rq = vec2(q.x * cs - q.y * sn, q.x * sn + q.y * cs);
+    vec3 wp = center + uCamRight * rq.x + uCamUp * rq.y;
+
+    // Fade outer flung specks softly into the storm haze
+    float outerFade = 1.0 - smoothstep(0.55, 1.0, radialBias) * 0.55;
+    float alpha = smoothstep(0.0, 0.08, h) * (1.0 - smoothstep(0.58, 1.0, h)) * uDebrisInt * outerFade * 0.62;
+    vMeta = vec4(0.0, alpha, radialBias, aSeed.x);
+    gl_Position = uViewProj * vec4(wp, 1.0);
+  } else {
+    // --- FOREGROUND WIND-WHIPPED WHEAT CHAFF & SLANTED RAIN STREAKS ---
+    // Wrap inside a 34m box around camera
+    float box = 34.0;
+    vec2 wind = computeWindGust(uCamPos.xz, uTime, uTornadoBase.xz, uWindStrength);
+    float isRain = step(0.55, fract(aSeed.x * 7.31));
+
+    vec3 vel = isRain > 0.5
+      ? vec3(wind.x * 7.5, -16.5, wind.y * 7.5)
+      : vec3(wind.x * 11.5, 0.8 + sin(uTime * 3.0 + aSeed.z * 12.0) * 1.6, wind.y * 11.5);
+
+    vec3 baseOff = vec3(
+      (aSeed.x - 0.5) * box,
+      (aSeed.y) * 14.0,
+      (aSeed.z - 0.5) * box
+    );
+    vec3 pRel = mod(baseOff + vel * uTime + box * 0.5, vec3(box, 14.0, box)) - vec3(box * 0.5, 1.2, box * 0.5);
+    vec3 center = uCamPos + pRel;
+    if (center.y < 0.15) center.y += 12.0;
+
+    // Velocity-aligned billboard streak
+    vec3 vDir = normalize(vel);
+    vec3 toCam = normalize(uCamPos - center);
+    vec3 side = normalize(cross(vDir, toCam) + vec3(0.001));
+
+    float len = isRain > 0.5 ? 0.42 : 0.045;
+    float wid = isRain > 0.5 ? 0.0055 : 0.011;
+    vec3 wp = center + side * (aQuad.x * wid) + vDir * (aQuad.y * len);
+
+    float dCam = length(pRel);
+    float fade = smoothstep(2.2, 5.2, dCam) * (1.0 - smoothstep(10.5, 16.5, dCam));
+    float alpha = fade * (isRain > 0.5 ? (0.065 + 0.075 * uWindStrength) : (0.14 + 0.14 * uWindStrength));
+
+    vMeta = vec4(isRain > 0.5 ? 2.0 : 1.0, alpha, 1.0, aSeed.x);
+    gl_Position = uViewProj * vec4(wp, 1.0);
+  }
+}
+`;
+
+const PARTICLES_FS = `#version 300 es
+precision highp float;
+in vec2 vQuad;
+in vec4 vMeta;
+out vec4 fragColor;
+
+uniform float uLightningInt;
+
+void main() {
+  float kind = vMeta.x;
+  float alpha = vMeta.y;
+  if (alpha < 0.004) discard;
+
+  float r2 = dot(vQuad, vQuad);
+  if (r2 > 1.0) discard;
+
+  if (kind < 0.5) {
+    // Irregular tiny storm-misted debris shred/speck (blended into distant dusty atmosphere!)
+    float ang = atan(vQuad.y, vQuad.x);
+    float jag = 0.72 + 0.28 * sin(ang * 3.0 + vMeta.w * 11.0) * cos(ang * 2.0 - vMeta.w * 5.0);
+    float soft = smoothstep(jag * jag, 0.1, r2);
+    if (soft < 0.02) discard;
+    vec3 col = vec3(0.075, 0.072, 0.058) + vec3(0.06, 0.08, 0.11) * uLightningInt * 0.35;
+    // Slight dusty mist tint so specks sit naturally inside the 850m debris cloud
+    col = mix(col, vec3(0.14, 0.16, 0.13), 0.32 + 0.25 * vMeta.z);
+    fragColor = vec4(col, alpha * soft);
+  } else if (kind < 1.5) {
+    // Subtle windblown golden wheat chaff / dust speck
+    float soft = smoothstep(1.0, 0.0, r2);
+    soft *= soft;
+    vec3 col = vec3(0.46, 0.39, 0.20) + vec3(0.18, 0.24, 0.34) * uLightningInt * 0.35;
+    fragColor = vec4(col, alpha * soft);
+  } else {
+    // Soft slanted foreground storm raindrop streak
+    float streak = smoothstep(1.0, 0.0, abs(vQuad.x)) * smoothstep(1.0, 0.15, abs(vQuad.y));
+    streak *= streak;
+    vec3 col = vec3(0.32, 0.40, 0.36) + vec3(0.32, 0.42, 0.55) * uLightningInt * 0.5;
+    fragColor = vec4(col, alpha * streak * 0.65);
+  }
+}
+`;
+
+// ============================================================================
+// Pass 4: Separable Bloom + Cinematic Filmic Grading & 35mm Film Grain
+// ============================================================================
+const BLOOM_EXTRACT_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+
+void main() {
+  vec3 c = texture(uTex, vUv).rgb;
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float soft = smoothstep(0.62, 1.55, lum);
+  fragColor = vec4(c * soft, 1.0);
+}
+`;
+
+const BLUR_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uDir;
+
+void main() {
+  const float w[5] = float[](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+  vec3 sum = texture(uTex, vUv).rgb * w[0];
+  for (int i = 1; i < 5; i++) {
+    vec2 off = uDir * float(i) * 1.65;
+    sum += texture(uTex, vUv + off).rgb * w[i];
+    sum += texture(uTex, vUv - off).rgb * w[i];
+  }
+  fragColor = vec4(sum, 1.0);
+}
+`;
+
+const COMPOSITE_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uHdrTex;
+uniform sampler2D uBloomTex;
+uniform float uTime;
+uniform float uLightningInt;
+uniform float uWindStrength;
+uniform vec2 uResolution;
+
+// ACES Filmic Tone Mapping (clean highlight rolloff, cinema-grade contrast)
+vec3 acesFilm(vec3 x) {
+  const float a = 2.51;
+  const float b = 0.03;
+  const float c = 2.43;
+  const float d = 0.59;
+  const float e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  vec2 centered = vUv - 0.5;
+  float r2 = dot(centered, centered);
+
+  // Subtle natural anamorphic lens chromatic aberration only near corners
+  vec2 caOff = centered * r2 * 0.0042;
+  float r = texture(uHdrTex, vUv + caOff).r;
+  float g = texture(uHdrTex, vUv).g;
+  float b = texture(uHdrTex, vUv - caOff).b;
+  vec3 hdr = vec3(r, g, b);
+
+  // Add subtle volumetric bloom (lightning halation & RFD sky break glow)
+  vec3 bloom = texture(uBloomTex, vUv).rgb;
+  hdr += bloom * (0.28 + 0.14 * min(uLightningInt, 1.0));
+
+  // Exposure tuned for moody storm cinema
+  float exposure = 1.18;
+  vec3 col = acesFilm(hdr * exposure);
+
+  // Filmic storm color grade:
+  // Deep cool-teal shadows, eerie olive-gold midtones, crisp neutral-amber highlights
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  vec3 shadowTint = vec3(0.92, 1.01, 1.03);
+  vec3 midTint    = vec3(1.01, 1.03, 0.94);
+  vec3 hiTint     = vec3(1.04, 1.01, 0.93);
+  vec3 grade = mix(shadowTint, midTint, smoothstep(0.05, 0.52, lum));
+  grade = mix(grade, hiTint, smoothstep(0.55, 0.95, lum));
+  col *= grade;
+
+  // Subtle S-curve contrast without crushing storm clouds to pure black
+  col = mix(col, smoothstep(0.0, 1.0, col), 0.14);
+
+  // Natural optical lens vignette
+  float vig = 1.0 - r2 * 0.72;
+  col *= clamp(vig, 0.48, 1.0);
+
+  // Fine organic 35mm cinema grain
+  float grain = (hash12(gl_FragCoord.xy + fract(uTime * 23.7) * 512.0) - 0.5) * 0.022;
+  col += grain * (0.65 + 0.5 * (1.0 - lum));
+
+  // Gamma encode to sRGB
+  col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+// ============================================================================
+// Procedural 3D Geometry Builders (Zero External Models!)
+// ============================================================================
+
+// Deterministic PRNG so scene layout is consistent & reproducible
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 1. High-Res Non-Linear Terrain Mesh (dense near dirt road, reaches 3.6km in 360°)
+function buildTerrainMesh() {
+  const N = 168;
+  const maxExtent = 3600.0;
+  const verts = new Float32Array((N + 1) * (N + 1) * 6);
+  const indices = new Uint32Array(N * N * 6);
+
+  const mapCoord = (u) => Math.sign(u) * Math.pow(Math.abs(u), 2.35) * maxExtent;
+
+  let vi = 0;
+  for (let iz = 0; iz <= N; iz++) {
+    const uz = (iz / N) * 2.0 - 1.0;
+    const z = mapCoord(uz);
+    for (let ix = 0; ix <= N; ix++) {
+      const ux = (ix / N) * 2.0 - 1.0;
+      // Bias X slightly relative to road center so road crown & ditch stay ultra-crisp near z=0!
+      const xLocal = mapCoord(ux);
+      const x = xLocal + roadCenterX(z) * Math.exp(-Math.abs(xLocal) * 0.008);
+      const y = terrainHeight(x, z);
+
+      // Finite-difference normal
+      const eps = Math.max(0.2, (Math.abs(xLocal) + Math.abs(z)) * 0.002);
+      const hx = terrainHeight(x + eps, z) - terrainHeight(x - eps, z);
+      const hz = terrainHeight(x, z + eps) - terrainHeight(x, z - eps);
+      let nx = -hx, ny = 2.0 * eps, nz = -hz;
+      const len = Math.hypot(nx, ny, nz);
+      nx /= len; ny /= len; nz /= len;
+
+      verts[vi++] = x; verts[vi++] = y; verts[vi++] = z;
+      verts[vi++] = nx; verts[vi++] = ny; verts[vi++] = nz;
+    }
+  }
+
+  let ii = 0;
+  const stride = N + 1;
+  for (let iz = 0; iz < N; iz++) {
+    for (let ix = 0; ix < N; ix++) {
+      const a = iz * stride + ix;
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      indices[ii++] = a; indices[ii++] = c; indices[ii++] = b;
+      indices[ii++] = b; indices[ii++] = c; indices[ii++] = d;
+    }
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length };
+}
+
+// 2. Sculpted 3D Wheat Stalk Geometry (Stem + 2 Arching Leaves + Plump Bearded Grain Head)
+function buildWheatStalkGeometry(detailed) {
+  const pos = [];
+  const norm = [];
+  const part = [];
+  const idx = [];
+  let vCount = 0;
+
+  function addTri(p0, p1, p2, n0, n1, n2, pt0, pt1, pt2) {
+    pos.push(...p0, ...p1, ...p2);
+    norm.push(...n0, ...n1, ...n2);
+    part.push(pt0, 0, pt1, 0.5, pt2, 1);
+    idx.push(vCount, vCount + 1, vCount + 2);
+    vCount += 3;
+  }
+
+  function addQuad(p0, p1, p2, p3, n, partVal) {
+    pos.push(...p0, ...p1, ...p2, ...p3);
+    norm.push(...n, ...n, ...n, ...n);
+    part.push(partVal, 0, partVal, 1, partVal, 0, partVal, 1);
+    idx.push(vCount, vCount + 1, vCount + 2, vCount + 2, vCount + 1, vCount + 3);
+    vCount += 4;
+  }
+
+  // Stem: 3-segment slender ribbon (y = 0.0 to 0.76)
+  const sw = detailed ? 0.0085 : 0.015;
+  const stemSegs = [0.0, 0.28, 0.56, 0.76];
+  for (let i = 0; i < stemSegs.length - 1; i++) {
+    const y0 = stemSegs[i], y1 = stemSegs[i + 1];
+    const w0 = sw * (1.0 - y0 * 0.25);
+    const w1 = sw * (1.0 - y1 * 0.25);
+    addQuad([-w0, y0, 0], [w0, y0, 0], [-w1, y1, 0], [w1, y1, 0], [0, 0.15, 1], 0.0);
+  }
+
+  // Plump sculpted Wheat Ear / Head (y = 0.72 to 1.0, crossed perpendicular planes so it has 3D thickness from any angle!)
+  const hw = detailed ? 0.022 : 0.036;
+  for (let plane = 0; plane < 2; plane++) {
+    const ca = plane === 0 ? 1 : 0;
+    const sa = plane === 0 ? 0 : 1;
+    const n = [sa, 0.2, ca];
+    const pBotL = [-hw * 0.55 * ca, 0.73, -hw * 0.55 * sa];
+    const pBotR = [ hw * 0.55 * ca, 0.73,  hw * 0.55 * sa];
+    const pMidL = [-hw * ca,        0.85, -hw * sa];
+    const pMidR = [ hw * ca,        0.85,  hw * sa];
+    const pTip  = [0,               1.00,  0];
+    addQuad(pBotL, pBotR, pMidL, pMidR, n, 1.0);
+    addTri(pMidL, pMidR, pTip, n, n, [0, 1, 0], 1.0, 1.0, 1.0);
+  }
+
+  if (detailed) {
+    // 2 arching slender wheat leaves sticking out at mid-height
+    addTri([-0.005, 0.34, 0], [0.005, 0.37, 0], [0.075, 0.54, 0.02], [0.2, 0.6, 0.8], [0.2, 0.6, 0.8], [0.3, 0.7, 0.6], 0.5, 0.5, 0.5);
+    addTri([-0.005, 0.46, 0], [0.005, 0.49, 0], [-0.070, 0.66, -0.02], [-0.2, 0.6, 0.8], [-0.2, 0.6, 0.8], [-0.3, 0.7, 0.6], 0.5, 0.5, 0.5);
+  } else {
+    // Mid-field LOD: bundle 2 extra fanned offset stalks into the same cluster mesh for thick lush volume!
+    const offsets = [[0.14, 0.08, 0.92], [-0.13, -0.09, 0.88]];
+    for (const [ox, oz, sc] of offsets) {
+      addQuad([ox - 0.014, 0, oz], [ox + 0.014, 0, oz], [ox - 0.012, 0.74 * sc, oz], [ox + 0.012, 0.74 * sc, oz], [0.3, 0.2, 0.9], 0.0);
+      addTri([ox - 0.036, 0.72 * sc, oz], [ox + 0.036, 0.72 * sc, oz], [ox, 0.98 * sc, oz], [0.2, 0.3, 0.9], [0.2, 0.3, 0.9], [0, 1, 0], 1.0, 1.0, 1.0);
+    }
+  }
+
+  return {
+    pos: new Float32Array(pos),
+    norm: new Float32Array(norm),
+    part: new Float32Array(part),
+    idx: new Uint16Array(idx)
+  };
+}
+
+function createInstancedWheatLayer(mesh, instanceCount, instPosArr, instMetaArr) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const bPos = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.pos, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+  const bNorm = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bNorm);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.norm, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+  const bPart = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPart);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.part, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+
+  const bInstPos = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bInstPos);
+  gl.bufferData(gl.ARRAY_BUFFER, instPosArr, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(3);
+  gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(3, 1);
+
+  const bInstMeta = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bInstMeta);
+  gl.bufferData(gl.ARRAY_BUFFER, instMetaArr, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(4);
+  gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(4, 1);
+
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.idx, gl.STATIC_DRAW);
+
+  gl.bindVertexArray(null);
+  return { vao, idxCount: mesh.idx.length, instanceCount };
+}
+
+function buildWheatFields() {
+  const rand = mulberry32(42197);
+
+  // Layer A: Near Hero Wheat Stalks + Fuller Roadside Prairie Grass Tufts (36,000 instances within ~48m)
+  const nearMax = 36000;
+  const nearPos = new Float32Array(nearMax * 4);
+  const nearMeta = new Float32Array(nearMax * 4);
+  let nCount = 0;
+
+  for (let i = 0; i < nearMax; i++) {
+    // Biased radial distribution: super dense right beside the dirt road (3.4m..48m)
+    const isRoadsideGrass = i < 7200;
+    let x, z;
+    if (isRoadsideGrass) {
+      // Cluster roadside grass into natural tufted clumps along the gravel ditch & fence posts!
+      const clumpIdx = Math.floor(i / 4);
+      const rClump = mulberry32(1013 + clumpIdx * 7919);
+      const cz = (rClump() - 0.5) * 105.0;
+      const side = rClump() < 0.55 ? -1.0 : 1.0;
+      const cOff = 3.45 + Math.pow(rClump(), 0.75) * 2.55;
+      z = cz + (rand() - 0.5) * 0.45;
+      x = roadCenterX(z) + side * cOff + (rand() - 0.5) * 0.38;
+    } else {
+      const r = 5.4 + Math.pow(rand(), 1.35) * 44.0;
+      const a = rand() * Math.PI * 2.0;
+      x = Math.cos(a) * r;
+      z = Math.sin(a) * r - 4.0; // slight forward bias
+      const dx = x - roadCenterX(z);
+      if (Math.abs(dx) < 5.75) {
+        // Push outside road & ditch into the wheat field
+        x = roadCenterX(z) + (dx < 0 ? -1 : 1) * (5.85 + rand() * 14.0);
+      }
+    }
+    const y = terrainHeight(x, z) - 0.04;
+    const hScale = isRoadsideGrass ? (0.30 + rand() * 0.46) : (0.82 + rand() * 0.34);
+
+    nearPos[nCount * 4 + 0] = x;
+    nearPos[nCount * 4 + 1] = y;
+    nearPos[nCount * 4 + 2] = z;
+    nearPos[nCount * 4 + 3] = hScale;
+
+    nearMeta[nCount * 4 + 0] = rand() * Math.PI * 2.0;
+    nearMeta[nCount * 4 + 1] = rand();
+    nearMeta[nCount * 4 + 2] = rand();
+    nearMeta[nCount * 4 + 3] = isRoadsideGrass ? 1.0 : 0.0;
+    nCount++;
+  }
+
+  // Layer B: Mid-Field Golden Wheat Clusters (38,000 multi-stalk bundles from 26m to 165m!)
+  const midMax = 38000;
+  const midPos = new Float32Array(midMax * 4);
+  const midMeta = new Float32Array(midMax * 4);
+  let mCount = 0;
+
+  for (let i = 0; i < midMax; i++) {
+    const r = 24.0 + Math.pow(rand(), 1.25) * 142.0;
+    const a = rand() * Math.PI * 2.0;
+    let x = Math.cos(a) * r;
+    const z = Math.sin(a) * r - 18.0;
+    const dx = x - roadCenterX(z);
+    if (Math.abs(dx) < 5.9) {
+      x = roadCenterX(z) + (dx < 0 ? -1 : 1) * (6.2 + rand() * 24.0);
+    }
+    const y = terrainHeight(x, z) - 0.06;
+    const hScale = 0.92 + rand() * 0.38;
+
+    midPos[mCount * 4 + 0] = x;
+    midPos[mCount * 4 + 1] = y;
+    midPos[mCount * 4 + 2] = z;
+    midPos[mCount * 4 + 3] = hScale;
+
+    midMeta[mCount * 4 + 0] = rand() * Math.PI * 2.0;
+    midMeta[mCount * 4 + 1] = rand();
+    midMeta[mCount * 4 + 2] = rand();
+    midMeta[mCount * 4 + 3] = 0.0;
+    mCount++;
+  }
+
+  const nearMesh = buildWheatStalkGeometry(true);
+  const midMesh  = buildWheatStalkGeometry(false);
+  return {
+    near: createInstancedWheatLayer(nearMesh, nCount, nearPos, nearMeta),
+    mid:  createInstancedWheatLayer(midMesh,  mCount, midPos,  midMeta)
+  };
+}
+
+// 3. Roadside Kansas Props (Wooden Fence Posts, Barbed Wire, Utility Poles, Power Lines, Distant Silo/Barn/Trees)
+function buildKansasProps() {
+  const rand = mulberry32(88317);
+  const pos = [];
+  const norm = [];
+  const mat = []; // matID, swayAmt, seed, ao
+  const idx = [];
+  let vCount = 0;
+
+  function pushVert(x, y, z, nx, ny, nz, matID, sway, seed, ao) {
+    pos.push(x, y, z);
+    norm.push(nx, ny, nz);
+    mat.push(matID, sway, seed, ao);
+    return vCount++;
+  }
+
+  function addCylinder(x0, y0, z0, x1, y1, z1, r0, r1, sides, matID, sway, seed) {
+    const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const ux = dx / len, uy = dy / len, uz = dz / len;
+    // Arbitrary perpendicular basis
+    const ax = Math.abs(uy) < 0.9 ? 0 : 1, ay = Math.abs(uy) < 0.9 ? 1 : 0, az = 0;
+    let bx = uy * az - uz * ay, by = uz * ax - ux * az, bz = ux * ay - uy * ax;
+    const bl = Math.hypot(bx, by, bz) || 1;
+    bx /= bl; by /= bl; bz /= bl;
+    const cx = uy * bz - uz * by, cy = uz * bx - ux * bz, cz = ux * by - uy * bx;
+
+    const ring0 = [], ring1 = [];
+    for (let i = 0; i <= sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const nx = bx * ca + cx * sa, ny = by * ca + cy * sa, nz = bz * ca + cz * sa;
+      ring0.push(pushVert(x0 + nx * r0, y0 + ny * r0, z0 + nz * r0, nx, ny, nz, matID, 0.0, seed, 0.65));
+      ring1.push(pushVert(x1 + nx * r1, y1 + ny * r1, z1 + nz * r1, nx, ny, nz, matID, sway, seed, 1.0));
+    }
+    for (let i = 0; i < sides; i++) {
+      idx.push(ring0[i], ring0[i + 1], ring1[i], ring1[i], ring0[i + 1], ring1[i + 1]);
+    }
+  }
+
+  function addBox(cx, cy, cz, sx, sy, sz, matID, seed) {
+    const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+    const faces = [
+      [[0,0,1],  [-hx,-hy, hz], [ hx,-hy, hz], [ hx, hy, hz], [-hx, hy, hz]],
+      [[0,0,-1], [ hx,-hy,-hz], [-hx,-hy,-hz], [-hx, hy,-hz], [ hx, hy,-hz]],
+      [[1,0,0],  [ hx,-hy, hz], [ hx,-hy,-hz], [ hx, hy,-hz], [ hx, hy, hz]],
+      [[-1,0,0], [-hx,-hy,-hz], [-hx,-hy, hz], [-hx, hy, hz], [-hx, hy,-hz]],
+      [[0,1,0],  [-hx, hy, hz], [ hx, hy, hz], [ hx, hy,-hz], [-hx, hy,-hz]],
+      [[0,-1,0], [-hx,-hy,-hz], [ hx,-hy,-hz], [ hx,-hy, hz], [-hx,-hy, hz]]
+    ];
+    for (const [n, p0, p1, p2, p3] of faces) {
+      const ao0 = p0[1] < 0 ? 0.55 : 1.0;
+      const ao2 = p2[1] < 0 ? 0.55 : 1.0;
+      const i0 = pushVert(cx + p0[0], cy + p0[1], cz + p0[2], n[0], n[1], n[2], matID, 0, seed, ao0);
+      const i1 = pushVert(cx + p1[0], cy + p1[1], cz + p1[2], n[0], n[1], n[2], matID, 0, seed, ao0);
+      const i2 = pushVert(cx + p2[0], cy + p2[1], cz + p2[2], n[0], n[1], n[2], matID, 0, seed, ao2);
+      const i3 = pushVert(cx + p3[0], cy + p3[1], cz + p3[2], n[0], n[1], n[2], matID, 0, seed, ao2);
+      idx.push(i0, i1, i2, i0, i2, i3);
+    }
+  }
+
+  // Add catenary sagging wire ribbon (visible & wind-swaying!)
+  function addCatenaryWire(p0, p1, sag, thickness, segs, swayMax, seed) {
+    const dx = p1[0] - p0[0], dz = p1[2] - p0[2];
+    const len = Math.hypot(dx, dz) || 1;
+    // Two crossed ribbons so wire reads clearly from any viewing angle
+    for (let ribbon = 0; ribbon < 2; ribbon++) {
+      const offX = ribbon === 0 ? 0 : (-dz / len) * thickness;
+      const offY = ribbon === 0 ? thickness : 0;
+      const offZ = ribbon === 0 ? 0 : (dx / len) * thickness;
+      const n = ribbon === 0 ? [0, 1, 0] : [-dz / len, 0.2, dx / len];
+      const topIds = [], botIds = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const arch = 4.0 * t * (1.0 - t);
+        const x = lerp(p0[0], p1[0], t);
+        const y = lerp(p0[1], p1[1], t) - sag * arch;
+        const z = lerp(p0[2], p1[2], t);
+        const sw = swayMax * arch;
+        topIds.push(pushVert(x + offX, y + offY, z + offZ, n[0], n[1], n[2], 1.0, sw, seed, 0.9));
+        botIds.push(pushVert(x - offX, y - offY, z - offZ, n[0], n[1], n[2], 1.0, sw, seed, 0.9));
+      }
+      for (let i = 0; i < segs; i++) {
+        idx.push(topIds[i], botIds[i], topIds[i + 1], topIds[i + 1], botIds[i], botIds[i + 1]);
+      }
+    }
+  }
+
+  // --- A. Weathered Wooden Fence Line along the LEFT wheat field edge ---
+  const fencePosts = [];
+  for (let z = 110; z >= -320; z -= 4.8) {
+    const x = roadCenterX(z) - 5.55 + (rand() - 0.5) * 0.14;
+    const y = terrainHeight(x, z) - 0.1;
+    const h = 1.28 + (rand() - 0.5) * 0.14;
+    const leanX = (rand() - 0.5) * 0.11;
+    const leanZ = (rand() - 0.5) * 0.09;
+    const seed = rand();
+    addCylinder(x, y, z, x + leanX, y + h, z + leanZ, 0.072, 0.058, 7, 0.0, 0.0, seed);
+    fencePosts.push([x, y, z, leanX, h, leanZ]);
+  }
+  // 3 strands of sagging barbed wire connecting the posts
+  for (let i = 0; i < fencePosts.length - 1; i++) {
+    const a = fencePosts[i], b = fencePosts[i + 1];
+    for (const frac of [0.34, 0.60, 0.85]) {
+      const p0 = [a[0] + a[3] * frac, a[1] + a[4] * frac, a[2] + a[5] * frac];
+      const p1 = [b[0] + b[3] * frac, b[1] + b[4] * frac, b[2] + b[5] * frac];
+      addCatenaryWire(p0, p1, 0.055, 0.0085, 5, 0.05, rand());
+    }
+  }
+
+  // --- B. Wooden Utility / Power Poles marching along the RIGHT side of the dirt road ---
+  const poles = [];
+  for (let z = 160; z >= -680; z -= 44.0) {
+    const x = roadCenterX(z) + 5.75;
+    const y = terrainHeight(x, z) - 0.15;
+    const h = 9.4 + (rand() - 0.5) * 0.35;
+    const leanX = (rand() - 0.5) * 0.14;
+    const seed = rand();
+    // Main creosote timber pole
+    addCylinder(x, y, z, x + leanX, y + h, z, 0.17, 0.115, 8, 0.0, 0.0, seed);
+    // Horizontal wooden crossarm near top
+    const topX = x + leanX, topY = y + h - 0.65;
+    addBox(topX, topY, z, 2.35, 0.16, 0.14, 0.0, seed + 0.1);
+    // Diagonal steel braces
+    addCylinder(topX, topY - 0.72, z, topX - 0.78, topY - 0.06, z, 0.025, 0.025, 4, 1.0, 0.0, seed);
+    addCylinder(topX, topY - 0.72, z, topX + 0.78, topY - 0.06, z, 0.025, 0.025, 4, 1.0, 0.0, seed);
+    // Ceramic insulators
+    for (const ox of [-1.02, 0.0, 1.02]) {
+      addCylinder(topX + ox, topY + 0.08, z, topX + ox, topY + 0.25, z, 0.045, 0.032, 6, 2.0, 0.0, seed);
+    }
+    poles.push([topX, topY + 0.24, z]);
+  }
+  // 3 catenary power cables visibly swaying in the storm gusts!
+  for (let i = 0; i < poles.length - 1; i++) {
+    const a = poles[i], b = poles[i + 1];
+    for (const ox of [-1.02, 0.0, 1.02]) {
+      addCatenaryWire([a[0] + ox, a[1], a[2]], [b[0] + ox, b[1], b[2]], 1.25, 0.024, 12, 0.85, rand());
+    }
+  }
+
+  // --- C. Distant Kansas Farmstead (Galvanized Grain Silo + Weathered Barn) for Epic Scale ---
+  const farmX = 335.0, farmZ = -620.0;
+  const farmY = terrainHeight(farmX, farmZ) - 0.2;
+  // Galvanized steel grain bin + conical roof
+  addCylinder(farmX, farmY, farmZ, farmX, farmY + 13.5, farmZ, 4.8, 4.8, 14, 2.0, 0.0, 0.4);
+  addCylinder(farmX, farmY + 13.5, farmZ, farmX, farmY + 17.2, farmZ, 5.1, 0.35, 14, 2.0, 0.0, 0.45);
+  // Smaller adjacent grain bin
+  addCylinder(farmX + 10.5, farmY, farmZ - 4.0, farmX + 10.5, farmY + 10.2, farmZ - 4.0, 3.6, 3.6, 12, 2.0, 0.0, 0.5);
+  addCylinder(farmX + 10.5, farmY + 10.2, farmZ - 4.0, farmX + 10.5, farmY + 13.0, farmZ - 4.0, 3.85, 0.3, 12, 2.0, 0.0, 0.55);
+  // Weathered Kansas barn
+  addBox(farmX - 18.0, farmY + 4.8, farmZ + 12.0, 16.0, 9.6, 22.0, 3.0, 0.3);
+  addBox(farmX - 18.0, farmY + 11.2, farmZ + 12.0, 11.5, 4.2, 22.4, 3.0, 0.35);
+
+  // --- D. Distant Prairie Windbreak / Shelterbelt Treelines (Broad Rounded Cottonwood Crowns) ---
+  function addTreeCluster(cx, cz, count, spread) {
+    for (let t = 0; t < count; t++) {
+      const tx = cx + (rand() - 0.5) * spread;
+      const tz = cz + (rand() - 0.5) * spread * 0.45;
+      const ty = terrainHeight(tx, tz) - 0.3;
+      const th = 6.5 + rand() * 7.5;
+      const rad = 3.6 + rand() * 3.8;
+      const seed = rand();
+      addCylinder(tx, ty, tz, tx, ty + th * 0.48, tz, 0.42, 0.26, 5, 0.0, 0.0, seed);
+      // 4 overlapping rounded crown lobes (lower dome + wide mid-crown + soft cap, NOT sharp triangles!)
+      for (let b = 0; b < 4; b++) {
+        const bx = tx + (rand() - 0.5) * rad * 1.05;
+        const by = ty + th * (0.46 + b * 0.12);
+        const bz = tz + (rand() - 0.5) * rad * 0.95;
+        const br = rad * (0.82 - b * 0.10);
+        addCylinder(bx, by - br * 0.35, bz, bx, by + br * 0.18, bz, br * 0.88, br * 1.0, 7, 4.0, 0.65, seed + b * 0.1);
+        addCylinder(bx, by + br * 0.18, bz, bx, by + br * 0.58, bz, br * 1.0, br * 0.55, 7, 4.0, 0.65, seed + b * 0.13);
+      }
+    }
+  }
+  addTreeCluster(315.0, -595.0, 14, 95.0);   // Around the farmstead
+  addTreeCluster(-375.0, -690.0, 18, 165.0); // Distant left shelterbelt
+  addTreeCluster(440.0,  220.0, 12, 130.0);  // Behind/right distant windbreak
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const bPos = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+  const bNorm = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bNorm);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(norm), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+  const bMat = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bMat);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mat), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+
+// 4. Instanced 3D Debris + Foreground Chaff/Rain Particle System
+function buildParticles() {
+  const rand = mulberry32(99103);
+  const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+  const debrisCount = 850;
+  const fgCount = 1100;
+  const total = debrisCount + fgCount;
+  const seeds = new Float32Array(total * 4);
+
+  for (let i = 0; i < total; i++) {
+    seeds[i * 4 + 0] = rand() * Math.PI * 2.0;
+    seeds[i * 4 + 1] = rand();
+    seeds[i * 4 + 2] = rand();
+    seeds[i * 4 + 3] = i < debrisCount ? 0.0 : 1.0;
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const bQuad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bQuad);
+  gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const bSeeds = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bSeeds);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(1, 1);
+
+  gl.bindVertexArray(null);
+  return { vao, count: total };
+}
+
+// ============================================================================
+// Matrix & Camera Math
+// ============================================================================
+function perspective(fovRad, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovRad * 0.5);
+  const nf = 1.0 / (near - far);
+  return new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, (far + near) * nf, -1,
+    0, 0, 2 * far * near * nf, 0
+  ]);
+}
+
+function lookAt(eye, target, up) {
+  let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+  let zl = Math.hypot(zx, zy, zz) || 1;
+  zx /= zl; zy /= zl; zz /= zl;
+
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  let xl = Math.hypot(xx, xy, xz) || 1;
+  xx /= xl; xy /= xl; xz /= xl;
+
+  let yx = zy * xz - zz * xy;
+  let yy = zz * xx - zx * xz;
+  let yz = zx * xy - zy * xx;
+
+  return {
+    view: new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+      1
+    ]),
+    right: [xx, xy, xz],
+    up: [yx, yy, yz],
+    forward: [-zx, -zy, -zz]
+  };
+}
+
+function mulMat4(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < 4; r++) {
+      out[c * 4 + r] =
+        a[0 * 4 + r] * b[c * 4 + 0] +
+        a[1 * 4 + r] * b[c * 4 + 1] +
+        a[2 * 4 + r] * b[c * 4 + 2] +
+        a[3 * 4 + r] * b[c * 4 + 3];
+    }
+  }
+  return out;
+}
+
+function invertMat4(m) {
+  const inv = new Float32Array(16);
+  inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+  inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+  inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+  inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+  inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+  inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+  inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+  inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+  inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+  inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+  inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+  inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+  inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+  inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+  inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+  inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+  let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+  if (Math.abs(det) < 1e-9) return inv;
+  det = 1.0 / det;
+  for (let i = 0; i < 16; i++) inv[i] *= det;
+  return inv;
+}
+
+function wrapAngleDiff(target, current) {
+  let d = (target - current) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+// ============================================================================
+// Interactive 360° Camera + Touch + Auto-Resume + Organic Storm Camera Shake
+// ============================================================================
+const AUTO_RESUME_DELAY = 4.2; // seconds of inactivity before smoothly returning to auto path
+const FOV_MIN = 16.0;
+const FOV_MAX = 82.0;
+
+const cam = {
+  // yaw=0 looks straight along -Z; full 360° unconstrained
+  yaw: 0.0,
+  pitch: 0.14,
+  fov: 52.0,
+  targetYaw: 0.0,
+  targetPitch: 0.14,
+  targetFov: 52.0,
+  velYaw: 0.0,
+  velPitch: 0.0,
+  isManual: false,
+  isDragging: false,
+  lastInputTime: -100.0,
+  autoBlend: 1.0, // 1.0 = full auto cinematic path, 0.0 = manual control
+  hudIdleTimer: 0.0
+};
+
+// Optional debug URL camera lock
+const debugCamLock = params.has("yaw") || params.has("pitch") || params.has("fov");
+if (debugCamLock) {
+  cam.yaw = cam.targetYaw = qsFloat("yaw", 0.0) * Math.PI / 180.0;
+  cam.pitch = cam.targetPitch = qsFloat("pitch", 9.0) * Math.PI / 180.0;
+  cam.fov = cam.targetFov = qsFloat("fov", 52.0);
+  cam.isManual = true;
+  cam.autoBlend = 0.0;
+}
+
+function wakeHud() {
+  cam.hudIdleTimer = 0.0;
+  hudEl.classList.remove("idle");
+}
+
+function markUserInput(nowSec) {
+  cam.lastInputTime = nowSec;
+  cam.isManual = true;
+  cam.autoBlend = 0.0;
+  wakeHud();
+}
+
+// Compute automatic cinematic camera pose tracking the supercell & tornado
+function computeAutoCameraPose(storm, rawTime) {
+  // Aim smoothly toward the tornado's active focus point while framing wheat road below & supercell above
+  const aimY = lerp(storm.wallBaseY * 0.72, storm.wallBaseY * 0.42, storm.funnelDrop);
+  const dx = storm.baseX * 0.88 - 0.0;
+  const dz = storm.baseZ - 0.0;
+  const horizDist = Math.hypot(dx, dz) || 1.0;
+
+  // Yaw convention: yaw=0 -> -Z, positive yaw rotates right (+X)
+  let yaw = Math.atan2(dx, -dz);
+  // Gentle cinematic camera breathing pan
+  yaw += Math.sin(rawTime * 0.14) * 0.045;
+
+  let pitch = Math.atan2(aimY - 1.65, horizDist);
+  // Lift slightly during wall cloud build, frame lower during touchdown debris eruption
+  pitch += lerp(0.055, -0.015, storm.touchdown) + Math.cos(rawTime * 0.19) * 0.014;
+
+  // Dynamic cinematic focal length: wide establishing -> tighter dramatic touchdown -> sweeping vista
+  const tdZoom = smoothstep(7.0, 14.5, storm.ct) * (1.0 - smoothstep(23.0, 32.0, storm.ct));
+  const fov = lerp(54.0, 39.0, tdZoom) + Math.sin(rawTime * 0.11) * 2.2;
+
+  return { yaw, pitch, fov };
+}
+
+// Multi-frequency physically motivated camera shake (wind gusts + tornado sub-bass ground tremor)
+function computeCameraShake(rawTime, storm, lightInt, manualDamp) {
+  // Synchronize gust buffeting with wind strength & touchdown
+  const baseAmp = lerp(0.0022, 0.0068, storm.touchdown) * (0.7 + 0.5 * storm.windStrength);
+  const gustSurge = Math.pow(0.5 + 0.5 * Math.sin(rawTime * 0.82 + Math.sin(rawTime * 0.31) * 1.4), 2.0);
+  const thunderJolt = Math.min(1.0, lightInt) * 0.0038;
+  const amp = (baseAmp * (0.65 + 0.85 * gustSurge) + thunderJolt) * manualDamp;
+
+  // Low-frequency wind sway (0.7 - 1.9 Hz)
+  const lowX = Math.sin(rawTime * 4.3) * 0.55 + Math.cos(rawTime * 7.1 + 1.2) * 0.45;
+  const lowY = Math.cos(rawTime * 3.7 + 0.6) * 0.55 + Math.sin(rawTime * 6.4) * 0.45;
+  const roll = (Math.sin(rawTime * 2.9 + 0.4) * 0.6 + Math.cos(rawTime * 5.8) * 0.4) * amp * 1.35;
+
+  // Mid/high-frequency tornado roar tremor (10 - 24 Hz)
+  const hiAmp = amp * (0.28 + 0.55 * storm.touchdown);
+  const hiX = Math.sin(rawTime * 37.0) * 0.5 + Math.sin(rawTime * 61.3 + 2.1) * 0.5;
+  const hiY = Math.cos(rawTime * 43.7) * 0.5 + Math.cos(rawTime * 71.1 + 0.8) * 0.5;
+
+  // Slight tripod sway in position (centimeters)
+  const posX = (Math.sin(rawTime * 2.1) * 0.035 + Math.cos(rawTime * 5.3) * 0.015) * storm.windStrength * manualDamp;
+  const posY = (Math.cos(rawTime * 2.7) * 0.018 + hiY * 0.012) * storm.windStrength * manualDamp;
+
+  return {
+    dYaw: lowX * amp + hiX * hiAmp,
+    dPitch: lowY * amp * 0.85 + hiY * hiAmp,
+    roll,
+    posOffset: [posX, posY, 0.0]
+  };
+}
+
+// --- Mouse & Touch Event Handling (Full 360° Drag + Scroll Zoom + Pinch Zoom) ---
+let activePointers = new Map();
+let lastPointerX = 0, lastPointerY = 0;
+let lastPinchDist = 0;
+
+function getNowSec() { return performance.now() * 0.001; }
+
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  markUserInput(getNowSec());
+
+  if (activePointers.size === 1) {
+    cam.isDragging = true;
+    canvas.classList.add("dragging");
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    cam.velYaw = 0;
+    cam.velPitch = 0;
+  } else if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  }
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!activePointers.has(e.pointerId)) {
+    wakeHud();
+    return;
+  }
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  markUserInput(getNowSec());
+
+  if (activePointers.size === 1) {
+    const dx = e.clientX - lastPointerX;
+    const dy = e.clientY - lastPointerY;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+
+    // Sensitivity scales cleanly with current FOV so zoomed-in looking feels precise
+    const sens = (cam.fov / 52.0) * 0.0042;
+    const dYaw = -dx * sens;
+    const dPitch = dy * sens;
+
+    cam.targetYaw += dYaw;
+    cam.targetPitch = Math.max(-1.38, Math.min(1.48, cam.targetPitch + dPitch));
+    cam.velYaw = dYaw * 0.55;
+    cam.velPitch = dPitch * 0.55;
+  } else if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    if (lastPinchDist > 1.0 && dist > 1.0) {
+      const ratio = lastPinchDist / dist;
+      cam.targetFov = Math.max(FOV_MIN, Math.min(FOV_MAX, cam.targetFov * ratio));
+    }
+    lastPinchDist = dist;
+  }
+});
+
+function handlePointerEnd(e) {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) lastPinchDist = 0;
+  if (activePointers.size === 1) {
+    const pt = Array.from(activePointers.values())[0];
+    lastPointerX = pt.x;
+    lastPointerY = pt.y;
+  }
+  if (activePointers.size === 0) {
+    cam.isDragging = false;
+    canvas.classList.remove("dragging");
+  }
+}
+canvas.addEventListener("pointerup", handlePointerEnd);
+canvas.addEventListener("pointercancel", handlePointerEnd);
+
+// Prevent Safari / mobile browser page-zoom hijack during touch drag & two-finger pinch
+canvas.addEventListener("touchstart", (e) => { if (e.touches.length >= 1) e.preventDefault(); }, { passive: false });
+canvas.addEventListener("touchmove", (e) => { e.preventDefault(); }, { passive: false });
+window.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+window.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
+
+// Scroll wheel & trackpad pinch zoom
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  markUserInput(getNowSec());
+  const raw = e.ctrlKey ? e.deltaY * 2.8 : e.deltaY;
+  const delta = Math.max(-140, Math.min(140, raw));
+  cam.targetFov = Math.max(FOV_MIN, Math.min(FOV_MAX, cam.targetFov * Math.exp(delta * 0.0012)));
+}, { passive: false });
+
+// ============================================================================
+// Optional Self-Contained Procedural Web Audio Storm Soundscape
+// (Sub-bass tornado freight-train roar + howling inflow wind + rolling thunder)
+// ============================================================================
+const stormAudio = {
+  ctx: null,
+  enabled: false,
+  masterGain: null,
+  windGain: null,
+  windFilter: null,
+  roarGain: null,
+  roarFilter: null,
+  lastThunderPeak: 0.0
+};
+
+function initStormAudio() {
+  if (stormAudio.ctx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC();
+
+  // Generate 4 seconds of seamless pink/brown noise buffer
+  const sampleRate = ctx.sampleRate;
+  const len = sampleRate * 4;
+  const buf = ctx.createBuffer(2, len, sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+      b6 = white * 0.115926;
+    }
+  }
+
+  const master = ctx.createGain();
+  master.gain.value = 0.0;
+  master.connect(ctx.destination);
+
+  // Layer 1: Howling prairie wind through wheat & wires
+  const windSrc = ctx.createBufferSource();
+  windSrc.buffer = buf; windSrc.loop = true;
+  const windFilter = ctx.createBiquadFilter();
+  windFilter.type = "bandpass";
+  windFilter.frequency.value = 340;
+  windFilter.Q.value = 1.6;
+  const windGain = ctx.createGain();
+  windGain.gain.value = 0.35;
+  windSrc.connect(windFilter).connect(windGain).connect(master);
+  windSrc.start();
+
+  // Layer 2: Deep freight-train tornado sub-bass roar
+  const roarSrc = ctx.createBufferSource();
+  roarSrc.buffer = buf; roarSrc.loop = true;
+  const roarFilter = ctx.createBiquadFilter();
+  roarFilter.type = "lowpass";
+  roarFilter.frequency.value = 105;
+  roarFilter.Q.value = 0.9;
+  const roarGain = ctx.createGain();
+  roarGain.gain.value = 0.55;
+  roarSrc.connect(roarFilter).connect(roarGain).connect(master);
+  roarSrc.start();
+
+  stormAudio.ctx = ctx;
+  stormAudio.masterGain = master;
+  stormAudio.windGain = windGain;
+  stormAudio.windFilter = windFilter;
+  stormAudio.roarGain = roarGain;
+  stormAudio.roarFilter = roarFilter;
+  stormAudio.noiseBuf = buf;
+}
+
+function triggerThunderRumble(strength) {
+  if (!stormAudio.enabled || !stormAudio.ctx) return;
+  const ctx = stormAudio.ctx;
+  const now = ctx.currentTime + 0.35; // Slight speed-of-sound delay
+  const src = ctx.createBufferSource();
+  src.buffer = stormAudio.noiseBuf;
+  src.loop = true;
+  const flt = ctx.createBiquadFilter();
+  flt.type = "lowpass";
+  flt.frequency.setValueAtTime(160 + strength * 120, now);
+  flt.frequency.exponentialRampToValueAtTime(42, now + 3.4);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(0.55 * strength, now + 0.14);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 3.8);
+  src.connect(flt).connect(g).connect(stormAudio.masterGain);
+  src.start(now);
+  src.stop(now + 4.0);
+}
+
+function toggleAudio() {
+  initStormAudio();
+  if (!stormAudio.ctx) return;
+  stormAudio.enabled = !stormAudio.enabled;
+  if (stormAudio.enabled) {
+    if (stormAudio.ctx.state === "suspended") stormAudio.ctx.resume();
+    stormAudio.masterGain.gain.setTargetAtTime(0.75, stormAudio.ctx.currentTime, 0.25);
+    btnSound.textContent = "Sound On";
+    btnSound.classList.add("active");
+  } else {
+    stormAudio.masterGain.gain.setTargetAtTime(0.0, stormAudio.ctx.currentTime, 0.2);
+    btnSound.textContent = "Sound Off";
+    btnSound.classList.remove("active");
+  }
+}
+
+// ============================================================================
+// Framebuffer Pipeline Setup (Resize-Safe HDR + Depth + Half-Res Bloom)
+// ============================================================================
+const fbos = {
+  w: 0, h: 0, bw: 0, bh: 0,
+  sceneFbo: null, sceneColor: null, sceneDepth: null,
+  volFbo: null, hdrFbo: null, hdrColor: null,
+  bloomFboA: null, bloomTexA: null,
+  bloomFboB: null, bloomTexB: null
+};
+
+function makeColorTex(w, h, internalFmt, type) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, gl.RGBA, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+
+function checkFbo(name) {
+  const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  if (st !== gl.FRAMEBUFFER_COMPLETE) {
+    throw new Error(`Framebuffer "${name}" incomplete: 0x${st.toString(16)}`);
+  }
+}
+
+function rebuildFramebuffers(w, h) {
+  if (fbos.w === w && fbos.h === h) return;
+  fbos.w = w; fbos.h = h;
+  fbos.bw = Math.max(2, w >> 1);
+  fbos.bh = Math.max(2, h >> 1);
+
+  const delFbo = (f) => f && gl.deleteFramebuffer(f);
+  const delTex = (t) => t && gl.deleteTexture(t);
+  delFbo(fbos.sceneFbo); delTex(fbos.sceneColor); delTex(fbos.sceneDepth);
+  delFbo(fbos.volFbo);   delFbo(fbos.hdrFbo);     delTex(fbos.hdrColor);
+  delFbo(fbos.bloomFboA); delTex(fbos.bloomTexA);
+  delFbo(fbos.bloomFboB); delTex(fbos.bloomTexB);
+
+  // Pass 1 FBO: Scene Color (HDR) + Depth Texture (24-bit)
+  fbos.sceneColor = makeColorTex(w, h, hdrInternalFormat, hdrType);
+  fbos.sceneDepth = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, fbos.sceneDepth);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  fbos.sceneFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.sceneFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbos.sceneColor, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, fbos.sceneDepth, 0);
+  checkFbo("sceneFbo");
+
+  // Pass 2 FBO: Volumetric Color ONLY (no depth attachment so sampling sceneDepth has ZERO feedback loop!)
+  fbos.hdrColor = makeColorTex(w, h, hdrInternalFormat, hdrType);
+  fbos.volFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.volFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbos.hdrColor, 0);
+  checkFbo("volFbo");
+
+  // Pass 3 FBO: Particles HDR Buffer + Scene Depth (used after unbinding sceneDepth from texture units)
+  fbos.hdrFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.hdrFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbos.hdrColor, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, fbos.sceneDepth, 0);
+  checkFbo("hdrFbo");
+
+  // Half-Res Ping-Pong Bloom FBOs
+  fbos.bloomTexA = makeColorTex(fbos.bw, fbos.bh, hdrInternalFormat, hdrType);
+  fbos.bloomFboA = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.bloomFboA);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbos.bloomTexA, 0);
+  checkFbo("bloomFboA");
+
+  fbos.bloomTexB = makeColorTex(fbos.bw, fbos.bh, hdrInternalFormat, hdrType);
+  fbos.bloomFboB = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.bloomFboB);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbos.bloomTexB, 0);
+  checkFbo("bloomFboB");
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+// ============================================================================
+// Compile All Programs & Generate Assets
+// ============================================================================
+let fsVao, cloudNoise3D;
+let progTerrain, progWheat, progProps, progVolumetric, progParticles;
+let progBloomExtract, progBlur, progComposite;
+let terrainMesh, wheatFields, kansasProps, particleSys;
+
+try {
+  fsVao = createFullscreenVAO();
+  cloudNoise3D = generateCloudNoise3D(96, fsVao);
+
+  progTerrain      = createProgram(TERRAIN_VS, TERRAIN_FS, "Terrain");
+  progWheat        = createProgram(WHEAT_VS, WHEAT_FS, "Wheat");
+  progProps        = createProgram(PROPS_VS, PROPS_FS, "Props");
+  progVolumetric   = createProgram(FULLSCREEN_VS, VOLUMETRIC_FS, "Volumetric");
+  progParticles    = createProgram(PARTICLES_VS, PARTICLES_FS, "Particles");
+  progBloomExtract = createProgram(FULLSCREEN_VS, BLOOM_EXTRACT_FS, "BloomExtract");
+  progBlur         = createProgram(FULLSCREEN_VS, BLUR_FS, "Blur");
+  progComposite    = createProgram(FULLSCREEN_VS, COMPOSITE_FS, "Composite");
+
+  terrainMesh = buildTerrainMesh();
+  wheatFields = buildWheatFields();
+  kansasProps = buildKansasProps();
+  particleSys = buildParticles();
+} catch (err) {
+  showError(err.message || String(err));
+  return;
+}
+
+// ============================================================================
+// UI Controls & Keyboard Shortcuts
+// ============================================================================
+let simTime = qsFloat("t", 1.5); // Starts right as wall cloud lowers & funnel begins forming!
+let paused = qsBool("pause");
+let frameIdx = 0;
+
+if (paused) btnPause.textContent = "Resume";
+if (params.get("hud") === "0") hudEl.style.display = "none";
+
+btnSound.addEventListener("click", () => { wakeHud(); toggleAudio(); });
+btnPause.addEventListener("click", () => {
+  wakeHud();
+  paused = !paused;
+  btnPause.textContent = paused ? "Resume" : "Pause";
+  btnPause.classList.toggle("active", paused);
+});
+btnAuto.addEventListener("click", () => {
+  wakeHud();
+  cam.isManual = false;
+  cam.lastInputTime = -100.0;
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space") {
+    e.preventDefault();
+    btnPause.click();
+  } else if (e.key === "r" || e.key === "R") {
+    btnAuto.click();
+  } else if (e.key === "m" || e.key === "M") {
+    toggleAudio();
+  } else if (e.key === "h" || e.key === "H") {
+    hudEl.style.display = hudEl.style.display === "none" ? "flex" : "none";
+  }
+});
+
+// ============================================================================
+// Main Render Loop
+// ============================================================================
+let lastTs = performance.now();
+let fpsSmooth = 60.0;
+// Low late-afternoon Kansas sun breaking through the right-hand RFD clear slot
+const SUN_DIR = (function() {
+  const x = 0.78, y = 0.21, z = -0.59;
+  const l = Math.hypot(x, y, z);
+  return [x / l, y / l, z / l];
+})();
+
+function resizeIfNeeded() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = Math.max(2, Math.floor(window.innerWidth * dpr));
+  const h = Math.max(2, Math.floor(window.innerHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    rebuildFramebuffers(w, h);
+  }
+}
+
+function render(nowMs) {
+  const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastTs) * 0.001));
+  lastTs = nowMs;
+  fpsSmooth = fpsSmooth * 0.92 + (1.0 / dt) * 0.08;
+
+  if (!paused) simTime += dt;
+  const nowSec = nowMs * 0.001;
+
+  resizeIfNeeded();
+
+  // Evaluate live storm physics & lightning
+  const storm = evaluateStormState(simTime);
+  const light = evaluateLightning(simTime);
+
+  // Trigger procedural thunder rumble on major lightning flash peak
+  if (light.intensity > 0.85 && stormAudio.lastThunderPeak <= 0.85) {
+    triggerThunderRumble(Math.min(1.0, light.intensity * 0.7));
+  }
+  stormAudio.lastThunderPeak = light.intensity;
+
+  // Modulate procedural wind & tornado roar audio
+  if (stormAudio.enabled && stormAudio.ctx) {
+    const tCtx = stormAudio.ctx.currentTime;
+    stormAudio.windGain.gain.setTargetAtTime(0.24 + 0.36 * storm.windStrength, tCtx, 0.12);
+    stormAudio.windFilter.frequency.setTargetAtTime(240 + 380 * storm.windStrength, tCtx, 0.15);
+    stormAudio.roarGain.gain.setTargetAtTime(0.20 + 0.75 * storm.touchdown + 0.15 * storm.funnelDrop, tCtx, 0.18);
+    stormAudio.roarFilter.frequency.setTargetAtTime(85 + 75 * storm.touchdown, tCtx, 0.18);
+  }
+
+  // Update interactive 360° camera + smooth auto-resume after idle
+  const autoPose = computeAutoCameraPose(storm, simTime);
+  const idleTime = nowSec - cam.lastInputTime;
+
+  if (!debugCamLock) {
+    if (cam.isManual && !cam.isDragging && activePointers.size === 0 && idleTime > AUTO_RESUME_DELAY) {
+      cam.isManual = false;
+    }
+
+    if (cam.isManual) {
+      // Inertial decay when finger/mouse released
+      if (!cam.isDragging) {
+        cam.targetYaw += cam.velYaw;
+        cam.targetPitch = Math.max(-1.38, Math.min(1.48, cam.targetPitch + cam.velPitch));
+        cam.velYaw *= Math.pow(0.06, dt);
+        cam.velPitch *= Math.pow(0.06, dt);
+      }
+      const k = 1.0 - Math.exp(-dt * 12.0);
+      cam.yaw += (cam.targetYaw - cam.yaw) * k;
+      cam.pitch += (cam.targetPitch - cam.pitch) * k;
+      cam.fov += (cam.targetFov - cam.fov) * k;
+    } else {
+      // Smoothly return to live cinematic automatic path via shortest 360° arc
+      const k = 1.0 - Math.exp(-dt * 1.9);
+      const dYaw = wrapAngleDiff(autoPose.yaw, cam.yaw);
+      cam.yaw += dYaw * k;
+      cam.pitch += (autoPose.pitch - cam.pitch) * k;
+      cam.fov += (autoPose.fov - cam.fov) * k;
+      cam.targetYaw = cam.yaw;
+      cam.targetPitch = cam.pitch;
+      cam.targetFov = cam.fov;
+    }
+  }
+
+  // HUD idle fade & status labels
+  cam.hudIdleTimer += dt;
+  if (cam.hudIdleTimer > 4.8 && !cam.isDragging) {
+    hudEl.classList.add("idle");
+  }
+  if ((frameIdx & 1) === 0) {
+    phaseLabelEl.textContent = storm.phaseName;
+    if (cam.isManual) {
+      const rem = Math.max(0, Math.ceil(AUTO_RESUME_DELAY - idleTime));
+      camStatusEl.textContent = cam.isDragging ? "Manual 360° Look" : `Manual · Auto in ${rem}s`;
+    } else {
+      camStatusEl.textContent = "Auto Camera";
+    }
+    fovLabelEl.textContent = `FOV ${Math.round(cam.fov)}°`;
+    btnAuto.classList.toggle("active", !cam.isManual);
+  }
+
+  // Compute organic storm camera shake (damped gently during active drag for comfort)
+  const shakeDamp = debugCamLock ? 0.0 : (cam.isDragging ? 0.25 : 1.0);
+  const shake = computeCameraShake(simTime, storm, light.intensity, shakeDamp);
+
+  const finalYaw = cam.yaw + shake.dYaw;
+  const finalPitch = Math.max(-1.44, Math.min(1.50, cam.pitch + shake.dPitch));
+  const camGroundY = terrainHeight(0.0, 0.0);
+  const camPos = [
+    shake.posOffset[0],
+    camGroundY + 1.65 + shake.posOffset[1],
+    shake.posOffset[2]
+  ];
+
+  // Forward direction (yaw=0 -> -Z, +yaw -> +X)
+  const cp = Math.cos(finalPitch), sp = Math.sin(finalPitch);
+  const cy = Math.cos(finalYaw), sy = Math.sin(finalYaw);
+  const fwd = [sy * cp, sp, -cy * cp];
+  const target = [camPos[0] + fwd[0], camPos[1] + fwd[1], camPos[2] + fwd[2]];
+  // Subtle storm roll in camera up vector
+  const upVec = [Math.sin(shake.roll), Math.cos(shake.roll), 0.0];
+
+  const aspect = canvas.width / canvas.height;
+  const proj = perspective(cam.fov * Math.PI / 180.0, aspect, 0.18, 4600.0);
+  const viewObj = lookAt(camPos, target, upVec);
+  const viewProj = mulMat4(proj, viewObj.view);
+  const invViewProj = invertMat4(viewProj);
+
+  // ==========================================================================
+  // PASS 1: 3D Scene Geometry (Dirt Road Terrain, Instanced 3D Wheat, Props)
+  // ==========================================================================
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.sceneFbo);
+  gl.viewport(0, 0, fbos.w, fbos.h);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.depthFunc(gl.LESS);
+  gl.disable(gl.BLEND);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clearDepth(1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // 1A. Terrain (Dirt Road + Roadside Ditch + Rolling Wheat Plains)
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.useProgram(progTerrain.prog);
+  gl.uniformMatrix4fv(progTerrain.u.uViewProj, false, viewProj);
+  gl.uniform1f(progTerrain.u.uTime, simTime);
+  gl.uniform3fv(progTerrain.u.uCamPos, camPos);
+  gl.uniform2f(progTerrain.u.uTornadoXZ, storm.baseX, storm.baseZ);
+  gl.uniform1f(progTerrain.u.uWindStrength, storm.windStrength);
+  gl.uniform3fv(progTerrain.u.uSunDir, SUN_DIR);
+  gl.uniform3fv(progTerrain.u.uLightningPos, light.pos);
+  gl.uniform1f(progTerrain.u.uLightningInt, light.intensity);
+  gl.bindVertexArray(terrainMesh.vao);
+  gl.drawElements(gl.TRIANGLES, terrainMesh.count, gl.UNSIGNED_INT, 0);
+
+  // 1B. Instanced 3D Wheat Field + Roadside Prairie Grass (Double-Sided Foliage)
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(progWheat.prog);
+  gl.uniformMatrix4fv(progWheat.u.uViewProj, false, viewProj);
+  gl.uniform1f(progWheat.u.uTime, simTime);
+  gl.uniform2f(progWheat.u.uTornadoXZ, storm.baseX, storm.baseZ);
+  gl.uniform1f(progWheat.u.uWindStrength, storm.windStrength);
+  gl.uniform3fv(progWheat.u.uCamPos, camPos);
+  gl.uniform3fv(progWheat.u.uSunDir, SUN_DIR);
+  gl.uniform3fv(progWheat.u.uLightningPos, light.pos);
+  gl.uniform1f(progWheat.u.uLightningInt, light.intensity);
+
+  gl.bindVertexArray(wheatFields.near.vao);
+  gl.drawElementsInstanced(gl.TRIANGLES, wheatFields.near.idxCount, gl.UNSIGNED_SHORT, 0, wheatFields.near.instanceCount);
+  gl.bindVertexArray(wheatFields.mid.vao);
+  gl.drawElementsInstanced(gl.TRIANGLES, wheatFields.mid.idxCount, gl.UNSIGNED_SHORT, 0, wheatFields.mid.instanceCount);
+
+  // 1C. Kansas Roadside Props (Fence Posts, Barbed Wire, Power Poles & Swaying Wires, Distant Silo/Barn/Trees)
+  gl.useProgram(progProps.prog);
+  gl.uniformMatrix4fv(progProps.u.uViewProj, false, viewProj);
+  gl.uniform1f(progProps.u.uTime, simTime);
+  gl.uniform3fv(progProps.u.uCamPos, camPos);
+  gl.uniform2f(progProps.u.uTornadoXZ, storm.baseX, storm.baseZ);
+  gl.uniform1f(progProps.u.uWindStrength, storm.windStrength);
+  gl.uniform3fv(progProps.u.uSunDir, SUN_DIR);
+  gl.uniform3fv(progProps.u.uLightningPos, light.pos);
+  gl.uniform1f(progProps.u.uLightningInt, light.intensity);
+  gl.bindVertexArray(kansasProps.vao);
+  gl.drawElements(gl.TRIANGLES, kansasProps.count, gl.UNSIGNED_INT, 0);
+
+  // ==========================================================================
+  // PASS 2: Volumetric Supercell, Wall Cloud, Rotating Funnel, Debris Cloud & Rain
+  // ==========================================================================
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.volFbo);
+  gl.viewport(0, 0, fbos.w, fbos.h);
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.disable(gl.BLEND);
+
+  gl.useProgram(progVolumetric.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, fbos.sceneColor);
+  gl.uniform1i(progVolumetric.u.uSceneColor, 0);
+
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, fbos.sceneDepth);
+  gl.uniform1i(progVolumetric.u.uSceneDepth, 1);
+
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_3D, cloudNoise3D);
+  gl.uniform1i(progVolumetric.u.uCloudNoise, 2);
+
+  gl.uniformMatrix4fv(progVolumetric.u.uInvViewProj, false, invViewProj);
+  gl.uniform3fv(progVolumetric.u.uCamPos, camPos);
+  gl.uniform2f(progVolumetric.u.uResolution, fbos.w, fbos.h);
+  gl.uniform1f(progVolumetric.u.uTime, simTime);
+  gl.uniform1i(progVolumetric.u.uFrame, frameIdx);
+
+  gl.uniform3f(progVolumetric.u.uTornadoBase, storm.baseX, storm.baseY, storm.baseZ);
+  gl.uniform1f(progVolumetric.u.uWallBaseY, storm.wallBaseY);
+  gl.uniform1f(progVolumetric.u.uFunnelDrop, storm.funnelDrop);
+  gl.uniform1f(progVolumetric.u.uFunnelRadius, storm.funnelRadius);
+  gl.uniform1f(progVolumetric.u.uDebrisInt, storm.debrisIntensity);
+  gl.uniform1f(progVolumetric.u.uRopeThin, storm.ropeThin);
+  gl.uniform1f(progVolumetric.u.uWindStrength, storm.windStrength);
+  gl.uniform3fv(progVolumetric.u.uSunDir, SUN_DIR);
+
+  gl.uniform3fv(progVolumetric.u.uLightningPos, light.pos);
+  gl.uniform1f(progVolumetric.u.uLightningInt, light.intensity);
+  gl.uniform1f(progVolumetric.u.uBoltInt, light.boltIntensity);
+  gl.uniform1f(progVolumetric.u.uBoltSeed, light.boltSeed);
+
+  gl.bindVertexArray(fsVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // Unbind sceneColor and sceneDepth from texture units before Pass 3 binds hdrFbo (which attaches sceneDepth)
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+
+  // ==========================================================================
+  // PASS 3: 3D Tumbling Tornado Debris + Foreground Windblown Chaff & Rain Streaks
+  // ==========================================================================
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.hdrFbo);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  gl.useProgram(progParticles.prog);
+  gl.uniformMatrix4fv(progParticles.u.uViewProj, false, viewProj);
+  gl.uniform3fv(progParticles.u.uCamPos, camPos);
+  gl.uniform3fv(progParticles.u.uCamRight, viewObj.right);
+  gl.uniform3fv(progParticles.u.uCamUp, viewObj.up);
+  gl.uniform1f(progParticles.u.uTime, simTime);
+  gl.uniform3f(progParticles.u.uTornadoBase, storm.baseX, storm.baseY, storm.baseZ);
+  gl.uniform1f(progParticles.u.uWallBaseY, storm.wallBaseY);
+  gl.uniform1f(progParticles.u.uFunnelRadius, storm.funnelRadius);
+  gl.uniform1f(progParticles.u.uDebrisInt, storm.debrisIntensity);
+  gl.uniform1f(progParticles.u.uWindStrength, storm.windStrength);
+  gl.uniform1f(progParticles.u.uLightningInt, light.intensity);
+
+  gl.bindVertexArray(particleSys.vao);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, particleSys.count);
+
+  // ==========================================================================
+  // PASS 4: Half-Res Separable Bloom + Filmic Tone Mapping & Grading
+  // ==========================================================================
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(fsVao);
+
+  // 4A. Bloom Threshold Extract
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.bloomFboA);
+  gl.viewport(0, 0, fbos.bw, fbos.bh);
+  gl.useProgram(progBloomExtract.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, fbos.hdrColor);
+  gl.uniform1i(progBloomExtract.u.uTex, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 4B. Horizontal + Vertical Separable Blur (2 iterations for silky glow)
+  gl.useProgram(progBlur.prog);
+  for (let pass = 0; pass < 2; pass++) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.bloomFboB);
+    gl.bindTexture(gl.TEXTURE_2D, fbos.bloomTexA);
+    gl.uniform1i(progBlur.u.uTex, 0);
+    gl.uniform2f(progBlur.u.uDir, (1.0 + pass * 0.8) / fbos.bw, 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.bloomFboA);
+    gl.bindTexture(gl.TEXTURE_2D, fbos.bloomTexB);
+    gl.uniform2f(progBlur.u.uDir, 0.0, (1.0 + pass * 0.8) / fbos.bh);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // 4C. Final Cinema Composite to Screen
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(progComposite.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, fbos.hdrColor);
+  gl.uniform1i(progComposite.u.uHdrTex, 0);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, fbos.bloomTexA);
+  gl.uniform1i(progComposite.u.uBloomTex, 1);
+  gl.uniform1f(progComposite.u.uTime, simTime);
+  gl.uniform1f(progComposite.u.uLightningInt, light.intensity);
+  gl.uniform1f(progComposite.u.uWindStrength, storm.windStrength);
+  gl.uniform2f(progComposite.u.uResolution, canvas.width, canvas.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+
+  if (frameIdx === 1) {
+    const err = gl.getError();
+    if (err !== gl.NO_ERROR) {
+      showError("WebGL runtime error on frame 1: 0x" + err.toString(16));
+    }
+  }
+
+  frameIdx++;
+  requestAnimationFrame(render);
+}
+
+// Expose lightweight debug handle for inspection & verification
+window.__tornadoDebug = {
+  getState: () => ({
+    simTime,
+    paused,
+    fps: Math.round(fpsSmooth),
+    yawDeg: +(cam.yaw * 180 / Math.PI).toFixed(2),
+    pitchDeg: +(cam.pitch * 180 / Math.PI).toFixed(2),
+    fov: +cam.fov.toFixed(2),
+    isManual: cam.isManual,
+    glError: gl.getError(),
+    storm: evaluateStormState(simTime)
+  }),
+  setTime: (t, shouldPause) => {
+    simTime = t;
+    if (typeof shouldPause === "boolean") {
+      paused = shouldPause;
+      btnPause.textContent = paused ? "Resume" : "Pause";
+    }
+  },
+  setCamera: (yawDeg, pitchDeg, fovDeg) => {
+    cam.yaw = cam.targetYaw = yawDeg * Math.PI / 180.0;
+    cam.pitch = cam.targetPitch = pitchDeg * Math.PI / 180.0;
+    if (fovDeg !== undefined) cam.fov = cam.targetFov = fovDeg;
+    cam.isManual = true;
+    cam.lastInputTime = getNowSec();
+  },
+  resumeAuto: () => {
+    cam.isManual = false;
+    cam.lastInputTime = -100.0;
+  },
+  hideHud: (hide) => {
+    hudEl.style.display = hide ? "none" : "flex";
+  }
+};
+
+// Initial auto camera alignment so frame 0 opens cleanly aimed at the lowering supercell
+if (!debugCamLock) {
+  const initPose = computeAutoCameraPose(evaluateStormState(simTime), simTime);
+  cam.yaw = cam.targetYaw = initPose.yaw;
+  cam.pitch = cam.targetPitch = initPose.pitch;
+  cam.fov = cam.targetFov = initPose.fov;
+}
+
+requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

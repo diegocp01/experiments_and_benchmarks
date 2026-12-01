@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Chocolate over Strawberries · slow motion</title>
+<style>
+  html,body{margin:0;height:100%;background:#050302;overflow:hidden;overscroll-behavior:none}
+  canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:grab;outline:none}
+  canvas.drag{cursor:grabbing}
+  .ui{position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;color:rgba(255,236,220,.62);
+      font:500 11px/1.6 ui-sans-serif,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;
+      text-align:center;width:max-content;max-width:88vw;transition:opacity 1.6s ease}
+  #hint{bottom:max(26px,env(safe-area-inset-bottom));opacity:0}
+  #load{top:50%;margin-top:-8px;opacity:1}
+  #hud{position:fixed;left:10px;top:8px;color:#cfc;font:11px/1.3 ui-monospace,Menlo,monospace;pointer-events:none;display:none;text-shadow:0 1px 2px #000}
+  #err{position:fixed;inset:0;display:none;padding:28px;color:#f3d6c6;background:#120806;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow:auto}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="load" class="ui">Melting chocolate…</div>
+<div id="hint" class="ui">Drag to look around · Scroll or pinch to zoom</div>
+<div id="hud"></div>
+<div id="err"></div>
+
+<!-- ===================== shaders ===================== -->
+<script id="vs" type="x-shader/x-vertex">
+out vec2 vUv;
+void main(){
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+</script>
+
+<!-- post: shared encode helpers (HDR float targets, or Reinhard-packed RGBA8 fallback) -->
+<script id="post-common" type="x-shader/x-fragment">
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+#if HDR
+  #define DECC(c) (c)
+  #define ENCC(c) (c)
+  #define DECZ(a) (a)
+  #define ENCZ(z) (z)
+#else
+  #define DECC(c) ((c) / max(1.0 - (c), vec3(1e-3)))
+  #define ENCC(c) ((c) / (1.0 + (c)))
+  #define DECZ(a) ((a) / max(1.0 - (a), 1e-3))
+  #define ENCZ(z) ((z) / (1.0 + (z)))
+#endif
+</script>
+
+<!-- post: depth of field (scatter-as-gather bokeh, golden-angle spiral) -->
+<script id="fs-dof" type="x-shader/x-fragment">
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform float uFocus, uAperture, uMaxCoc, uFrame;
+float coc(float z){ return min(abs(1.0 - uFocus / max(z, 1e-3)) * uAperture, uMaxCoc); }
+float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void main(){
+  vec4 c0 = texture(uTex, vUv);
+  float z0 = DECZ(c0.a);
+  float cc = coc(z0);
+  vec3 acc = DECC(c0.rgb);
+  float tot = 1.0;
+  float rot = ign(gl_FragCoord.xy + uFrame * 5.588238) * 6.2831853;
+  const int N = 48;
+  for (int i = 0; i < N; i++){
+    float fi = float(i) + 0.5;
+    float r = sqrt(fi / float(N)) * uMaxCoc;
+    float a = fi * 2.39996323 + rot;
+    vec4 s = texture(uTex, vUv + vec2(cos(a), sin(a)) * r * uTexel);
+    float sz = DECZ(s.a);
+    float sc = coc(sz);
+    if (sz > z0) sc = min(sc, cc * 2.0);          // background never bleeds over a sharper foreground
+    float m = smoothstep(r - 1.0, r + 1.0, sc);
+    acc += mix(acc / tot, DECC(s.rgb), m);
+    tot += 1.0;
+  }
+  fragColor = vec4(ENCC(acc / tot), c0.a);
+}
+</script>
+
+<!-- post: temporal AA — reproject last frame through the depth buffer, clip to the local colour range -->
+<script id="fs-taa" type="x-shader/x-fragment">
+uniform sampler2D uCur, uHist;
+uniform vec2 uRes;
+uniform vec3 uCamPos, uPrevPos;
+uniform mat3 uCamRot, uPrevRot;
+uniform float uTanFov, uPrevTanFov, uReset;
+float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+vec3 tm(vec3 c){ return c / (1.0 + lum(c)); }
+vec3 itm(vec3 c){ return c / max(1.0 - lum(c), 1e-3); }
+void main(){
+  vec4 c0 = texture(uCur, vUv);
+  vec3 cur = tm(DECC(c0.rgb));
+  vec3 m1 = vec3(0.0), m2 = vec3(0.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
+    vec3 s = tm(DECC(texture(uCur, vUv + vec2(float(x), float(y)) / uRes).rgb));
+    m1 += s; m2 += s * s;
+  }
+  vec3 mu = m1 / 9.0, sig = sqrt(max(m2 / 9.0 - mu * mu, 0.0));
+  float z = DECZ(c0.a);
+  vec2 uvr = (gl_FragCoord.xy - 0.5 * uRes) / (0.5 * uRes.y);
+  vec3 P = uCamPos + normalize(uCamRot * vec3(uvr * uTanFov, 1.0)) * z;
+  vec3 d = P - uPrevPos;
+  vec3 l = vec3(dot(d, uPrevRot[0]), dot(d, uPrevRot[1]), dot(d, uPrevRot[2]));
+  vec2 puv = (l.xy / (max(l.z, 1e-4) * uPrevTanFov)) * (0.5 * uRes.y) / uRes + 0.5;
+  vec3 res = cur;
+  if (uReset < 0.5 && l.z > 0.0 && all(greaterThan(puv, vec2(0.0))) && all(lessThan(puv, vec2(1.0)))){
+    vec3 h = tm(DECC(texture(uHist, puv).rgb));
+    h = clamp(h, mu - 1.25 * sig, mu + 1.25 * sig);
+    res = mix(h, cur, 0.12);
+  }
+  fragColor = vec4(ENCC(itm(res)), c0.a);
+}
+</script>
+
+<!-- post: bloom bright-pass + 4x downsample -->
+<script id="fs-down" type="x-shader/x-fragment">
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform float uThresh;
+void main(){
+  vec3 c = DECC(texture(uTex, vUv + uTexel * vec2(-1.0, -1.0)).rgb) + DECC(texture(uTex, vUv + uTexel * vec2(1.0, -1.0)).rgb)
+         + DECC(texture(uTex, vUv + uTexel * vec2(-1.0,  1.0)).rgb) + DECC(texture(uTex, vUv + uTexel * vec2(1.0,  1.0)).rgb);
+  c *= 0.25;
+  float b = max(c.r, max(c.g, c.b));
+  c *= max(b - uThresh, 0.0) / max(b, 1e-4);
+  fragColor = vec4(ENCC(c), 1.0);
+}
+</script>
+
+<!-- post: separable gaussian -->
+<script id="fs-blur" type="x-shader/x-fragment">
+uniform sampler2D uTex;
+uniform vec2 uDir;
+void main(){
+  vec3 c = DECC(texture(uTex, vUv).rgb) * 0.19648255;
+  c += (DECC(texture(uTex, vUv + uDir * 1.41176471).rgb) + DECC(texture(uTex, vUv - uDir * 1.41176471).rgb)) * 0.29690696;
+  c += (DECC(texture(uTex, vUv + uDir * 3.29411765).rgb) + DECC(texture(uTex, vUv - uDir * 3.29411765).rgb)) * 0.09447040;
+  c += (DECC(texture(uTex, vUv + uDir * 5.17647059).rgb) + DECC(texture(uTex, vUv - uDir * 5.17647059).rgb)) * 0.01038136;
+  fragColor = vec4(ENCC(c), 1.0);
+}
+</script>
+
+<!-- post: final composite, filmic tonemap, grade, vignette, grain -->
+<script id="fs-final" type="x-shader/x-fragment">
+uniform sampler2D uTex, uBloom;
+uniform vec2 uRes;
+uniform float uTime, uExposure, uFade, uBloomAmt;
+const mat3 ACESIn  = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+const mat3 ACESOut = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+vec3 aces(vec3 c){
+  c = ACESIn * c;
+  vec3 a = c * (c + 0.0245786) - 0.000090537;
+  vec3 b = c * (0.983729 * c + 0.4329510) + 0.238081;
+  return clamp(ACESOut * (a / b), 0.0, 1.0);
+}
+float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+void main(){
+  vec2 uv = vUv;
+  vec2 d = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
+  float r2 = dot(d, d);
+  vec2 ca = (uv - 0.5) * 0.0028 * r2;                 // faint lateral chromatic aberration
+  vec3 col = vec3(DECC(texture(uTex, uv - ca).rgb).r, DECC(texture(uTex, uv).rgb).g, DECC(texture(uTex, uv + ca).rgb).b);
+  col += DECC(texture(uBloom, uv).rgb) * uBloomAmt;
+  col = aces(col * uExposure);
+  float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(col, col * vec3(1.035, 1.0, 0.95), smoothstep(0.35, 0.95, l));   // warm highlights
+  col = mix(col * vec3(0.97, 0.99, 1.03), col, smoothstep(0.0, 0.25, l));     // slightly cool blacks
+  col = pow(col, vec3(1.0 / 2.2));
+  col *= mix(1.0, smoothstep(1.30, 0.18, sqrt(r2)), 0.6);                   // vignette
+  col += (hash(gl_FragCoord.xy + fract(uTime * 7.31) * vec2(311.0, 173.0)) - 0.5) * 0.024 * (1.0 - 0.6 * l);
+  fragColor = vec4(col * uFade, 1.0);
+}
+</script>
+
+<!-- ===================== scene: raymarched SDF (filled in parts) ===================== -->
+<script class="scene" type="x-shader/x-fragment">
+precision highp float;
+precision highp int;
+in vec2 vUv;
+out vec4 fragColor;
+uniform vec2 uRes;
+uniform vec3 uCamPos;
+uniform mat3 uCamRot;
+uniform float uTanFov, uT, uClock, uFrame;
+uniform vec2 uJitter;
+
+#define PI  3.14159265
+#define TAU 6.28318531
+float sat(float x){ return clamp(x, 0.0, 1.0); }
+float sq(float x){ return x * x; }
+float hash11(float p){ p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+float hash21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float hash31(vec3 p3){ p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
+vec2 hash22(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1, 0)), u.x), mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), u.x), u.y);
+}
+float vnoise3(vec3 p){
+  vec3 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash31(i), hash31(i + vec3(1, 0, 0)), u.x), mix(hash31(i + vec3(0, 1, 0)), hash31(i + vec3(1, 1, 0)), u.x), u.y),
+             mix(mix(hash31(i + vec3(0, 0, 1)), hash31(i + vec3(1, 0, 1)), u.x), mix(hash31(i + vec3(0, 1, 1)), hash31(i + vec3(1, 1, 1)), u.x), u.y), u.z);
+}
+float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * vnoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= 0.5; } return s; }
+// periodic 1-D value noise: x in cells, wraps every n cells
+float pnoise(float x, float n, float seed){
+  float i = floor(x), f = fract(x), u = f * f * (3.0 - 2.0 * f);
+  return mix(hash11(mod(i, n) + seed * 17.13), hash11(mod(i + 1.0, n) + seed * 17.13), u);
+}
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+</script>
+<script class="scene" type="x-shader/x-fragment">
+// =============================== geometry ===============================
+const float TABLE_Y = -0.05;
+uniform float uGrow[NB];     // per-berry coating growth (0..1), from the pour timeline
+uniform float uLobeR[NL];    // current pool lobe radii
+uniform float uYf;           // height of the falling stream's leading tip
+#define M_TABLE 0.0
+#define M_PLATE 1.0
+#define M_BERRY 2.0
+#define M_LEAF  3.0
+#define M_CHOC  4.0
+#define M_FLESH 5.0
+#define M_SKY   9.0
+
+// ---- plate: revolved thick profile (flat well, curved wall, flat rim, rounded lip, foot ring)
+float plateMid(float r){ return -0.0125 + 0.09 * pow(smoothstep(0.60, 1.08, r), 1.6); }
+float sdPlate(vec3 p){
+  float r = length(p.xz);
+  const float TH = 0.0125, RE = 1.13;
+  float rc = min(r, RE), ym = plateMid(rc);
+  float sl = (plateMid(rc + 0.004) - plateMid(rc - 0.004)) * 125.0;
+  float d = (r < RE) ? (abs(p.y - ym) - TH) / sqrt(1.0 + sl * sl) : length(vec2(r - RE, p.y - ym)) - TH;
+  return min(d, length(vec2(r - 0.46, p.y + 0.035)) - 0.014);
+}
+
+// ---- strawberry body: a round cone (tip sphere -> shoulder sphere), flattened shoulders,
+//      shallow lobes, calyx dimple and low-frequency irregularity. Local axis +y points to the calyx.
+const float R1 = 0.042, R2 = 0.150, BH = 0.205, BOFF = 0.17;
+float sdRoundCone(vec3 p, float r1, float r2, float h){
+  float b = (r1 - r2) / h, a = sqrt(1.0 - b * b);
+  vec2 q = vec2(length(p.xz), p.y);
+  float k = dot(q, vec2(-b, a));
+  if (k < 0.0) return length(q) - r1;
+  if (k > a * h) return length(q - vec2(0.0, h)) - r2;
+  return dot(q, vec2(a, b)) - r1;
+}
+float berryBody(vec3 q, float seed, float ang){
+  vec3 p = q; p.y += BOFF;
+  p.y += max(p.y - BH, 0.0) * 0.42;
+  float lob = (sin(ang * 3.0 + seed * 6.3) * 0.010 + sin(ang * 5.0 + seed * 2.1) * 0.005) * smoothstep(-0.20, 0.05, q.y);
+  p.xz *= 1.0 - lob;
+  float d = sdRoundCone(p, R1, R2, BH);
+  d += 0.017 * exp(-dot(q.xz, q.xz) / 0.0026) * smoothstep(0.02, 0.10, q.y);
+  d += (vnoise3(q * 8.0 + seed * 13.0) - 0.5) * 0.010;
+  return d;
+}
+// ---- achenes: hex rows along the axis with a fixed column count, so they crowd toward the tip
+//      like on a real berry. x: displacement (+ outward), y: seed mask, z: pit mask
+vec3 berrySeeds(vec3 q, float seed, float ang){
+  float rho = length(q.xz);
+  const float NC = 26.0, RH = 0.0305;
+  // rows follow approximate arc length, so they keep their spacing over the shoulder toward the calyx
+  float yy = q.y + 0.30 + max(R2 * asin(min(max(q.y - 0.035, 0.0) * 1.42 / R2, 1.0)) - max(q.y - 0.035, 0.0), 0.0);
+  float u = (ang / TAU + 0.5) * NC, v = yy / RH, j0 = floor(v);
+  float best = 1e9; vec2 bd = vec2(1.0);
+  for (int k = 0; k < 2; k++){
+    float j = j0 + float(k);
+    float off = 0.5 * mod(j, 2.0) + j * 0.06;
+    float ic = floor(u - off + 0.5);
+    for (int m = -1; m <= 1; m++){
+      float i = ic + float(m);
+      vec2 h = hash22(vec2(mod(i, NC), j) + seed * 7.31) - 0.5;
+      vec2 dd = vec2((u - i - off - h.x * 0.30) * TAU * rho / NC, (v - j - h.y * 0.30) * RH);
+      float l = dot(dd, dd);
+      if (l < best){ best = l; bd = dd; }
+    }
+  }
+  float sz = mix(0.55, 1.0, smoothstep(0.03, 0.12, rho));
+  float fade = smoothstep(0.122, 0.105, q.y) * smoothstep(-0.215, -0.175, q.y);
+  vec2 e = bd / (vec2(0.0027, 0.0041) * sz);
+  float seedM = sat(1.0 - dot(e, e));
+  vec2 ep = bd / (vec2(0.0080, 0.0098) * sz);
+  float pitM = exp(-dot(ep, ep) * 1.3);
+  return vec3((sqrt(seedM) * 0.0026 - pitM * 0.0042) * sz * fade, seedM * fade, pitM * fade);
+}
+// ---- calyx: nine sepals draped over the shoulder (tips curling), receptacle and a cut stem
+const float NS = 9.0, SEC = TAU / NS;
+float sepal(vec3 p, float rr, float a, float id, float seed){
+  float idw = mod(id, NS);
+  float la = a - id * SEC + (hash11(idw + seed * 3.0) - 0.5) * 0.25;
+  vec2 lp = rr * vec2(cos(la), sin(la));
+  float h = hash11(idw + 11.0 + seed * 23.0);
+  float L = 0.095 + 0.035 * h;
+  float t = sat(lp.x / L);
+  float w = 0.030 * (0.8 + 0.4 * hash11(idw + 3.0 + seed * 5.0)) * pow(max(sin(PI * min(t * 1.08, 1.0)), 0.0), 0.75) * (1.0 - 0.4 * t) + 0.0012;
+  w *= 1.0 + 0.07 * sin(lp.x * 600.0 + idw) * smoothstep(0.2, 0.6, t);      // fine serration
+  float x = max(lp.x, 0.0), rs = min(x, 0.148);
+  float ys = 0.035 - 0.113 + sqrt(max(0.0225 - rs * rs, 0.0)) / 1.42 - 0.017 * exp(-x * x / 0.0026) + 0.008;
+  ys += 0.010 * sin(PI * t) + (0.010 + 0.035 * h * h) * sq(smoothstep(0.40, 1.0, t)) + 3.0 * lp.y * lp.y;
+  float sl = x / (1.42 * sqrt(max(0.0225 - rs * rs, 0.002)));
+  float dy = (p.y - ys) / sqrt(1.0 + sl * sl);
+  float e = max(abs(lp.y) - w, max(-lp.x, lp.x - L));
+  vec2 dd = vec2(e, abs(dy) - 0.0032 * (1.0 - 0.5 * t));
+  return length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0);
+}
+float sdCalyx(vec3 q, float seed){
+  vec3 p = q - vec3(0.0, 0.113, 0.0);
+  float rr = length(p.xz);
+  float a = atan(p.z, p.x) + seed * 4.0;
+  float id = floor(a / SEC + 0.5);
+  float leaf = min(sepal(p, rr, a, id, seed), sepal(p, rr, a, id + sign(a - id * SEC + 1e-6), seed));
+  vec3 s = p - vec3(0.0, 0.006, 0.0);
+  float bend = 0.35 * s.y * s.y;
+  s.xz -= bend * vec2(cos(seed * 9.0), sin(seed * 9.0));
+  float stem = max(length(s.xz) - 0.0095 - 0.004 * exp(-max(s.y, 0.0) * 70.0), abs(s.y - 0.024) - 0.024);
+  float rec = length(p - vec3(0.0, 0.004, 0.0)) - 0.015;
+  return smin(leaf, smin(stem, rec, 0.008), 0.006);
+}
+
+// ---- chocolate film over berry i (world space, gravity driven): a cap that creeps down from
+//      where the chocolate arrives, fingering into drips, with a thick rounded leading lip,
+//      an impact mound, slow ripples travelling downhill and drops sliding down their own trails.
+float coatTh(int i, vec3 p){
+  vec4 S = CSrc[i], P1 = CPar[i], P2 = CPar2[i];
+  float age = uT - S.w;
+  vec3 r = p - S.xyz;
+  float dy = -r.y, dh = length(r.xz);
+  float u = atan(r.z, r.x) / TAU + 0.5;
+  float fn = pnoise(u * 6.0, 6.0, P2.y), fn2 = pnoise(u * 13.0, 13.0, P2.y + 2.7);
+  float fing = 0.30 + 0.95 * smoothstep(0.30, 0.90, fn) + 0.18 * fn2;      // distinct tongues, red gaps between
+  float front = P1.x * uGrow[i] * fing;
+  float e = front - dy;
+  e = min(e, P1.z + max(dy, 0.0) * P1.w - dh);
+  e = min(e, 0.06 + dy * 2.0);
+  e += 0.012 * (pnoise(u * 23.0, 23.0, P2.y + 5.1) - 0.5);                // wavy, uneven lip
+  const float W = 0.030;
+  float x = sat(e / W);
+  float T = P1.y * (1.0 - 0.30 * sat(dy / 0.3));
+  float th = T * sqrt(x * (2.0 - x)) * (1.0 + 0.6 * exp(-sq((e - W * 1.0) / (W * 0.7))));
+  th *= 1.0 + 0.16 * sin(dy * 55.0 - age * 1.8 + fn * 5.0) * sat(dy * 8.0) * x;     // slow ripples creeping downhill
+  th += P2.x * exp(-(dh * dh + dy * dy * 1.5) / 0.0025) * sat(age * 2.0);
+  for (int k = 0; k < 2; k++){
+    float fk = float(k);
+    float da = hash11(P2.y * 3.1 + fk * 7.7);
+    float lat = abs(fract(u - da + 0.5) - 0.5) * TAU * max(dh, 0.02);
+    float ca = (age - 2.5 - fk * 1.9) / (7.0 + 3.0 * hash11(P2.y * 1.7 + fk));
+    if (lat > 0.05 || ca < 0.0) continue;
+    float cyc = fract(ca);
+    float len = 0.12 + 0.06 * hash11(P2.y + fk * 3.3);
+    float pos = front + len * smoothstep(0.08, 1.0, cyc);
+    float tEnd = (ca >= 1.0) ? front + len : pos;
+    th = max(th, P1.y * 0.6 * sat(min(tEnd - dy, dy - front + 0.03) / 0.01) * exp(-sq(lat / 0.011)));
+    float amp = smoothstep(0.0, 0.10, cyc) * (1.0 - smoothstep(0.85, 1.0, cyc));
+    th += 0.016 * amp * exp(-sq((dy - pos) / 0.020) - sq(lat / 0.012));
+  }
+  return th;
+}
+
+// ---- pool on the plate: lobes that spread and slow down, with an organic outline
+float poolE0(vec2 xz){
+  float e = 1e3;
+  for (int j = 0; j < NL; j++) e = smin(e, length(xz - PL[j].xy) - uLobeR[j], 0.10);
+  return e;
+}
+float poolE(vec2 xz, float e0){
+  return e0 + (vnoise(xz * 4.5) - 0.5) * 0.055 + (vnoise(xz * 11.0 + 3.0) - 0.5) * 0.018;
+}
+float dripLand(){                                     // seconds a falling drop needs to reach the pool
+  float hgt = DRIP.y - 0.045;
+  return (-0.15 + sqrt(0.0225 + 2.8 * max(hgt, 0.0))) / 1.4;
+}
+float sdPool(vec3 p){
+  const float H = 0.036, S = 1.75;
+  float e0 = poolE0(p.xz);
+  if (e0 > 0.075) return (length(vec2(max(e0 - 0.04 + H, 0.0), (p.y - 0.01) * S)) - H) / S;   // far: bound only
+  float e = poolE(p.xz, e0);
+  // drops landing from the tip raise a slow mound that relaxes into a ring
+  float age = uT - DRIP.w, bump = 0.0;
+  if (age > 0.0 && length(p.xz - DRIP.xz) < 0.16){
+    const float PER = 4.6;
+    float tl = mod(age - PER * 0.80 - dripLand(), PER);
+    float dd = length(p.xz - DRIP.xz);
+    bump = 0.007 * exp(-tl * 1.8) * exp(-dd * dd / 0.0007) + 0.0022 * exp(-tl * 1.2) * exp(-sq((dd - 0.012 - 0.05 * tl) / 0.012));
+  }
+  bump += 0.0016 * (vnoise(p.xz * 9.0 + vec2(0.0, uT * 0.04)) - 0.5) * smoothstep(0.0, -0.05, e);   // not a perfect mirror
+  float d = (length(vec2(max(e + H, 0.0), (p.y - bump) * S)) - H) / S;
+  return max(d, -p.y - 0.012);
+}
+// ---- the pour: a thick column, thinning as it accelerates, with slow-motion surface texture
+//      travelling down, a twisting elliptical section, and a foot that spreads where it lands
+float sdStream(vec3 p){
+  float age = uT - STREAM.w;
+  vec2 d0 = p.xz - STREAM.xz;
+  float h = p.y - STREAM.y;
+  if (age <= 0.0 || h < -0.08) return 1e3;
+  if (dot(d0, d0) > 0.0225) return length(d0) - 0.11;
+  float hh = max(h, 0.0);
+  vec2 sway = vec2(sin(hh * 1.9 - uT * 0.50 + 0.7), cos(hh * 1.4 - uT * 0.37)) * 0.010 * sat(hh * 0.8)
+            + vec2(sin(uT * 1.15), cos(uT * 0.93 + 1.0)) * 0.004 * exp(-hh * 12.0);
+  vec2 d2 = d0 - sway;
+  float ang = atan(d2.y, d2.x);
+  float ph = p.y + uT * 0.55;
+  float r = 0.027 + 0.010 * sat(hh / 1.6);
+  r *= 1.0 + 0.045 * sin(ph * 21.0) + 0.025 * sin(ph * 47.0 + 1.3) + 0.03 * sin(2.0 * ang + ph * 5.0);
+  r += 0.008 * exp(-hh / 0.02);
+  float d = length(d2) - r;
+  float yf = uYf;
+  if (yf > STREAM.y){
+    float tr = r * 1.15;
+    d = max(d, yf + tr * 0.5 - p.y);
+    d = smin(d, length(vec3(d2.x, p.y - yf - tr, d2.y)) - tr, 0.02);
+  }
+  return d * 0.85;
+}
+// ---- drops forming under the top berry's tip: grow, neck, pinch off, fall, thread retracts
+float sdDrip(vec3 p){
+  float age = uT - DRIP.w;
+  vec3 q = p - DRIP.xyz;
+  if (age <= 0.0) return 1e3;
+  if (dot(q.xz, q.xz) > 0.0016 || q.y > 0.03) return max(length(q.xz) - 0.03, q.y - 0.03);
+  const float PER = 4.6;
+  float cyc = fract(age / PER);
+  float grow = smoothstep(0.0, 0.62, cyc);
+  float rd = mix(0.0045, 0.0125, grow);
+  float sag = 0.004 + 0.024 * sq(smoothstep(0.45, 0.80, cyc));
+  float fall = max(cyc - 0.80, 0.0) * PER;
+  float yC = -rd * 0.85 - sag - 0.7 * fall * fall - 0.15 * fall;
+  float stretch = 1.0 - 0.22 * smoothstep(0.45, 0.8, cyc) * (1.0 - sat(fall * 4.0));
+  vec3 dq = q - vec3(0.0, yC, 0.0);
+  float drop = (length(dq * vec3(1.0, stretch, 1.0)) - rd) * stretch;
+  float bead = length(q - vec3(0.0, -0.002, 0.0)) - 0.0045;
+  float neckR = (cyc < 0.80) ? mix(rd * 0.55, 0.0012, smoothstep(0.50, 0.80, cyc)) : 0.0012 * (1.0 - sat(fall / 0.18));
+  float neckEnd = (cyc < 0.80) ? yC : mix(yC + rd, 0.0, sat(fall / 0.18));
+  float ny = clamp(q.y, neckEnd, 0.0);
+  float neck = (neckR > 0.0001) ? length(q - vec3(0.0, ny, 0.0)) - neckR : 1e3;
+  return smin(smin(drop, neck, 0.006), bead, 0.006);
+}
+
+// ---- the whole scene. x: distance, y: material, z: object index
+vec3 map(vec3 p, bool detail){
+  vec3 res = vec3(sdPlate(p), M_PLATE, 0.0);
+  float choc = 1e3;
+  for (int i = 0; i < NB; i++){
+    vec4 bp = BP[i];
+    vec3 rp = p - bp.xyz;
+    if (length(rp) - 0.27 * bp.w > min(res.x, choc) + 0.01) continue;
+    vec3 q = (rp * BRot[i]) / bp.w;
+    // cheap round cone first: away from the surface, a conservative bound is enough
+    vec3 pp = q; pp.y += BOFF; pp.y += max(pp.y - BH, 0.0) * 0.42;
+    float d0 = sdRoundCone(pp, R1, R2, BH);
+    float margin = (q.y > 0.0 ? 0.05 : 0.012) + (uGrow[i] > 0.0 ? 0.045 / bp.w : 0.0);
+    if (d0 > margin + 0.01){
+      float lb = (d0 - margin) * bp.w;
+      if (lb < res.x) res = vec3(lb, M_BERRY, float(i));
+      continue;
+    }
+    float seed = BMisc[i].x;
+    float ang = atan(q.z, q.x);
+    float body = berryBody(q, seed, ang);
+    float db = body, m = M_BERRY;
+    if (detail && body < 0.02) db += berrySeeds(q, seed, ang).x;
+    bool halved = BMisc[i].y > 0.5;
+    if (halved && q.z > db){ db = q.z; m = M_FLESH; }
+    db *= bp.w;
+    if (db < res.x) res = vec3(db, m, float(i));
+    vec3 qc = q - vec3(0.0, 0.11, 0.0);
+    if (dot(qc, qc) < 0.04){
+      float dc = sdCalyx(q, seed);
+      if (halved) dc = max(dc, q.z);
+      dc *= bp.w * 0.8;
+      if (dc < res.x) res = vec3(dc, M_LEAF, float(i));
+    }
+    if (uT > CSrc[i].w){
+      float th = coatTh(i, p);
+      if (th > 0.0) choc = smin(choc, body * bp.w - th + 0.0012, 0.03);
+    }
+  }
+  if (dot(p.xz, p.xz) < 0.64) choc = (p.y < 0.05) ? smin(choc, sdPool(p), 0.035) : min(choc, p.y - 0.045);
+  choc = smin(choc, sdStream(p), 0.022);
+  choc = smin(choc, sdDrip(p), 0.012);
+  if (choc < res.x) res = vec3(choc, M_CHOC, 0.0);
+  return res;
+}
+// ---- light-weight stand-in used by shadows, AO, translucency and reflections:
+//      plain bodies, a rough chocolate film, the pour as a column
+vec3 mapLite(vec3 p){
+  vec3 res = vec3(sdPlate(p), M_PLATE, 0.0);
+  for (int i = 0; i < NB; i++){
+    vec4 bp = BP[i];
+    vec3 rp = p - bp.xyz;
+    if (length(rp) - 0.25 * bp.w > res.x) continue;
+    vec3 q = (rp * BRot[i]) / bp.w;
+    vec3 pp = q; pp.y += BOFF; pp.y += max(pp.y - BH, 0.0) * 0.42;
+    float d = sdRoundCone(pp, R1, R2, BH);
+    if (BMisc[i].y > 0.5) d = max(d, q.z);
+    d *= bp.w;
+    float m = M_BERRY;
+    if (uGrow[i] > 0.0){
+      float dy = CSrc[i].y - p.y;
+      float cov = min(CPar[i].x * uGrow[i] * 0.8 - dy, CPar[i].z + max(dy, 0.0) * CPar[i].w - length(p.xz - CSrc[i].xz));
+      if (cov > 0.0){ d -= CPar[i].y; m = M_CHOC; }
+    }
+    if (d < res.x) res = vec3(d, m, float(i));
+  }
+  if (uYf < 50.0 && p.y > STREAM.y - 0.02){
+    float yf = max(uYf, STREAM.y);
+    float ds = max(length(p.xz - STREAM.xz) - 0.034, yf - p.y);
+    if (ds < res.x) res = vec3(ds, M_CHOC, 0.0);
+  }
+  return res;
+}
+</script>
+<script class="scene" type="x-shader/x-fragment">
+// =============================== lighting ===============================
+#if HDR
+  #define ENCC(c) (c)
+  #define ENCZ(z) (z)
+#else
+  #define ENCC(c) ((c) / (1.0 + (c)))
+  #define ENCZ(z) ((z) / (1.0 + (z)))
+#endif
+const vec3 CHOC = vec3(0.085, 0.033, 0.013);
+
+float softClamp(float x, float h){ return x > h ? x : (x < -h ? 0.0 : (x + h) * (x + h) / (4.0 * h)); }
+
+// studio softbox i seen in direction r (rounded rectangle in its gnomonic plane); blur widens it for rough lobes
+vec3 softbox(int i, vec3 r, float blur){
+  float c = dot(r, LD[i]);
+  if (c <= 0.02) return vec3(0.0);
+  vec2 uv = vec2(dot(r, LT[i]), dot(r, LB[i])) / c, hs = LS[i];
+  vec2 q = abs(uv) - hs + 0.05;
+  float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.05;
+  float edge = 0.012 + blur;
+  float area = 4.0 * hs.x * hs.y;
+  float m = (1.0 - smoothstep(-edge, edge, sd)) * area / (area + 6.0 * blur * blur);
+  return LC[i] * max(m * (1.0 - 0.22 * dot(uv / hs, uv / hs)), 0.0);
+}
+// the dim room around the set, with a few far warm practicals that turn into bokeh
+vec3 room(vec3 r){
+  vec3 c = mix(vec3(0.010, 0.0075, 0.006), vec3(0.022, 0.018, 0.015), smoothstep(-0.2, 0.6, r.y));
+  if (r.y > -0.05 && r.y < 0.35){
+    for (int i = 0; i < 6; i++){
+      float fi = float(i);
+      float a0 = hash11(fi * 3.7 + 1.0) * TAU, e0 = 0.02 + 0.16 * hash11(fi * 5.1 + 2.0);
+      vec3 dir = vec3(cos(a0) * cos(e0), sin(e0), sin(a0) * cos(e0));
+      c += vec3(1.0, 0.60, 0.30) * (4.0 + 10.0 * hash11(fi * 9.3)) * smoothstep(0.999984, 0.999994, dot(r, dir));
+    }
+  }
+  return c;
+}
+vec3 envMap(vec3 r, float blur){
+  vec3 c = room(r);
+  c = mix(c, vec3(0.010, 0.006, 0.0035), smoothstep(0.0, -0.12, r.y));
+  for (int i = 0; i < NLB; i++) c += softbox(i, r, blur);
+  return c;
+}
+
+// can a secondary ray meet the heap or the pour at all? (skips most shadow / reflection marches)
+bool nearSet(vec3 ro, vec3 rd, float rad){
+  vec3 oc = ro - vec3(0.0, 0.17, 0.0);
+  float b = dot(oc, rd), c = dot(oc, oc) - rad * rad;
+  if (c < 0.0 || (b < 0.0 && b * b > c)) return true;
+  vec2 o2 = ro.xz - STREAM.xz;
+  float a2 = dot(rd.xz, rd.xz), b2 = dot(o2, rd.xz), c2 = dot(o2, o2) - 0.0049, disc = b2 * b2 - a2 * c2;
+  if (a2 > 1e-6 && disc > 0.0){
+    float s1 = (-b2 + sqrt(disc)) / a2;
+    if (s1 > 0.0 && ro.y + rd.y * s1 > STREAM.y - 0.03 && uYf < 50.0) return true;
+  }
+  return false;
+}
+float march(vec3 ro, vec3 rd, float tmin, float tmax, int steps, bool detail, out vec3 hit){
+  float t = tmin;
+  hit = vec3(1e3, M_SKY, 0.0);
+  for (int i = 0; i < 240; i++){
+    if (i >= steps || t > tmax) break;
+    vec3 r = map(ro + rd * t, detail);
+    if (r.x < 0.00035 * t + 0.00003){ hit = r; return t; }
+    t += r.x * (r.x > 0.03 ? 0.92 : 0.8);
+  }
+  return -1.0;
+}
+vec3 calcNormal(vec3 p, float t){            // tetrahedral taps in a loop (keeps map() from being inlined 4x)
+  float h = 0.0004 * max(t, 0.4);
+  vec3 n = vec3(0.0);
+  for (int i = min(int(uFrame), 0); i < 4; i++){
+    vec3 e = 0.5773 * (2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0);
+    n += e * map(p + e * h, true).x;
+  }
+  return normalize(n);
+}
+float softShadow(vec3 ro, vec3 rd, float k){
+  float res = 1.0, t = 0.004, ph = 1e10;
+  for (int i = 0; i < 30; i++){
+    float h = mapLite(ro + rd * t).x;
+    float y = h * h / (2.0 * ph), d = sqrt(max(h * h - y * y, 0.0));
+    res = min(res, k * d / max(t - y, 1e-4));
+    ph = h;
+    t += clamp(h, 0.005, 0.12);
+    if (res < 0.005 || t > 2.6) break;
+  }
+  res = sat(res);
+  return res * res * (3.0 - 2.0 * res);
+}
+float calcAO(vec3 p, vec3 n){
+  float occ = 0.0, sca = 1.0;
+  for (int i = 0; i < 5; i++){
+    float h = 0.005 + 0.026 * float(i);
+    occ += (h - mapLite(p + n * h).x) * sca;
+    sca *= 0.8;
+  }
+  return sat(1.0 - 3.0 * occ);
+}
+
+// cheap shading for what reflections see
+vec3 shadeSimple(vec3 p, vec3 n, vec3 rd, vec3 hit){
+  float m = hit.y, f0 = 0.04, rough = 0.35;
+  vec3 alb = vec3(0.8);
+  if (m == M_CHOC){ alb = CHOC; rough = 0.08; f0 = 0.045; }
+  else if (m == M_BERRY) alb = vec3(0.42, 0.018, 0.022);
+  else if (m == M_LEAF) alb = vec3(0.07, 0.16, 0.03);
+  else if (m == M_FLESH) alb = vec3(0.80, 0.36, 0.32);
+  else if (m == M_PLATE){ alb = vec3(0.80, 0.79, 0.76); rough = 0.06; }
+  vec3 e = vec3(0.03, 0.026, 0.022);
+  for (int i = 0; i < NLB; i++) e += LC[i] * LO[i] * softClamp(dot(n, LD[i]), 0.35);
+  float F = f0 + (1.0 - f0) * pow(1.0 - sat(dot(n, -rd)), 5.0);
+  return alb / PI * e * (1.0 - F) + envMap(reflect(rd, n), rough * 0.5) * F;
+}
+vec3 traceReflection(vec3 p, vec3 n, vec3 rd){
+  vec3 R = reflect(rd, n), ro = p + n * 0.003, hit = vec3(0.0);
+  if (!nearSet(ro, R, 0.85)) return envMap(R, 0.02);
+  float t = 0.003;
+  bool found = false;
+  for (int i = 0; i < 56; i++){
+    hit = mapLite(ro + R * t);
+    if (hit.x < 0.0015 * t + 0.0002){ found = true; break; }
+    t += hit.x * 0.9;
+    if (t > 1.6) break;
+  }
+  if (!found) return envMap(R, 0.02);
+  vec3 q = ro + R * t, nq = vec3(0.0);
+  for (int i = min(int(uFrame), 0); i < 4; i++){
+    vec3 e = 0.5773 * (2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0);
+    nq += e * mapLite(q + e * 0.002).x;
+  }
+  return shadeSimple(q, normalize(nq), R, hit);
+}
+
+// ---------- material colours ----------
+vec3 skinColor(vec3 q, float seed, vec3 s){
+  float n = vnoise3(q * 22.0 + seed * 5.0), n2 = vnoise3(q * 6.0 - seed * 3.0);
+  vec3 c = mix(vec3(0.34, 0.010, 0.016), vec3(0.60, 0.032, 0.028), n * 0.6 + n2 * 0.4);
+  c = mix(c, vec3(0.80, 0.26, 0.08), smoothstep(0.075, 0.125, q.y) * 0.35 * (0.6 + 0.4 * n2));
+  c = mix(c, vec3(0.80, 0.06, 0.03), smoothstep(-0.16, -0.21, q.y) * 0.25);
+  c = mix(c, vec3(0.16, 0.004, 0.008), s.z * 0.6);
+  float sn = vnoise3(q * 45.0 + seed);
+  vec3 sc = mix(vec3(0.50, 0.36, 0.07), vec3(0.42, 0.12, 0.035), sn) * (0.55 + 0.45 * s.y);
+  return mix(c, sc, smoothstep(0.05, 0.45, s.y));
+}
+vec3 fleshColor(vec3 q, float seed){
+  float dep = -berryBody(q, seed, atan(q.z, q.x));          // distance in from the skin
+  float coreW = mix(0.008, 0.034, smoothstep(-0.20, 0.06, q.y));
+  float core = smoothstep(coreW, coreW * 0.45, abs(q.x + 0.004 * sin(q.y * 30.0)));
+  float n = vnoise(q.xy * 90.0);
+  vec3 c = mix(vec3(0.58, 0.035, 0.045), vec3(0.86, 0.30, 0.28), smoothstep(0.012, 0.050, dep + 0.006 * n));
+  c = mix(c, vec3(0.93, 0.62, 0.56), smoothstep(0.045, 0.10, dep) * 0.75);
+  float st = q.y + 1.25 * abs(q.x) + 0.012 * vnoise(q.xy * 40.0);
+  float streak = smoothstep(0.35, 1.0, sin(st * 120.0)) * smoothstep(0.015, 0.035, dep) * (1.0 - core);
+  c = mix(c, vec3(0.80, 0.16, 0.15), streak * 0.6);
+  c = mix(c, vec3(0.96, 0.86, 0.78), core * 0.9);
+  return mix(vec3(0.42, 0.015, 0.02), c, smoothstep(0.0, 0.004, dep));
+}
+vec3 leafColor(vec3 q, float seed){
+  float n = vnoise3(q * 30.0 + seed * 3.0), n2 = vnoise3(q * 140.0);
+  vec2 xz = q.xz;
+  float r = length(xz);
+  float a = atan(xz.y, xz.x) + seed * 4.0;
+  float id = floor(a / (TAU / 9.0) + 0.5);
+  float la = a - id * (TAU / 9.0) + (hash11(mod(id, 9.0) + seed * 3.0) - 0.5) * 0.25;
+  float rib = exp(-sq(r * sin(la) / 0.0025));                        // pale midrib
+  vec3 g = mix(vec3(0.07, 0.17, 0.03), vec3(0.15, 0.27, 0.05), n) * (0.85 + 0.3 * n2);
+  g = mix(g, vec3(0.22, 0.32, 0.10), rib * 0.5 * smoothstep(0.02, 0.05, r));
+  g = mix(g, vec3(0.20, 0.25, 0.08), smoothstep(0.03, 0.0, r) * 0.6);
+  return mix(g, vec3(0.16, 0.14, 0.05), smoothstep(0.09, 0.13, r) * 0.5);
+}
+vec3 woodColor(vec2 xz){
+  float w = fbm(vec2(xz.x * 1.1, xz.y * 14.0 + fbm(xz * 1.7) * 2.5));
+  float rings = 0.5 + 0.5 * sin(xz.y * 26.0 + w * 7.0);
+  vec3 c = mix(vec3(0.024, 0.013, 0.008), vec3(0.070, 0.038, 0.021), w * 0.75 + rings * 0.25);
+  float seam = smoothstep(0.004, 0.0, abs(fract(xz.y * 0.55 + 0.37) - 0.5) - 0.497);
+  return c * (1.0 - 0.6 * seam);
+}
+</script>
+<script class="scene" type="x-shader/x-fragment">
+// =============================== shading ===============================
+vec3 shadeHit(vec3 ro, vec3 rd, float t, vec3 hit){
+  vec3 p = ro + rd * t;
+  vec3 n = calcNormal(p, t);
+  float m = hit.y;
+  int oi = int(hit.z + 0.5);
+  float ao = calcAO(p, n);
+
+  vec3 alb = vec3(0.8), wrapMix = vec3(0.0), transCol = vec3(0.0);
+  float rough = 0.3, f0 = 0.04, trans = 0.0, coat = 0.0;
+  bool traced = false;
+  if (m == M_CHOC){
+    alb = CHOC * (0.85 + 0.3 * vnoise3(p * 18.0));
+    rough = 0.045 + 0.05 * vnoise3(p * 31.0 + 4.0);
+    f0 = 0.045; traced = true;
+  } else if (m == M_PLATE){
+    alb = vec3(0.80, 0.79, 0.76); rough = 0.03; f0 = 0.045; traced = true;
+  } else {
+    vec4 bp = BP[oi];
+    vec3 q = ((p - bp.xyz) * BRot[oi]) / bp.w;
+    float seed = BMisc[oi].x;
+    if (m == M_BERRY){
+      vec3 s = berrySeeds(q, seed, atan(q.z, q.x));
+      alb = skinColor(q, seed, s);
+      rough = mix(0.34, 0.24, s.y); coat = 1.0 - 0.7 * s.z;
+      wrapMix = vec3(0.85, 0.25, 0.20); trans = 1.0; transCol = vec3(1.0, 0.06, 0.04);
+      ao *= 1.0 - 0.45 * s.z;
+    } else if (m == M_FLESH){
+      alb = fleshColor(q, seed); rough = 0.10; coat = 1.0;
+      wrapMix = vec3(0.9, 0.6, 0.55); trans = 1.0; transCol = vec3(1.0, 0.35, 0.28);
+      n = normalize(n + (vec3(vnoise3(p * 420.0), vnoise3(p * 420.0 + 7.1), vnoise3(p * 420.0 + 13.7)) - 0.5) * 0.10);
+    } else {
+      alb = leafColor(q, seed); rough = 0.45;
+      wrapMix = vec3(0.30, 0.45, 0.20); trans = 0.7; transCol = vec3(0.40, 0.60, 0.08);
+    }
+  }
+
+  float nv = sat(dot(n, -rd));
+  float sh0 = dot(n, LD[0]) > -0.45 ? (nearSet(p, LD[0], 0.85) ? softShadow(p + n * 0.003, LD[0], 2.2) : 1.0) : 0.0;
+  float sh2 = mix(1.0, ao, 0.8);
+  vec3 R = reflect(rd, n);
+  float blur = rough * rough * 1.5 + rough * 0.12;
+  vec3 E0 = vec3(0.0), E1 = vec3(0.0), Tr = vec3(0.0), Sb = vec3(0.0), Sc = vec3(0.0);
+  for (int i = 0; i < NLB; i++){
+    float shd = (i == 0) ? sh0 : ((i == 2) ? sh2 : mix(1.0, ao, 0.65));
+    vec3 L = LC[i] * LO[i];
+    float ndl = dot(n, LD[i]);
+    E0 += L * shd * softClamp(ndl, 0.3);
+    E1 += L * mix(shd, 1.0, 0.35) * softClamp((ndl + 0.6) / 1.6, 0.3);
+    Tr += L * pow(sat(dot(rd, LD[i])), 2.0);
+    if (!traced) Sb += softbox(i, R, blur) * shd;
+    if (coat > 0.0) Sc += softbox(i, R, 0.025) * shd;
+  }
+  vec3 E = mix(E0, E1, wrapMix);
+  vec3 dif = alb * (E / PI + vec3(0.030, 0.026, 0.022) * (0.55 + 0.45 * n.y) * ao);
+  if (trans > 0.0){
+    float thin = sat(1.0 + mapLite(p - n * 0.035).x / 0.035);
+    dif += transCol * alb * Tr * thin * trans * 0.18;
+  }
+  if (m == M_CHOC) dif += vec3(0.42, 0.15, 0.05) * Tr * pow(1.0 - nv, 3.0) * 0.035;   // backlit thin rims glow warm
+  float F = f0 + (max(1.0 - rough, f0) * (m == M_CHOC ? 0.8 : 1.0) - f0) * pow(1.0 - nv, 5.0);
+  vec3 spec;
+  if (traced) spec = traceReflection(p, n, rd) * F;
+  else {
+    float so = sat(pow(nv + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao);
+    spec = (room(R) * ao + Sb) * F * so;
+  }
+  if (coat > 0.0){
+    float Fc = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
+    spec = spec * (1.0 - Fc * coat) + (room(R) * ao + Sc) * Fc * coat * 0.6;
+  }
+  return dif * (1.0 - F) + spec;
+}
+
+vec3 shadeTable(vec3 ro, vec3 rd, float t){
+  vec3 p = ro + rd * t, n = vec3(0.0, 1.0, 0.0);
+  float r = length(p.xz);
+  vec3 alb = woodColor(p.xz);
+  float sh0 = 1.0, sh2 = 1.0, ao = 1.0;
+  if (r < 1.9){
+    sh0 = softShadow(p + n * 0.002, LD[0], 2.2);
+    ao = 0.30 + 0.70 * smoothstep(0.0, 0.22, sdPlate(p));
+    sh2 = ao;
+  }
+  vec3 R = reflect(rd, n), E = vec3(0.0), Sb = vec3(0.0);
+  for (int i = 0; i < NLB; i++){
+    float shd = (i == 0) ? sh0 : ((i == 2) ? sh2 : ao);
+    E += LC[i] * LO[i] * shd * max(dot(n, LD[i]), 0.0);
+    Sb += softbox(i, R, 0.32) * shd;
+  }
+  float F = 0.035 + 0.5 * pow(1.0 - sat(-rd.y), 5.0);
+  vec3 col = alb * (E / PI + vec3(0.02, 0.017, 0.014) * ao) * (1.0 - F) + (Sb + room(R) * ao) * F;
+  return col * mix(1.0, 0.04, smoothstep(1.1, 3.8, r));
+}
+
+// =============================== main ===============================
+void main(){
+  vec2 uv = (gl_FragCoord.xy + uJitter - 0.5 * uRes) / (0.5 * uRes.y);
+  vec3 ro = uCamPos;
+  vec3 rd = normalize(uCamRot * vec3(uv * uTanFov, 1.0));
+
+  // march only where something can be: the set's box, plus the pour's column above it
+  float tmin = 1e9, tmax = -1.0;
+  vec3 inv = 1.0 / (rd + sign(rd) * 1e-7 + vec3(1e-9));
+  vec3 ta = (vec3(-1.16, -0.06, -1.16) - ro) * inv, tb = (vec3(1.16, 0.62, 1.16) - ro) * inv;
+  vec3 lo = min(ta, tb), hi = max(ta, tb);
+  float t0 = max(max(lo.x, lo.y), lo.z), t1 = min(min(hi.x, hi.y), hi.z);
+  if (t1 > max(t0, 0.0)){ tmin = max(t0, 0.0); tmax = t1; }
+  vec2 oc = ro.xz - STREAM.xz;
+  float a = dot(rd.xz, rd.xz), b = dot(oc, rd.xz), c = dot(oc, oc) - 0.0144, disc = b * b - a * c;
+  if (a > 1e-7 && disc > 0.0){
+    float s = sqrt(disc), s0 = (-b - s) / a, s1 = (-b + s) / a;
+    if (s1 > 0.0){ tmin = min(tmin, max(s0, 0.0)); tmax = max(tmax, s1); }
+  }
+  float tTab = rd.y < -1e-4 ? (TABLE_Y - ro.y) / rd.y : 1e9;
+  tmax = min(tmax, tTab);
+
+  vec3 hit; float t = -1.0;
+  if (tmax > tmin) t = march(ro, rd, tmin, tmax, 230, true, hit);
+  vec3 col; float depth;
+  if (t > 0.0){ col = shadeHit(ro, rd, t, hit); depth = t; }
+  else if (tTab < 1e8){ col = shadeTable(ro, rd, tTab); depth = tTab; }
+  else { col = room(rd); depth = 80.0; }
+  col = clamp(col, 0.0, 64.0);
+  if (col.r != col.r || col.g != col.g || col.b != col.b) col = vec3(0.0);
+  fragColor = vec4(ENCC(col), ENCZ(depth));
+}
+</script>
+
+<!-- ===================== app ===================== -->
+<script>
+/*  Melted chocolate pouring over strawberries — everything is generated in code (no images, no models).
+    Technique: one raymarched signed-distance scene (strawberries as round cones with a hex achene lattice,
+    sepals, a halved berry; gravity-driven chocolate films that finger into drips; a spreading pool; the pour
+    column), soft shadows, traced reflections on chocolate and glaze, then depth of field, temporal AA,
+    bloom and a filmic grade.
+
+    Controls: drag to orbit 360°, scroll / pinch to zoom; the slow camera drift resumes after a few idle
+    seconds. R replays the pour, Space pauses it, H toggles the stats line.
+    Shot URL parameters: t (freeze the pour at t seconds), yaw, pitch, dist, tx/ty/tz (aim point), still
+    (no drift), q (fixed render scale 0.3–1), nodof, notaa, exp (exposure), hud.                          */
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('c'), errBox = $('err'), hint = $('hint'), hud = $('hud'), loadEl = $('load');
+const Q = new URLSearchParams(location.search);
+const qn = (k, d) => (Q.has(k) && Q.get(k) !== '' && !isNaN(+Q.get(k))) ? +Q.get(k) : d;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function fail(msg){ errBox.textContent = msg; errBox.style.display = 'block'; loadEl.style.opacity = 0; throw new Error(msg); }
+
+const gl = canvas.getContext('webgl2', {antialias:false, alpha:false, depth:false, stencil:false,
+  premultipliedAlpha:false, preserveDrawingBuffer:false, powerPreference:'high-performance'});
+if (!gl) fail('This shot needs WebGL 2, which this browser does not provide.');
+
+// ---------- render targets: half-float HDR when renderable, packed RGBA8 otherwise ----------
+let HDR = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+if (HDR){
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 4, 4, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  HDR = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(t);
+}
+function makeTarget(w, h){
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, HDR ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, HDR ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return {tex, fb, w, h};
+}
+function freeTarget(t){ if (t){ gl.deleteFramebuffer(t.fb); gl.deleteTexture(t.tex); } }
+
+// ---------- small vector kit ----------
+const V = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]), norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+};
+
+// =====================================================================================
+//  Scene layout: a small heap of strawberries, built from the same round-cone shape the
+//  shader uses, settled against each other so nothing floats or sinks.
+// =====================================================================================
+const BR = {r1:0.042, r2:0.150, h:0.205, off:0.17};          // tip radius, shoulder radius, spine, origin offset
+const SIN_A = (BR.r2 - BR.r1) / BR.h, COS_A = Math.sqrt(1 - SIN_A * SIN_A);
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const plateTop = r => 0.09 * Math.pow(sstep(0.60, 1.08, r), 1.6);
+
+function sdRoundCone(px, py, pz, r1, r2, h){
+  const b = (r1 - r2) / h, a = Math.sqrt(1 - b * b);
+  const qx = Math.hypot(px, pz), qy = py, k = -b * qx + a * qy;
+  if (k < 0) return Math.hypot(qx, qy) - r1;
+  if (k > a * h) return Math.hypot(qx, qy - h) - r2;
+  return a * qx + b * qy - r1;
+}
+function berryLocalSD(q, halved){
+  let y = q[1] + BR.off; y += Math.max(y - BR.h, 0) * 0.42;
+  const d = sdRoundCone(q[0], y, q[2], BR.r1, BR.r2, BR.h);
+  return halved ? Math.max(d, q[2]) : d;
+}
+const toLocal = (b, p) => { const r = V.sub(p, b.c); return [V.dot(r, b.M[0]) / b.s, V.dot(r, b.M[1]) / b.s, V.dot(r, b.M[2]) / b.s]; };
+const toWorld = (b, q) => V.add(b.c, V.add(V.mul(b.M[0], q[0] * b.s), V.add(V.mul(b.M[1], q[1] * b.s), V.mul(b.M[2], q[2] * b.s))));
+const berrySD = (b, p) => berryLocalSD(toLocal(b, p), b.halved) * b.s;
+
+function frameFromAxis(axis, roll, zUp){
+  const Y = V.norm(axis); let X, Z;
+  if (zUp){ Z = V.norm(V.sub([0, 1, 0], V.mul(Y, Y[1]))); X = V.cross(Y, Z); }
+  else { const tmp = Math.abs(Y[1]) < 0.95 ? [0, 1, 0] : [1, 0, 0]; X = V.norm(V.cross(tmp, Y)); Z = V.cross(X, Y); }
+  const c = Math.cos(roll), s = Math.sin(roll);
+  return [V.add(V.mul(X, c), V.mul(Z, s)), Y, V.sub(V.mul(Z, c), V.mul(X, s))];
+}
+// a berry lying on its side rests along the slant line of the cone: tip low, shoulder high
+function lying(tx, tz, headingDeg, roll, s, seed, halved = false){
+  const h = headingDeg * Math.PI / 180;
+  const axis = [Math.cos(h) * COS_A, SIN_A, Math.sin(h) * COS_A];
+  return {c: V.add([tx, BR.r1 * s, tz], V.mul(axis, BR.off * s)), s, M: frameFromAxis(axis, roll, halved), halved, seed};
+}
+function perched(x, z, axis, roll, s, seed){
+  const M = frameFromAxis(axis, roll, false);
+  return {c: V.sub([x, 0.6, z], V.mul(M[1], (BR.h - BR.off) * s)), s, M, halved:false, seed};
+}
+const SURF = (() => {                                  // surface samples of the base shape (local space)
+  const pts = [], n = 300;
+  for (let i = 0; i < n; i++){
+    const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), ph = i * 2.39996323, dir = [Math.cos(ph) * r, y, Math.sin(ph) * r];
+    let a = 0, b = 0.45;
+    for (let k = 0; k < 28; k++){ const m = (a + b) / 2; if (berryLocalSD(V.mul(dir, m), false) < 0) a = m; else b = m; }
+    pts.push(V.mul(dir, a));
+  }
+  return pts;
+})();
+function settle(b, others, pen){                       // lower until it rests on the plate / other berries
+  const pts = SURF.filter(q => !b.halved || q[2] <= 0).map(q => toWorld(b, q));
+  const gap = dy => { let m = 1e9;
+    for (const p of pts){ const pp = [p[0], p[1] + dy, p[2]];
+      m = Math.min(m, pp[1] - plateTop(Math.hypot(pp[0], pp[2])));
+      for (const o of others) m = Math.min(m, berrySD(o, pp)); }
+    return m; };
+  let lo = -0.8, hi = 0.8;
+  for (let k = 0; k < 40; k++){ const mid = (lo + hi) / 2; if (gap(mid) < -pen) lo = mid; else hi = mid; }
+  b.c = [b.c[0], b.c[1] + hi, b.c[2]];
+  return b;
+}
+function dropOnto(list, x, z){                         // first berry surface hit by a vertical ray
+  let y = 1.4;
+  for (let i = 0; i < 800 && y > 0; i++){
+    let d = 1e9; for (const b of list) d = Math.min(d, berrySD(b, [x, y, z]));
+    if (d < 2e-4) return y;
+    y -= Math.max(d * 0.9, 2e-4);
+  }
+  return Math.max(y, 0);
+}
+
+const A  = settle(lying(-0.38,  0.10, -20, 0.6, 1.02, 0.13), [], 0.004);
+const Bq = settle(lying( 0.36,  0.18, 200, 2.1, 0.98, 0.57), [], 0.004);
+const C  = settle(lying( 0.05, -0.42,  95, 4.0, 1.05, 0.91), [], 0.004);
+const D  = settle(perched(-0.005, -0.06, [0.15, 0.12, -0.98], 1.2, 1.0, 0.33), [A, Bq, C], 0.012);
+const E  = settle(lying( 0.60,  0.30, 160, 5.2, 0.94, 0.71), [], 0.004);
+const F  = settle(lying(-0.60, -0.34,  40, 0.0, 0.98, 0.45, true), [], 0.004);
+const berries = [A, Bq, C, D, E, F];
+
+// the pour: lands just behind the crest of the top berry so it rolls forward over it
+const dBig = toWorld(D, [0, BR.h - BR.off, 0]);
+const crest = SURF.map(q => toWorld(D, q)).reduce((a, b) => b[1] > a[1] ? b : a);
+const sx = crest[0], sz = crest[2] + 0.012, sy = dropOnto([D], sx, sz);
+function topToward(b, target, k){
+  const big = toWorld(b, [0, BR.h - BR.off, 0]);
+  const dx = target[0] - big[0], dz = target[2] - big[2], l = Math.hypot(dx, dz) || 1;
+  const x = big[0] + dx / l * k * b.s, z = big[2] + dz / l * k * b.s;
+  return [x, dropOnto([b], x, z), z];
+}
+const OFF = 1e5;
+// coating per berry: source point (where chocolate arrives), start time, front reach, film thickness,
+// lateral half-width at the source, how fast the flow widens as it falls, impact mound, finger seed
+const coat = [
+  {src: topToward(A,  dBig, 0.075), t0: 3.4, F: 0.26, T: 0.013, W0: 0.07, spread: 1.5, mound: 0.0, seed: 1.7},
+  {src: topToward(Bq, dBig, 0.075), t0: 4.1, F: 0.26, T: 0.013, W0: 0.07, spread: 1.5, mound: 0.0, seed: 4.2},
+  {src: topToward(C,  dBig, 0.075), t0: 4.8, F: 0.26, T: 0.013, W0: 0.07, spread: 1.5, mound: 0.0, seed: 7.9},
+  {src: [sx, sy, sz],               t0: 1.0, F: 0.23, T: 0.015, W0: 9.0,  spread: 0.0, mound: 0.012, seed: 2.6},
+  {src: [0, 0, 0], t0: OFF, F: 0, T: 0, W0: 0, spread: 0, mound: 0, seed: 0},
+  {src: [0, 0, 0], t0: OFF, F: 0, T: 0, W0: 0, spread: 0, mound: 0, seed: 0},
+];
+const tipC = toWorld(D, [0, -BR.off, 0]);
+const DRIP = [tipC[0], tipC[1] - BR.r1 * D.s - 0.012, tipC[2], 6.2];      // drops form under the top berry's tip
+const lobes = [                                                         // pool lobes on the plate: x, z, max radius, start
+  [ 0.00,  0.02, 0.30, 5.0], [DRIP[0], DRIP[2], 0.20, 6.6], [-0.22, -0.16, 0.19, 7.2], [ 0.24, -0.08, 0.19, 7.8],
+  [-0.16,  0.17, 0.13, 9.5], [ 0.15,  0.24, 0.12, 10.5],
+];
+const grow = t => coat.map(c => t > c.t0 ? 1 - Math.exp(-(t - c.t0) / 3.2) : 0);
+const lobeR = t => lobes.map(l => t > l[3] ? l[2] * (1 - Math.exp(-(t - l[3]) / 10)) : -0.04);
+const streamFront = t => t > 0 ? 1.75 - (0.95 * t + 0.49 * t * t) : 100;
+// studio softboxes (direction, half-size in tangent units, colour, intensity, casts soft shadow)
+const lights = [
+  {d:[-0.62, 0.62, -0.48], s:[0.55, 0.40], c:[1.00, 0.93, 0.84], I:7.0, sh:1},   // key, behind-left
+  {d:[ 0.75, 0.42,  0.52], s:[0.45, 0.65], c:[0.86, 0.92, 1.00], I:3.4, sh:0},   // fill, front-right
+  {d:[ 0.06, 1.00,  0.15], s:[0.75, 0.16], c:[1.00, 0.97, 0.92], I:3.2, sh:1},   // overhead strip
+  {d:[ 0.58, 0.28, -0.78], s:[0.12, 0.55], c:[1.00, 0.86, 0.72], I:6.0, sh:0},   // rim kicker, behind-right
+];
+for (const L of lights){
+  L.d = V.norm(L.d); let t = V.cross([0, 1, 0], L.d); if (V.len(t) < 0.3) t = V.cross([0, 0, 1], L.d);
+  L.t = V.norm(t); L.b = V.cross(L.d, L.t);
+  const [a, b] = L.s; L.omega = 4 * Math.asin(a * b / Math.sqrt((1 + a * a) * (1 + b * b)));
+}
+
+// ---------- bake the layout into GLSL constants ----------
+const fx = x => (+x).toFixed(5);
+const vec = a => `vec${a.length}(${a.map(fx).join(',')})`;
+const carr = (type, name, items) => `const ${type} ${name}[${items.length}] = ${type}[${items.length}](${items.join(',')});\n`;
+let G = `#define NB ${berries.length}\n#define NL ${lobes.length}\n#define NLB ${lights.length}\n`;
+G += carr('vec4', 'BP', berries.map(b => vec([...b.c, b.s])));
+G += carr('mat3', 'BRot', berries.map(b => `mat3(${[...b.M[0], ...b.M[1], ...b.M[2]].map(fx).join(',')})`));
+G += carr('vec4', 'BMisc', berries.map(b => vec([b.seed, b.halved ? 1 : 0, 0, 0])));
+G += carr('vec4', 'CSrc', coat.map(c => vec([...c.src, c.t0])));
+G += carr('vec4', 'CPar', coat.map(c => vec([c.F, c.T, c.W0, c.spread])));
+G += carr('vec4', 'CPar2', coat.map(c => vec([c.mound, c.seed, 0, 0])));
+G += carr('vec4', 'PL', lobes.map(vec));
+G += `const vec4 STREAM = ${vec([sx, sy, sz, 0])};\nconst vec4 DRIP = ${vec(DRIP)};\n`;
+G += carr('vec3', 'LD', lights.map(L => vec(L.d))) + carr('vec3', 'LT', lights.map(L => vec(L.t))) + carr('vec3', 'LB', lights.map(L => vec(L.b)));
+G += carr('vec2', 'LS', lights.map(L => vec(L.s))) + carr('vec3', 'LC', lights.map(L => vec(V.mul(L.c, L.I))));
+G += carr('float', 'LO', lights.map(L => fx(L.omega))) + carr('float', 'LSH', lights.map(L => fx(L.sh)));
+
+// ---------- programs ----------
+const SRC = id => $(id).textContent;
+const VS = '#version 300 es\n' + SRC('vs');
+const POST = '#version 300 es\n#define HDR ' + (HDR ? 1 : 0) + '\n' + SRC('post-common');
+const parts = [...document.querySelectorAll('script.scene')].map(s => s.textContent);
+const SCENE = '#version 300 es\n#define HDR ' + (HDR ? 1 : 0) + '\n' + parts[0] + '\n' + G + parts.slice(1).join('\n');
+function compile(type, src, name){
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+    const log = gl.getShaderInfoLog(s) || '', lines = src.split('\n'), m = /ERROR:\s*\d+:(\d+)/.exec(log);
+    const ctx = m ? lines.slice(Math.max(0, +m[1] - 4), +m[1] + 2).map((l, i) => (Math.max(0, +m[1] - 4) + i + 1) + ': ' + l).join('\n') : '';
+    fail(`Shader "${name}" failed to compile:\n${log}\n${ctx}`);
+  }
+  return s;
+}
+function program(fs, name){
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, VS, 'vs'));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs, name));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail(`Program "${name}" failed to link:\n${gl.getProgramInfoLog(p)}`);
+  const loc = {};
+  return {p, u: n => (n in loc) ? loc[n] : (loc[n] = gl.getUniformLocation(p, n))};
+}
+
+// ---------- targets & passes ----------
+const vao = gl.createVertexArray();
+const rt = {}; let rw = 0, rh = 0, taaReset = true, taaFlip = 0, prevCam = null;
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0){ f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+let quality = qn('q', 0.8); const fixedQ = Q.has('q');
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);     // the image is soft by design; spend pixels on the march
+  const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+}
+function ensureTargets(){
+  let w = Math.max(16, Math.round(canvas.width * quality)), h = Math.max(16, Math.round(canvas.height * quality));
+  const maxPix = 2.2e6; if (w * h > maxPix){ const k = Math.sqrt(maxPix / (w * h)); w = Math.round(w * k); h = Math.round(h * k); }
+  if (w === rw && h === rh) return;
+  rw = w; rh = h;
+  for (const k in rt) freeTarget(rt[k]);
+  rt.scene = makeTarget(rw, rh); rt.dof = makeTarget(rw, rh);
+  rt.taa0 = makeTarget(rw, rh); rt.taa1 = makeTarget(rw, rh); taaReset = true;
+  const bw = Math.max(4, Math.round(rw / 4)), bh = Math.max(4, Math.round(rh / 4));
+  rt.b1 = makeTarget(bw, bh); rt.b2 = makeTarget(bw, bh);
+}
+function pass(prog, target, w, h){ gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null); gl.viewport(0, 0, w, h); gl.useProgram(prog.p); }
+function tex(prog, name, unit, t){ gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(prog.u(name), unit); }
+function draw(){ gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+
+// =====================================================================================
+//  Camera: slow motion-control drift around the plate; drag / scroll / pinch take over,
+//  and the drift eases back in after a few seconds without input.
+// =====================================================================================
+const TARGET = [qn('tx', 0), qn('ty', 0.19), qn('tz', 0)];
+const DMIN = qn('dmin', 0.75), DMAX = 4.5, PMIN = 0.04, PMAX = 1.45, IDLE = 3.5;
+const cam = {yaw: qn('yaw', 0.35), pitch: qn('pitch', 0.37), dist: qn('dist', 1.85)}; cam.distT = cam.dist;
+const still = Q.has('still');
+let lastInput = -1e9, drift = still ? 0 : 1, velYaw = 0, velPitch = 0, lastMoveT = 0, interacted = false;
+let pinch = 0, pmx = 0, pmy = 0;
+const pointers = new Map();
+function poke(){
+  lastInput = performance.now() / 1000;
+  if (!interacted){ interacted = true; setTimeout(() => { hint.style.opacity = 0; }, 2500); }
+}
+function orbit(dx, dy, ts){
+  const k = 3.0 / Math.max(innerHeight, 320);
+  const dyaw = -dx * k, dpitch = dy * k * 0.75;
+  cam.yaw += dyaw; cam.pitch = clamp(cam.pitch + dpitch, PMIN, PMAX);
+  const dt = clamp((ts - lastMoveT) / 1000, 1 / 240, 0.1); lastMoveT = ts;
+  velYaw = clamp(velYaw * 0.6 + dyaw / dt * 0.4, -2.5, 2.5); velPitch = clamp(velPitch * 0.6 + dpitch / dt * 0.4, -1.5, 1.5);
+}
+function pinchInfo(){ const p = [...pointers.values()]; return {d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2}; }
+canvas.addEventListener('pointerdown', e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  canvas.classList.add('drag'); velYaw = velPitch = 0; lastMoveT = e.timeStamp; poke();
+  if (pointers.size === 2){ const pi = pinchInfo(); pinch = pi.d; pmx = pi.x; pmy = pi.y; }
+});
+canvas.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; poke();
+  if (pointers.size === 1) orbit(dx, dy, e.timeStamp);
+  else if (pointers.size === 2){
+    const pi = pinchInfo();
+    if (pinch > 0 && pi.d > 0) cam.distT = clamp(cam.distT * pinch / pi.d, DMIN, DMAX);
+    orbit(pi.x - pmx, pi.y - pmy, e.timeStamp);
+    pinch = pi.d; pmx = pi.x; pmy = pi.y;
+  }
+});
+const endPointer = e => {
+  if (!pointers.delete(e.pointerId)) return;
+  if (pointers.size === 1){ pinch = 0; velYaw = velPitch = 0; }
+  if (!pointers.size){ canvas.classList.remove('drag'); if (e.timeStamp - lastMoveT > 90) velYaw = velPitch = 0; }
+  poke();
+};
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('lostpointercapture', endPointer);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault(); poke();
+  let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+  if (e.ctrlKey) d *= 2.5;                                   // trackpad pinch arrives as ctrl+wheel
+  cam.distT = clamp(cam.distT * Math.exp(clamp(d, -250, 250) * 0.0012), DMIN, DMAX);
+}, {passive: false});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.key === 'r' || e.key === 'R') pourT = 0;
+  else if (e.key === ' '){ paused = !paused; e.preventDefault(); }
+  else if (e.key === 'h' || e.key === 'H') hud.style.display = hud.style.display === 'block' ? 'none' : 'block';
+});
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('The graphics context was lost. Reload the page to continue.'); });
+
+function updateCamera(dt, now){
+  const want = (!still && !pointers.size && now - lastInput > IDLE) ? 1 : 0;
+  drift += (want - drift) * (1 - Math.exp(-dt / (want ? 2.2 : 0.15)));
+  if (!pointers.size){
+    cam.yaw += velYaw * dt; cam.pitch = clamp(cam.pitch + velPitch * dt, PMIN, PMAX);
+    const k = Math.exp(-dt * 5.0); velYaw *= k; velPitch *= k;
+  }
+  cam.yaw += drift * 0.072 * dt;
+  cam.pitch += drift * (0.018 * Math.cos(clock * 0.13) + 0.03 * (clamp(cam.pitch, 0.18, 0.85) - cam.pitch)) * dt;
+  cam.distT *= 1 + drift * 0.006 * Math.sin(clock * 0.09 + 1.0) * dt;
+  cam.pitch = clamp(cam.pitch, PMIN, PMAX); cam.distT = clamp(cam.distT, DMIN, DMAX);
+  cam.dist += (cam.distT - cam.dist) * (1 - Math.exp(-dt * 7));
+  // keep the lens out of the fruit: back off along the view line until there is clearance
+  const cp = Math.cos(cam.pitch), dir = [cp * Math.sin(cam.yaw), Math.sin(cam.pitch), cp * Math.cos(cam.yaw)];
+  let need = cam.dist;
+  for (let i = 0; i < 40; i++){
+    const p = V.add(TARGET, V.mul(dir, need));
+    let d = p[1] - 0.12;
+    for (const b of berries) d = Math.min(d, berrySD(b, p) - 0.05);
+    if (d > 0) break;
+    need += 0.02;
+  }
+  if (need > cam.dist) cam.dist += (need - cam.dist) * (1 - Math.exp(-dt * 10));
+}
+function cameraBasis(){
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), n = clock, j = 0.0016 * cam.dist;
+  const pos = [TARGET[0] + cam.dist * cp * Math.sin(cam.yaw), TARGET[1] + cam.dist * sp, TARGET[2] + cam.dist * cp * Math.cos(cam.yaw)];
+  const aim = [TARGET[0] + j * Math.sin(n * 0.71 + 1.3) * Math.sin(n * 0.23), TARGET[1] + j * 0.7 * Math.sin(n * 0.53 + 0.4), TARGET[2] + j * Math.sin(n * 0.61 + 2.1)];
+  const fwd = V.norm(V.sub(aim, pos));
+  const r0 = V.norm(V.cross(fwd, [0, 1, 0])), u0 = V.cross(r0, fwd), roll = 0.004 * Math.sin(n * 0.37);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  return {pos, fwd, right: V.add(V.mul(r0, cr), V.mul(u0, sr)), up: V.sub(V.mul(u0, cr), V.mul(r0, sr)), focus: V.len(V.sub(TARGET, pos))};
+}
+
+// =====================================================================================
+//  Frame loop
+// =====================================================================================
+let P = null, pourT = qn('t', 0), paused = Q.has('t'), clock = 0, frameNo = 0, last = 0;
+let ftAvg = 16.7, adaptT = 0, warm = 0, hudT = 0, fpsN = 0;
+// resolution follows measured GPU time (timer queries) or, without them, frame time while visible
+const tq = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+const queries = []; let gpuMs = 0, gpuN = 0;
+function gpuBegin(){
+  if (!tq) return null;
+  const q = gl.createQuery(); gl.beginQuery(tq.TIME_ELAPSED_EXT, q); return q;
+}
+function gpuEnd(q){
+  if (!q) return;
+  gl.endQuery(tq.TIME_ELAPSED_EXT); queries.push(q);
+  while (queries.length && gl.getQueryParameter(queries[0], gl.QUERY_RESULT_AVAILABLE)){
+    const r = queries.shift();
+    if (!gl.getParameter(tq.GPU_DISJOINT_EXT)){ gpuMs += gl.getQueryParameter(r, gl.QUERY_RESULT) / 1e6; gpuN++; }
+    gl.deleteQuery(r);
+  }
+  if (queries.length > 8) gl.deleteQuery(queries.shift());
+}
+function adapt(dt){
+  if (fixedQ || document.hidden) return;
+  warm += dt; if (warm < 1.2) return;
+  ftAvg += (dt * 1000 - ftAvg) * 0.1;
+  if ((adaptT += dt) < 0.5) return; adaptT = 0;
+  if (gpuN >= 3){
+    const ms = gpuMs / gpuN; gpuMs = 0; gpuN = 0;
+    quality = clamp(quality * clamp(Math.sqrt(21 / ms), 0.85, 1.07), 0.3, 1.0);
+  } else if (!tq){
+    if (ftAvg > 30 && quality > 0.3) quality = Math.max(0.3, quality * 0.9);
+    else if (ftAvg < 19 && quality < 1) quality = Math.min(1, quality * 1.05);
+  }
+}
+function frame(ms){
+  const now = ms / 1000, dt = last ? Math.min(0.1, now - last) : 1 / 60; last = now;
+  render(dt, now);
+  requestAnimationFrame(frame);
+}
+function render(dt, now){
+  clock += dt; frameNo++; if (!paused) pourT += dt;
+  resize(); adapt(dt); ensureTargets(); updateCamera(dt, now);
+  const C = cameraBasis(), aspect = canvas.width / canvas.height;
+  const tanV = Math.max(Math.tan(15 * Math.PI / 180), Math.tan(14.5 * Math.PI / 180) / aspect);
+  const gq = gpuBegin();
+
+  pass(P.scene, rt.scene, rw, rh);
+  gl.uniform2f(P.scene.u('uRes'), rw, rh);
+  gl.uniform3fv(P.scene.u('uCamPos'), C.pos);
+  gl.uniformMatrix3fv(P.scene.u('uCamRot'), false, [...C.right, ...C.up, ...C.fwd]);
+  gl.uniform1f(P.scene.u('uTanFov'), tanV);
+  gl.uniform1f(P.scene.u('uT'), pourT);
+  gl.uniform1f(P.scene.u('uClock'), clock);
+  gl.uniform1f(P.scene.u('uFrame'), frameNo % 4096);
+  const ji = (frameNo % 8) + 1;
+  gl.uniform2f(P.scene.u('uJitter'), Q.has('notaa') ? 0 : halton(ji, 2) - 0.5, Q.has('notaa') ? 0 : halton(ji, 3) - 0.5);
+  gl.uniform1fv(P.scene.u('uGrow'), grow(pourT));
+  gl.uniform1fv(P.scene.u('uLobeR'), lobeR(pourT));
+  gl.uniform1f(P.scene.u('uYf'), streamFront(pourT));
+  draw();
+
+  const aperture = (Q.has('nodof') ? 0 : 0.021) * rh * (2.2 / C.focus);
+  pass(P.dof, rt.dof, rw, rh);
+  tex(P.dof, 'uTex', 0, rt.scene.tex);
+  gl.uniform2f(P.dof.u('uTexel'), 1 / rw, 1 / rh);
+  gl.uniform1f(P.dof.u('uFocus'), C.focus);
+  gl.uniform1f(P.dof.u('uAperture'), aperture);
+  gl.uniform1f(P.dof.u('uMaxCoc'), Math.max(1, Math.min(0.055 * rh, aperture * 1.6)));
+  gl.uniform1f(P.dof.u('uFrame'), frameNo % 4096);
+  draw();
+
+  // temporal AA (after DOF so it also settles the bokeh sampling noise)
+  const taaOut = taaFlip ? rt.taa1 : rt.taa0, taaHist = taaFlip ? rt.taa0 : rt.taa1; taaFlip ^= 1;
+  const camMat = [...C.right, ...C.up, ...C.fwd];
+  pass(P.taa, taaOut, rw, rh);
+  tex(P.taa, 'uCur', 0, rt.dof.tex); tex(P.taa, 'uHist', 1, taaHist.tex);
+  gl.uniform2f(P.taa.u('uRes'), rw, rh);
+  gl.uniform3fv(P.taa.u('uCamPos'), C.pos);
+  gl.uniformMatrix3fv(P.taa.u('uCamRot'), false, camMat);
+  gl.uniform1f(P.taa.u('uTanFov'), tanV);
+  const pc = prevCam || {pos: C.pos, mat: camMat, tan: tanV};
+  gl.uniform3fv(P.taa.u('uPrevPos'), pc.pos);
+  gl.uniformMatrix3fv(P.taa.u('uPrevRot'), false, pc.mat);
+  gl.uniform1f(P.taa.u('uPrevTanFov'), pc.tan);
+  gl.uniform1f(P.taa.u('uReset'), (taaReset || Q.has('notaa')) ? 1 : 0);
+  draw();
+  taaReset = false; prevCam = {pos: C.pos, mat: camMat, tan: tanV};
+
+  pass(P.down, rt.b1, rt.b1.w, rt.b1.h);
+  tex(P.down, 'uTex', 0, taaOut.tex);
+  gl.uniform2f(P.down.u('uTexel'), 1 / rw, 1 / rh);
+  gl.uniform1f(P.down.u('uThresh'), 1.2);
+  draw();
+  pass(P.blur, rt.b2, rt.b2.w, rt.b2.h); tex(P.blur, 'uTex', 0, rt.b1.tex); gl.uniform2f(P.blur.u('uDir'), 1.6 / rt.b1.w, 0); draw();
+  pass(P.blur, rt.b1, rt.b1.w, rt.b1.h); tex(P.blur, 'uTex', 0, rt.b2.tex); gl.uniform2f(P.blur.u('uDir'), 0, 1.6 / rt.b1.h); draw();
+
+  pass(P.final, null, canvas.width, canvas.height);
+  tex(P.final, 'uTex', 0, taaOut.tex); tex(P.final, 'uBloom', 1, rt.b1.tex);
+  gl.uniform2f(P.final.u('uRes'), canvas.width, canvas.height);
+  gl.uniform1f(P.final.u('uTime'), clock);
+  gl.uniform1f(P.final.u('uExposure'), qn('exp', 1.2));
+  gl.uniform1f(P.final.u('uBloomAmt'), 0.10);
+  gl.uniform1f(P.final.u('uFade'), sstep(0.0, 1.4, performance.now() / 1000 - startedAt));
+  draw();
+  gpuEnd(gq);
+
+  fpsN++; hudT += dt;
+  if (hudT > 0.5){ hud.textContent = `${(fpsN / hudT).toFixed(0)} fps · ${rw}×${rh} · q ${quality.toFixed(2)} · t ${pourT.toFixed(1)}s${HDR ? '' : ' · LDR'}${tq ? ' · gpu' : ''}`; hudT = 0; fpsN = 0; }
+}
+if (Q.has('hud')) hud.style.display = 'block';
+if (matchMedia('(pointer: coarse)').matches) hint.textContent = 'Drag to look around · Pinch to zoom';
+window.__choc = {cam, berries, coat, lobes, toWorld, D, DRIP, crest, get t(){ return pourT; }, set t(v){ pourT = v; }, set paused(v){ paused = v; }};
+
+let startedAt = 1e9;
+function start(){
+  const t0 = performance.now();
+  P = {scene: program(SCENE, 'scene'), dof: program(POST + SRC('fs-dof'), 'dof'), taa: program(POST + SRC('fs-taa'), 'taa'), down: program(POST + SRC('fs-down'), 'down'),
+       blur: program(POST + SRC('fs-blur'), 'blur'), final: program(POST + SRC('fs-final'), 'final')};
+  window.__choc.compileMs = Math.round(performance.now() - t0);
+  startedAt = performance.now() / 1000;
+  loadEl.style.opacity = 0;
+  setTimeout(() => { if (!interacted) hint.style.opacity = 1; }, 1500);
+  setTimeout(() => { hint.style.opacity = 0; }, 9500);
+  requestAnimationFrame(frame);
+}
+setTimeout(start, 60);
+
+})();
+</script>
+</body>
+</html>
