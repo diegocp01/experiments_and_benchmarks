@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Sea physics verification</title>
+<script type="importmap">{"imports":{"three":"../vendor/three-r187/three.module.js","three/addons/":"../vendor/three-r187/addons/"}}</script>
+<style>body{background:#14181c;color:#e7e9eb;font:14px/1.5 monospace;padding:24px}pre{white-space:pre-wrap}button{font:inherit;padding:10px;margin-right:8px}canvas{display:none}</style>
+<h1>Sea physics verification</h1><p>These checks run the actual WebGL shaders. Results remain local.</p>
+<button id="rest">Rest: 60 seconds</button><button id="cadence">30 / 60 / 120 fps</button><button id="forced">Forced beach: 10 seconds</button>
+<button id="wave">Small-wave speed</button><button id="collision">Collision geometry</button>
+<button id="reflection">Offshore reflection</button>
+<button id="pinning">Small-wave pinning</button>
+<button id="long">Long run: 120 seconds</button>
+<button id="droplet">Falling-water impact</button>
+<label>Grid <select id="grid"><option>128</option><option>360</option><option selected>512</option><option>1024</option></select></label>
+<pre id="status" role="status">Ready</pre><pre id="results"></pre><script type="module" src="verify.js?v=r187-splash-6"></script></html>

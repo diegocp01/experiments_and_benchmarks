@@ -1,0 +1,5 @@
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#82796f}
+#stage{position:relative;height:100svh;overflow:hidden}
+#canvas-wrap{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;background:#82796f;transition:opacity .6s;pointer-events:none}#loading.done{opacity:0}
+#error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,calc(100% - 32px));padding:14px 18px;border-radius:8px;background:#1a242ae8;color:#f0f1ed;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center}

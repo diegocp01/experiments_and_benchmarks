@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sea",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["/Users/diego/Downloads/code_projects_m5/2minutepapers/sea/tests/serve.py"],
+      "port": 8012
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e6df"><title>Sea / Shore — A coastal study</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M5 32Q18 12 32 32T59 32M5 44Q18 24 32 44T59 44' fill='none' stroke='%232b686b' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="mark">≈</span> SEA <span>/</span> SHORE</a><span class="edition">A STUDY IN MOTION · Nº 002</span><button id="about-open" class="quiet">About this scene <span>↗</span></button></header>
+  <main>
+    <section id="stage" aria-label="Interactive 3D coastal wave simulation">
+      <div id="canvas-wrap"></div>
+      <div class="title"><div class="eyebrow">WHERE WATER MEETS LAND</div><h1>A restless shore.</h1><p>A small world. An endless tide.</p></div>
+      <div class="scene-tag"><i></i> LIVE COASTAL STUDY</div>
+      <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="23"/><path d="M30 8v44M8 30h44"/><path class="needle" d="m30 13 5 17-5-3-5 3Z"/></svg></div>
+      <div class="stage-footer"><span>Drag to orbit <i>·</i> Scroll to explore</span><span class="scale"><b></b> COASTAL DIORAMA</span></div>
+      <div id="loading">Shaping the shoreline…</div><div id="error" hidden></div>
+    </section>
+    <section class="controls" aria-label="Coastal scene controls">
+      <div class="play-group"><button id="play" aria-label="Pause waves" title="Pause waves">Ⅱ</button><div><strong id="motion-label">The tide is moving</strong><span>REAL-TIME WAVE STUDY</span></div></div>
+      <div class="separator"></div>
+      <label class="range" for="swell"><span>Wave height <output id="swell-value">0.80 m</output></span><input id="swell" type="range" min="20" max="150" value="80"></label>
+      <label class="range" for="speed"><span>Flow speed <output id="speed-value">1.0×</output></span><input id="speed" type="range" min="25" max="175" value="100"></label>
+      <button id="foam" class="toggle" aria-pressed="true"><span class="switch"></span>Sea foam</button>
+      <button id="orbit" class="toggle" aria-pressed="false"><span class="switch"></span>Auto orbit</button>
+      <button id="reset" class="reset">↺ <span>Reset view</span></button>
+    </section>
+    <footer><span><i></i> PROCEDURAL 3D <b> / </b> WATER, STONE & LIGHT</span><a href="https://www.youtube.com/watch?v=CWdTBLsbaQs&t=28s" target="_blank" rel="noreferrer">Inspired by Two Minute Papers ↗</a></footer>
+  </main>
+  <dialog id="about"><button id="about-close" aria-label="Close about">×</button><div class="eyebrow">BEHIND THE SHORE</div><h2>Order in the ebb<br>and flow.</h2><p>An interactive reconstruction inspired by the sea example immediately after the apple in the linked Two Minute Papers video: a cutaway coastline, rocky breakwater, curving staircase, and concrete pillars.</p><p>Layered traveling waves, moving surface normals, reflected sky, crest foam, and rock-edge turbulence create the motion. Everything is generated locally; no video is playing in the scene.</p><p class="note">This is an artistic real-time approximation, not the original research simulation or a fluid dynamics solver. The wave-height control is a visual scale.</p><a href="https://www.youtube.com/watch?v=CWdTBLsbaQs&t=28s" target="_blank" rel="noreferrer">Watch the reference ↗</a></dialog>
+  <script type="module" src="app.js"></script>
+</body></html>
