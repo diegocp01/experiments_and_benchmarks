@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Coastal ambience checks</title>
+<style>body{font:15px system-ui;margin:30px;background:white}button{padding:12px;margin:8px}pre{white-space:pre-wrap}iframe{width:640px;height:360px;border:1px solid #ddd}</style>
+<h1>Coastal ambience checks</h1><button id="run">Run audio checks</button>
+<button id="sound" aria-pressed="false">Sound off</button><input id="volume" aria-label="Volume" type="range" min="0" max="100" value="65"><p id="status"></p><pre id="results"></pre>
+<script type="module">
+import {createAmbience,seamlessLoop,recordingLevel} from '../ambience.js';
+const output=document.querySelector('#results'), button=document.querySelector('#sound'), volume=document.querySelector('#volume');
+const ambience=createAmbience({button,volume,status:document.querySelector('#status')});
+const report=(ok,label)=>{output.textContent+=`${ok?'PASS':'FAIL'} ${label}\n`;if(!ok)throw Error(label);};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const until=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await wait(100);}throw Error('Timed out');};
+document.querySelector('#run').onclick=async()=>{
+ document.querySelector('#run').disabled=true;output.textContent='';
+ try{
+  report(ambience.getDiagnostics().state==='idle','No audio context before user gesture');
+  button.click();
+  await until(()=>button.getAttribute('aria-busy')==='false');
+  report(ambience.getDiagnostics().loaded.length===3,'Three local recordings decoded');
+  report(ambience.getDiagnostics().state==='running','User gesture enables audio');
+  const offline=new OfflineAudioContext(2,48000,48000);
+  for(const name of ['house-surf','ruins-surf','sea-wind']){
+   const response=await fetch(`../assets/audio/${name}.mp3`), buffer=await offline.decodeAudioData(await response.arrayBuffer());
+   report(buffer.duration>25&&buffer.duration<32,`${name}: ${buffer.duration.toFixed(2)} seconds, ${buffer.numberOfChannels} channels`);
+   const loop=seamlessLoop(offline,buffer), samples=loop.getChannelData(0);let energy=0,peak=0,nonfinite=0;
+   for(const s of samples){energy+=s*s;peak=Math.max(peak,Math.abs(s));if(!Number.isFinite(s))nonfinite++;}
+   report(!nonfinite&&energy/samples.length>1e-6&&peak<1.5,`${name}: finite, audible loop; peak ${peak.toFixed(3)}`);
+   const level=recordingLevel(loop),rms=Math.sqrt(energy/samples.length)*level;
+   report(rms>.02&&rms<.14&&peak*level<=.651,`${name}: matched level ${rms.toFixed(3)} RMS, headroom preserved`);
+   // A seam should be no more abrupt than an ordinary adjacent sample pair.
+   const original=buffer.getChannelData(0), cut=Math.round(1.5*buffer.sampleRate);
+   report(Math.abs((samples[0]-samples.at(-1))-(original[cut]-original[cut-1]))<1e-6,`${name}: continuous loop join`);
+  }
+  ambience.setLandscape('ruins');await wait(100);
+  report(ambience.getDiagnostics().landscape==='ruins'&&ambience.getDiagnostics().loaded.length===3,'Scene switch retains all playing sources');
+  ambience.setPlaying(false);await wait(350);report(ambience.getDiagnostics().state==='suspended','Simulation pause suspends audio');
+  ambience.setPlaying(true);await wait(100);report(ambience.getDiagnostics().state==='running','Simulation resume restores audio');
+  volume.value=0;volume.dispatchEvent(new Event('input'));await wait(350);report(ambience.getDiagnostics().state==='suspended','Zero volume suspends audio');
+  volume.value=65;volume.dispatchEvent(new Event('input'));await wait(100);report(ambience.getDiagnostics().state==='running','Volume restores audio');
+  button.click();await wait(350);report(ambience.getDiagnostics().state==='suspended'&&!ambience.getDiagnostics().enabled,'Mute fades out and suspends');
+  button.click();button.click();await wait(350);report(!ambience.getDiagnostics().enabled&&ambience.getDiagnostics().state==='suspended','Rapid on/off remains muted');
+  output.textContent+='DONE\n';
+ }catch(e){output.textContent+='ERROR '+e.message+'\n';}
+};
+</script>

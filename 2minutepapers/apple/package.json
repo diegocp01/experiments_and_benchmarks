@@ -1,0 +1,12 @@
+{
+  "name": "light-matter-apple",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Blender and Three.js interactive optics study",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check app.js && node --check realistic.js && node --check optics.js && node --check server.mjs",
+    "test": "node optics.test.mjs"
+  }
+}

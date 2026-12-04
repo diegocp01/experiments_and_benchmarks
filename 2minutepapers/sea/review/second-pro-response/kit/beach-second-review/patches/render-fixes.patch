@@ -1,0 +1,94 @@
+--- a/water-optics.js
++++ b/water-optics.js
+@@ -27,22 +27,27 @@
+  return mix(c,S(.92,.90,.85),exp(-pow((dot(r,normalize(vec3(.05,.42,-.9)))-1.)*5.2,2.))*.72);
+ }
+ float sideExit(vec3 p,vec3 d){
+- vec2 q=vec2(d.x>=0.?12.:-12.,d.z>=0.?6.065:-6.065);
+- vec2 t=(q-p.xz)/(sign(d.xz)*max(abs(d.xz),vec2(.00001)));
+- return max(min(t.x,t.y),0.);
++ // Parallel slab directions have no finite exit, including at a boundary.
++ // Multiplying a clamped denominator by sign(0.) would still divide by zero.
++ float tx=abs(d.x)<1e-8?1e20:((d.x>0.?12.:-12.)-p.x)/d.x;
++ float tz=abs(d.z)<1e-8?1e20:((d.z>0.?6.065:-6.065)-p.z)/d.z;
++ return max(min(tx,tz),0.);
+ }
+-vec3 waterBody(vec3 p,vec3 n,vec3 view,float verticalDepth){
++vec3 waterBody(vec3 p,vec3 n,vec3 view,float verticalDistanceToBed,float shadow){
+  vec2 screen=gl_FragCoord.xy/uViewport;
+  vec3 ray=refract(-view,n,1./1.333);
+  float exitDistance=sideExit(p,ray);
+  float depth=texture2D(uSceneDepth,screen).r;
+  vec3 back=worldAt(screen,depth);
+  float thickness=min(length(back-p),exitDistance);
+- // A bounded refraction offset; reject foreground and off-screen samples.
+- float advance=min(thickness,verticalDepth/max(abs(ray.y),.2));
++ // A local flat-bed estimate, bounded by the block exit. Do not cap this
++ // refracted path using the distance measured along the unrefracted view ray.
++ // This remains screen-space transmission, not a general ray/bed intersection.
++ float advance=exitDistance;
++ if(ray.y < -1e-6)advance=min(advance,max(verticalDistanceToBed,0.)/-ray.y);
+  vec4 clip=uProjection*viewMatrix*vec4(p+ray*advance,1.);
+  vec2 shifted=clip.xy/clip.w*.5+.5;
+- bool inFrame=all(greaterThan(shifted,vec2(.001)))&&all(lessThan(shifted,vec2(.999)));
++ bool inFrame=clip.w>0.&&all(greaterThan(shifted,vec2(.001)))&&all(lessThan(shifted,vec2(.999)));
+  if(inFrame){
+   float shiftedDepth=texture2D(uSceneDepth,shifted).r;
+   vec3 candidate=worldAt(shifted,shiftedDepth);
+@@ -52,7 +57,7 @@
+  }
+  vec3 transmitted=texture2D(uSceneColor,screen).rgb;
+  vec3 attenuation=exp(-vec3(2.4,1.5,1.2)*max(thickness,0.));
+- vec3 scatter=vec3(.004,.012,.017)*(.7+.3*waterShadow(p));
++ vec3 scatter=vec3(.004,.012,.017)*(.7+.3*shadow);
+  vec3 body=transmitted*attenuation+scatter*(1.-attenuation);
+  float nv=clamp(dot(view,n),0.,1.),fresnel=.02037+.97963*pow(1.-nv,5.);
+  vec3 reflected=reflect(-view,n);reflected.y=abs(reflected.y);
+@@ -85,6 +90,9 @@
+   render(camera){
+    const w=renderer.domElement.width,h=renderer.domElement.height;
+    if(target.width!==w||target.height!==h)target.setSize(w,h);
++   // OrbitControls.lookAt changes the quaternion after its own matrix update.
++   // Publish the same camera transform used by the upcoming opaque render.
++   camera.updateWorldMatrix(true,false);
+    shared.uViewport.value.set(w,h);
+    shared.uProjection.value.copy(camera.projectionMatrix);
+    shared.uInvProjection.value.copy(camera.projectionMatrixInverse);
+--- a/water.js
++++ b/water.js
+@@ -146,9 +146,10 @@
+    if(!gl_FrontFacing)n=-n;
+    float nv=max(dot(view,n),0.);
+    float fres=.02+.98*pow(1.-nv,5.);
+-   vec3 col=waterBody(vWorld,n,view,h);
++   float shadow=waterShadow(vWorld);
++   vec3 col=waterBody(vWorld,n,view,h,shadow);
+    vec3 half_=normalize(uSun+view);
+-   col+=vec3(1.,.97,.9)*pow(max(dot(n,half_),0.),180.)*.35*waterShadow(vWorld);
++   col+=vec3(1.,.97,.9)*pow(max(dot(n,half_),0.),180.)*.35*shadow;
+    // Foam: coverage rises through the flow-carried lace, giving stipple, streaks, then solid white.
+    vec4 fm=texture2D(uFoamTex,vTexUv);
+    float l1=wa*lace(q1)+wb*lace(q2);
+@@ -161,7 +162,7 @@
+    float foam=smoothstep(thresh+.05-aa,thresh+.05+aa,pattern)*smoothstep(.02,.12,cover);
+    float bubbles=wa*texture2D(uTile,q1*vec2(1.4,2.1)).r+wb*texture2D(uTile,q2*vec2(1.4,2.1)).r;
+    foam*=(.72+.28*smoothstep(.3,.62,pattern))*(.65+.35*smoothstep(.15,.7,bubbles));
+-   float lit=(.72+.28*clamp(dot(n,uSun),0.,1.))*(.52+.48*waterShadow(vWorld));
++   float lit=(.72+.28*clamp(dot(n,uSun),0.,1.))*(.52+.48*shadow);
+    col=mix(col,S(.8,.8,.77)*lit,clamp(foam,0.,.95));
+    if(uDebugMode==1.)col=macroN*.5+.5;
+    if(uDebugMode==2.)col=vec3(h/4.,h/2.,1.-h/4.);
+@@ -189,10 +190,11 @@
+   void main(){
+    vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+    vec3 view=normalize(cameraPosition-vWorld);if(dot(n,view)<0.)n=-n;
+-   vec3 col=waterBody(vWorld,n,view,max(vDepth,.02));
++   float shadow=waterShadow(vWorld);
++   vec3 col=waterBody(vWorld,n,view,max(vWorld.y-vBed,0.),shadow);
+    float fromTop=vH-vWorld.y,foam=texture2D(uFoamTex,vTexUv).r;
+    float rim=(1.-smoothstep(0.,.06,fromTop))*clamp(foam,0.,.9);
+-   col=mix(col,S(.8,.8,.77)*(.52+.48*waterShadow(vWorld)),rim);
++   col=mix(col,S(.8,.8,.77)*(.52+.48*shadow),rim);
+    if(vDepth<.015)discard;
+    gl_FragColor=vec4(col,1.);
+    #include <colorspace_fragment>

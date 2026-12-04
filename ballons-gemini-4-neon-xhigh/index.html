@@ -1,0 +1,3366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cappadocia Sunrise — Hot Air Balloons</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #100e1a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #glCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+    cursor: grab;
+  }
+  #glCanvas.dragging { cursor: grabbing; }
+  #hint {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(14, 12, 22, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 218, 175, 0.24);
+    color: rgba(255, 242, 224, 0.90);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 1.4s ease;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  #hint.hidden { opacity: 0; }
+  #errorBox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #100e1a;
+    color: #f8e5cf;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<canvas id="glCanvas"></canvas>
+<div id="hint">Drag to look 360&deg; &middot; Scroll or pinch to zoom</div>
+<div id="errorBox"></div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. WEBGL2 INITIALIZATION & URL HOOKS
+// ============================================================================
+const canvas = document.getElementById('glCanvas');
+const hintEl = document.getElementById('hint');
+const errorBox = document.getElementById('errorBox');
+
+const params = new URLSearchParams(window.location.search);
+const hasParam = (k) => params.has(k);
+const numParam = (k, def) => (params.has(k) ? parseFloat(params.get(k)) : def);
+
+const gl = canvas.getContext('webgl2', {
+  antialias: false,
+  alpha: false,
+  depth: true,
+  stencil: false,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: hasParam('capture')
+});
+
+if (!gl) {
+  errorBox.style.display = 'flex';
+  errorBox.textContent = 'WebGL 2 is required to view this scene.';
+  return;
+}
+
+const extColorFloat = gl.getExtension('EXT_color_buffer_float');
+const extColorHalfFloat = gl.getExtension('EXT_color_buffer_half_float');
+const extFloatLinear = gl.getExtension('OES_texture_float_linear');
+const extHalfLinear = gl.getExtension('OES_texture_half_float_linear');
+const useHDR = !!(extColorFloat || extColorHalfFloat);
+
+// ============================================================================
+// 2. MATH, SEEDED PRNG & NOISE
+// ============================================================================
+const PI = Math.PI;
+const TAU = PI * 2.0;
+const DEG = PI / 180.0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0.0, 1.0);
+  return t * t * (3.0 - 2.0 * t);
+};
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const PERM = new Uint8Array(512);
+{
+  const rng = mulberry32(20260419);
+  const p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+  }
+  for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+}
+
+function hash2(ix, iz) {
+  return PERM[(PERM[ix & 255] + (iz & 255)) & 255] / 255.0;
+}
+
+function noise2D(x, z) {
+  const ix = Math.floor(x), iz = Math.floor(z);
+  const fx = x - ix, fz = z - iz;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uz = fz * fz * (3.0 - 2.0 * fz);
+  const a = hash2(ix, iz);
+  const b = hash2(ix + 1, iz);
+  const c = hash2(ix, iz + 1);
+  const d = hash2(ix + 1, iz + 1);
+  return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
+}
+
+function fbm2(x, z, octaves = 5) {
+  let sum = 0.0, amp = 0.5, freq = 1.0, norm = 0.0;
+  for (let i = 0; i < octaves; i++) {
+    sum += amp * noise2D(x * freq, z * freq);
+    norm += amp;
+    const nx = x * 0.8 - z * 0.6;
+    const nz = x * 0.6 + z * 0.8;
+    x = nx; z = nz;
+    freq *= 2.03;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+function ridgedFbm2(x, z, octaves = 4) {
+  let sum = 0.0, amp = 0.5, freq = 1.0, norm = 0.0;
+  for (let i = 0; i < octaves; i++) {
+    let n = noise2D(x * freq, z * freq) * 2.0 - 1.0;
+    n = 1.0 - Math.abs(n);
+    n = n * n;
+    sum += amp * n;
+    norm += amp;
+    const nx = x * 0.8 - z * 0.6;
+    const nz = x * 0.6 + z * 0.8;
+    x = nx; z = nz;
+    freq *= 2.08;
+    amp *= 0.48;
+  }
+  return sum / norm;
+}
+
+// ============================================================================
+// 3. CAPPADOCIA ERODED VOLCANIC BADLANDS HEIGHTFIELD
+// ============================================================================
+// Sculpted Göreme / Love Valley / Rose Valley / Red Valley topography:
+//   - Deep sinuous central canyon carved through terraced volcanic tuff plateaus
+//   - Sharp eroded badland spurs, fluted rain gullies & stepped ignimbrite cliffs
+//   - Scenic eastern horizon mountain saddle so the rising sun crests dramatically over peaks
+function valleyCenterX(z) {
+  return Math.sin(z * 0.0015) * 210.0 + Math.cos(z * 0.00078 + 0.5) * 120.0;
+}
+
+function getTerrainHeight(x, z) {
+  const vx = valleyCenterX(z);
+  const warpX = (fbm2(x * 0.0011 + 11.3, z * 0.0011 - 4.1, 3) - 0.5) * 220.0;
+  const warpZ = (fbm2(x * 0.0011 - 7.7, z * 0.0011 + 19.2, 3) - 0.5) * 220.0;
+  const px = x + warpX;
+  const pz = z + warpZ;
+
+  // Main sinuous canyon carve (Love Valley & Göreme floor)
+  const canyonDist = Math.abs((x - vx) + (fbm2(x * 0.0022, z * 0.0022, 3) - 0.5) * 185.0);
+  const canyonWall = smoothstep(95.0, 440.0, canyonDist);
+
+  // Secondary branching Rose/Red Valley canyon cutting across at z ~ -540
+  const branchDist = Math.abs((z + 560.0) - (x - 160.0) * 0.48 + (fbm2(x * 0.0028, z * 0.0028, 2) - 0.5) * 140.0);
+  const branchCarve = 1.0 - 0.62 * (1.0 - smoothstep(80.0, 320.0, branchDist));
+
+  // Tertiary dry gully fork behind us (gives rich topography when looking 180° back!)
+  const backBranch = Math.abs((z - 310.0) + (x + 120.0) * 0.55);
+  const backCarve = 1.0 - 0.52 * (1.0 - smoothstep(70.0, 260.0, backBranch));
+
+  // Eroded volcanic tuff plateau & sharp badland ridges
+  const macro = fbm2(px * 0.00062, pz * 0.00062, 5);
+  const badlandRidges = ridgedFbm2(px * 0.00175 + 3.4, pz * 0.00175 - 2.1, 4);
+  const fineSpurs = ridgedFbm2(x * 0.0046 + 8.1, z * 0.0046 - 5.2, 3);
+
+  // Strong terraced ignimbrite mesa steps (iconic Cappadocia horizontal benches & vertical cliffs!)
+  let mesa = (macro * 112.0 + badlandRidges * 88.0) * canyonWall * branchCarve * backCarve;
+  const stepH = 22.0;
+  const st = mesa / stepH;
+  const stFrac = st - Math.floor(st);
+  const terraced = (Math.floor(st) + smoothstep(0.14, 0.72, stFrac)) * stepH;
+  mesa = lerp(mesa, terraced, 0.62 * canyonWall);
+
+  // Sculpted eroded badland tuff "waves" & fluted gullies down canyon flanks and floor benches
+  const gullyFlutes = fineSpurs * (14.0 + 28.0 * canyonWall);
+  const valleyBenches = fbm2(x * 0.0034, z * 0.0034, 4) * 19.0;
+  // Sculpted low cream-tuff badland mounds right in the valley (where fairy chimneys cluster!)
+  const tuffDomes = Math.pow(ridgedFbm2(x * 0.0052 - 2.4, z * 0.0052 + 6.8, 3), 1.6) * 26.0 * (1.0 - 0.45 * canyonWall);
+
+  // Iconic Uchisar Rock Citadel monolith (bold sculpted rock fortress on WNW flank)
+  const ux = x + 590.0, uz = z + 780.0;
+  const uDist = Math.hypot(ux, uz);
+  const uchisar = 132.0 * Math.exp(-(uDist * uDist) / (185.0 * 185.0)) *
+    (0.76 + 0.34 * ridgedFbm2(x * 0.011, z * 0.011, 3));
+
+  // Red/Rose Valley terraced mesa flank on the right-foreground (catches warm sunrise gold!)
+  const rx = x - 740.0, rz = z + 860.0;
+  const roseMesa = 60.0 * Math.exp(-(rx * rx) / (410.0 * 410.0) - (rz * rz) / (680.0 * 680.0)) *
+    (0.8 + 0.25 * fineSpurs);
+
+  // Distant layered Anatolian mountain ridges (3.2km - 13.5km out)
+  const dist = Math.hypot(x, z + 350.0);
+  const farMask = smoothstep(2200.0, 9000.0, dist);
+  // Broad natural undulating mountain pass toward the eastern sunrise horizon (no narrow laser slit!)
+  const az = Math.atan2(x, -(z + 350.0));
+  const sunPassDip = 1.0 - 0.46 * Math.exp(-Math.pow((az - 24.0 * DEG) / 0.52, 2.0));
+  const farMountains = farMask * sunPassDip * (
+    ridgedFbm2(x * 0.00028 + 1.9, z * 0.00028 - 3.7, 4) * 355.0 +
+    fbm2(x * 0.00021, z * 0.00021, 3) * 175.0
+  );
+
+  // Distant Mount Erciyes stratovolcano silhouette to the right of the sunrise pass!
+  const erx = x - 6800.0, erz = z + 7800.0;
+  const erDist = Math.hypot(erx, erz);
+  const erciyes = 680.0 * Math.exp(-(erDist * erDist) / (2400.0 * 2400.0)) *
+    (0.86 + 0.14 * ridgedFbm2(x * 0.00075, z * 0.00075, 3));
+
+  // Crisp dry river wash carved right along valley centerline
+  const wash = -10.5 * Math.exp(-(canyonDist * canyonDist) / (78.0 * 78.0));
+
+  let h = valleyBenches + mesa + gullyFlutes + tuffDomes + uchisar + roseMesa + farMountains + erciyes + wash;
+  return Math.max(0.0, h);
+}
+
+function getTerrainNormal(x, z, eps = 2.5) {
+  const hL = getTerrainHeight(x - eps, z);
+  const hR = getTerrainHeight(x + eps, z);
+  const hD = getTerrainHeight(x, z - eps);
+  const hU = getTerrainHeight(x, z + eps);
+  const nx = hL - hR, ny = 2.0 * eps, nz = hD - hU;
+  const len = Math.hypot(nx, ny, nz) || 1.0;
+  return [nx / len, ny / len, nz / len];
+}
+
+// ============================================================================
+// 4. MATRIX HELPERS
+// ============================================================================
+function mat4Perspective(fovY, aspect, near, far, out = new Float32Array(16)) {
+  const f = 1.0 / Math.tan(fovY * 0.5);
+  const nf = 1.0 / (near - far);
+  out.fill(0);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) * nf;
+  out[11] = -1.0;
+  out[14] = 2.0 * far * near * nf;
+  return out;
+}
+
+function mat4LookAt(eye, target, up, out = new Float32Array(16)) {
+  let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+  let len = Math.hypot(zx, zy, zz) || 1;
+  zx /= len; zy /= len; zz /= len;
+
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  len = Math.hypot(xx, xy, xz) || 1;
+  xx /= len; xy /= len; xz /= len;
+
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+
+  out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+  out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+  out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+  out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+  out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+  out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+  out[15] = 1;
+  return out;
+}
+
+function mat4Mul(a, b, out = new Float32Array(16)) {
+  for (let c = 0; c < 4; c++) {
+    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+    out[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+    out[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+    out[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    out[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+  return out;
+}
+
+function mat4TRS(tx, ty, tz, rx, ry, rz, sx, sy, sz, out = new Float32Array(16)) {
+  const cy = Math.cos(ry), syr = Math.sin(ry);
+  const cx = Math.cos(rx), sxr = Math.sin(rx);
+  const cz = Math.cos(rz), szr = Math.sin(rz);
+
+  const m00 = cy * cz + syr * sxr * szr;
+  const m10 = cx * szr;
+  const m20 = -syr * cz + cy * sxr * szr;
+
+  const m01 = -cy * szr + syr * sxr * cz;
+  const m11 = cx * cz;
+  const m21 = syr * szr + cy * sxr * cz;
+
+  const m02 = syr * cx;
+  const m12 = -sxr;
+  const m22 = cy * cx;
+
+  out[0] = m00 * sx; out[1] = m10 * sx; out[2]  = m20 * sx; out[3]  = 0;
+  out[4] = m01 * sy; out[5] = m11 * sy; out[6]  = m21 * sy; out[7]  = 0;
+  out[8] = m02 * sz; out[9] = m12 * sz; out[10] = m22 * sz; out[11] = 0;
+  out[12] = tx;      out[13] = ty;      out[14] = tz;       out[15] = 1;
+  return out;
+}
+
+// ============================================================================
+// 5. SHADER COMPILER
+// ============================================================================
+function compileShader(type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh);
+    console.error('Shader compile error:', log, '\n', src.split('\n').map((l, i) => `${i + 1}: ${l}`).join('\n'));
+    throw new Error(log);
+  }
+  return sh;
+}
+
+function createProgram(vsSrc, fsSrc) {
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog);
+    console.error('Program link error:', log);
+    throw new Error(log);
+  }
+  const uniforms = {};
+  const count = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const info = gl.getActiveUniform(prog, i);
+    const name = info.name.replace(/\[0\]$/, '');
+    uniforms[name] = gl.getUniformLocation(prog, info.name);
+  }
+  return { prog, u: uniforms };
+}
+
+// ============================================================================
+// 6. HEIGHTMAP TEXTURE FOR REAL-TIME RAYMARCHED SUNRISE SHADOWS & VALLEY AO
+// ============================================================================
+const HMAP_SIZE = 512;
+const HMAP_CENTER_X = 0.0;
+const HMAP_CENTER_Z = -350.0;
+const HMAP_SPAN = 8400.0;
+const HMAP_MAX_H = 650.0;
+
+const heightMapTex = gl.createTexture();
+{
+  const data = new Uint8Array(HMAP_SIZE * HMAP_SIZE * 4);
+  for (let j = 0; j < HMAP_SIZE; j++) {
+    const wz = HMAP_CENTER_Z + ((j + 0.5) / HMAP_SIZE - 0.5) * HMAP_SPAN;
+    for (let i = 0; i < HMAP_SIZE; i++) {
+      const wx = HMAP_CENTER_X + ((i + 0.5) / HMAP_SIZE - 0.5) * HMAP_SPAN;
+      const h = getTerrainHeight(wx, wz);
+      const hn = clamp(h / HMAP_MAX_H, 0.0, 1.0);
+      const h16 = Math.round(hn * 65535);
+      const hi = (h16 >> 8) & 255;
+      const lo = h16 & 255;
+      const hAvg = 0.25 * (
+        getTerrainHeight(wx - 42, wz) + getTerrainHeight(wx + 42, wz) +
+        getTerrainHeight(wx, wz - 42) + getTerrainHeight(wx, wz + 42)
+      );
+      const ao = clamp(0.62 + (h - hAvg) * 0.014, 0.24, 1.0);
+      const idx = (j * HMAP_SIZE + i) * 4;
+      data[idx] = hi;
+      data[idx + 1] = lo;
+      data[idx + 2] = Math.round(ao * 255);
+      data[idx + 3] = 255;
+    }
+  }
+  gl.bindTexture(gl.TEXTURE_2D, heightMapTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, HMAP_SIZE, HMAP_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+
+// ============================================================================
+// 7. SHARED ATMOSPHERE, NOISE & GOLDEN-HOUR SUNRISE LIGHTING CHUNK
+// ============================================================================
+const ATMOS_GLSL = /* glsl */`
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform float uSunElev; // radians
+uniform float uTime;
+uniform sampler2D uHeightMap;
+
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+const float HMAP_CENTER_X = ${HMAP_CENTER_X.toFixed(1)};
+const float HMAP_CENTER_Z = ${HMAP_CENTER_Z.toFixed(1)};
+const float HMAP_SPAN = ${HMAP_SPAN.toFixed(1)};
+const float HMAP_MAX_H = ${HMAP_MAX_H.toFixed(1)};
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+    mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float fbmNoise(vec2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise2(p);
+    p = rot * p * 2.04;
+    a *= 0.5;
+  }
+  return s;
+}
+
+float sampleHMap(vec2 xz) {
+  vec2 uv = (xz - vec2(HMAP_CENTER_X, HMAP_CENTER_Z)) / HMAP_SPAN + 0.5;
+  if (uv.x < 0.01 || uv.x > 0.99 || uv.y < 0.01 || uv.y > 0.99) return 38.0;
+  vec4 s = texture(uHeightMap, uv);
+  return (s.r * 255.0 * 256.0 + s.g * 255.0) / 65535.0 * HMAP_MAX_H;
+}
+
+float sampleValleyAO(vec2 xz) {
+  vec2 uv = (xz - vec2(HMAP_CENTER_X, HMAP_CENTER_Z)) / HMAP_SPAN + 0.5;
+  if (uv.x < 0.01 || uv.x > 0.99 || uv.y < 0.01 || uv.y > 0.99) return 0.85;
+  return texture(uHeightMap, uv).b;
+}
+
+float calcTerrainShadow(vec3 worldPos, vec3 sunDir) {
+  float elev = max(sunDir.y, 0.032);
+  vec3 dir = normalize(vec3(sunDir.x, elev, sunDir.z));
+  float shadow = 1.0;
+  float t = 14.0;
+  for (int i = 0; i < 16; i++) {
+    vec3 p = worldPos + dir * t;
+    if (p.y > 540.0) break;
+    float h = sampleHMap(p.xz);
+    float diff = p.y - h;
+    if (diff < -1.0) return 0.0;
+    shadow = min(shadow, smoothstep(-2.0, 12.0 + t * 0.038, diff));
+    t *= 1.33;
+    if (t > 2400.0) break;
+  }
+  return clamp(shadow, 0.0, 1.0);
+}
+
+// Rich cinematic Anatolian sunrise palette progression
+vec3 getSunColor() {
+  float k = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 lowCol  = vec3(4.2, 1.55, 0.45);  // Blazing warm tangerine-amber sunrise
+  vec3 midCol  = vec3(4.5, 2.55, 1.15);  // Rich golden morning sun
+  vec3 highCol = vec3(4.6, 3.35, 2.15);  // Crisp warm gold
+  return k < 0.5 ? mix(lowCol, midCol, k * 2.0) : mix(midCol, highCol, (k - 0.5) * 2.0);
+}
+
+vec3 getSkyZenithColor() {
+  float k = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 c0 = vec3(0.035, 0.075, 0.24);    // Deep rich sapphire-indigo dawn zenith!
+  vec3 c1 = vec3(0.065, 0.165, 0.44);    // Deep Anatolian morning cobalt
+  vec3 c2 = vec3(0.11, 0.28, 0.62);      // Clean morning sky blue
+  return k < 0.5 ? mix(c0, c1, k * 2.0) : mix(c1, c2, (k - 0.5) * 2.0);
+}
+
+vec3 getSkyHorizonSunColor() {
+  float k = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 c0 = vec3(1.65, 0.64, 0.24);      // Glowing apricot-tangerine horizon
+  vec3 c1 = vec3(1.60, 0.92, 0.46);      // Luminous honey-gold horizon
+  vec3 c2 = vec3(1.38, 1.05, 0.72);      // Warm bright golden horizon
+  return k < 0.5 ? mix(c0, c1, k * 2.0) : mix(c1, c2, (k - 0.5) * 2.0);
+}
+
+vec3 getSkyHorizonAntiColor() {
+  float k = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 c0 = vec3(0.32, 0.24, 0.42);      // Deep cool lavender-indigo anti-solar horizon
+  vec3 c1 = vec3(0.46, 0.42, 0.58);
+  vec3 c2 = vec3(0.56, 0.60, 0.74);
+  return k < 0.5 ? mix(c0, c1, k * 2.0) : mix(c1, c2, (k - 0.5) * 2.0);
+}
+
+vec3 evalSkyColor(vec3 dir) {
+  float y = max(dir.y, -0.04);
+  float horizon = pow(1.0 - clamp(y, 0.0, 1.0), 5.2);
+  float midGrad = pow(1.0 - clamp(y, 0.0, 1.0), 2.35);
+  float sunDot = dot(dir, uSunDir);
+  float sunAlign = clamp(sunDot * 0.5 + 0.5, 0.0, 1.0);
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+
+  vec3 zenith = getSkyZenithColor();
+  vec3 horizSun = getSkyHorizonSunColor();
+  vec3 horizAnti = getSkyHorizonAntiColor();
+
+  // Mid-sky: crisp sapphire-cobalt upper sky descending through dusty rose-violet into blazing apricot gold!
+  vec3 midAnti = mix(zenith, horizAnti, 0.48);
+  vec3 midSun  = mix(vec3(0.28, 0.22, 0.44), horizSun * 0.58, 0.52);
+  vec3 midTone = mix(midAnti, midSun, pow(sunAlign, 1.9));
+  vec3 sky = mix(zenith, midTone, midGrad);
+
+  // Horizon band + Belt of Venus rose-pink arch opposite the rising sun
+  float venusBand = exp(-pow((y - 0.072) / 0.070, 2.0)) * pow(1.0 - sunAlign, 1.6);
+  float earthShadow = exp(-pow(max(y, 0.0) / 0.038, 2.0)) * pow(1.0 - sunAlign, 1.8);
+  vec3 horizColor = mix(horizAnti, horizSun, pow(sunAlign, 2.6));
+  sky = mix(sky, horizColor, horizon);
+  sky += vec3(0.48, 0.20, 0.26) * venusBand * (1.0 - kSun * 0.65);
+  sky *= 1.0 - 0.42 * earthShadow * (1.0 - kSun * 0.78);
+
+  // Focused luminous Mie sunrise corona (crisp golden halo, not milky beige wash!)
+  float mieWide = pow(max(sunDot, 0.0), 6.5);
+  float mieTight = pow(max(sunDot, 0.0), 46.0);
+  float mieCore = pow(max(sunDot, 0.0), 280.0);
+  vec3 sunCol = getSunColor();
+  sky += sunCol * (mieWide * 0.13 * (0.28 + 0.72 * horizon) + mieTight * 0.36 + mieCore * 1.65);
+
+  return max(sky, vec3(0.0));
+}
+
+// Multi-layer Cappadocia morning valley mist & ridge aerial perspective:
+//   - Crystal-clear foreground valleys & fairy chimneys right beneath our basket!
+//   - Stratified translucent mist ribbons hanging in low canyon basins & separating distant ridges!
+vec3 applyMorningHaze(vec3 color, vec3 worldPos, float sunShadowHint) {
+  vec3 toPos = worldPos - uCamPos;
+  float dist = length(toPos);
+  vec3 rayDir = toPos / max(dist, 0.0001);
+
+  float sunDot = max(dot(rayDir, uSunDir), 0.0);
+  float sunAlign = clamp(dot(rayDir, uSunDir) * 0.5 + 0.5, 0.0, 1.0);
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+
+  // 1. Delicate low-lying canyon basin mist + stratified horizontal morning haze layer (~24m - 62m)
+  float fogBaseY = 10.0;
+  float fogH = 38.0;
+  float y0 = max(uCamPos.y - fogBaseY, 0.0);
+  float y1 = max(worldPos.y - fogBaseY, 0.0);
+  float dy = y1 - y0;
+  float exp0 = exp(-y0 / fogH);
+  float exp1 = exp(-y1 / fogH);
+  float avgDensity = abs(dy) > 0.25 ? (exp0 - exp1) / (dy / fogH) : exp0;
+  avgDensity = clamp(avgDensity, 0.0, 1.1);
+
+  // Stratified drifting mist ribbons pooling along canyons between ridges!
+  vec2 mistUV = worldPos.xz * vec2(0.00065, 0.00125) + vec2(uTime * 0.0025, -uTime * 0.0016);
+  float mistWisp = 0.45 + 0.95 * fbmNoise(mistUV);
+  float ribbonBand = exp(-pow((worldPos.y - 34.0) / 18.0, 2.0)) * smoothstep(0.48, 0.86, fbmNoise(mistUV * 1.7 + 3.1));
+  float nearClear = smoothstep(85.0, 380.0, dist);
+  float valleyOpticalDepth = dist * 0.00044 * (avgDensity * mistWisp + ribbonBand * 0.85) * nearClear * mix(1.12, 0.72, kSun);
+  float valleyFog = 1.0 - exp(-valleyOpticalDepth);
+
+  // 2. Layered distance aerial perspective separating 1km -> 3km -> 8km -> 13km ridges
+  float aerialDensity = mix(0.000155, 0.000118, kSun);
+  float aerialFog = 1.0 - exp(-max(dist - 95.0, 0.0) * aerialDensity);
+
+  // Valley mist color: cool twilight violet-indigo in canyon shadows, luminous golden-peach in sun!
+  vec3 mistShadowCol = mix(vec3(0.20, 0.22, 0.39), vec3(0.35, 0.41, 0.58), kSun);
+  vec3 mistSunCol = mix(vec3(1.14, 0.60, 0.31), vec3(1.24, 0.90, 0.62), kSun);
+  float mistLit = clamp(sunShadowHint * 0.65 + 0.35 * smoothstep(28.0, 120.0, worldPos.y), 0.0, 1.0);
+  vec3 valleyMistColor = mix(mistShadowCol, mistSunCol, mistLit * (0.42 + 0.58 * pow(sunAlign, 1.5)));
+
+  // Aerial perspective matches horizon sky angle smoothly
+  vec3 aerialColor = evalSkyColor(normalize(vec3(rayDir.x, max(rayDir.y, 0.025), rayDir.z)));
+  // Warm golden Mie forward-scattering veil looking toward the sunrise
+  float beamGlow = pow(sunDot, 8.5) * (1.0 - exp(-max(dist - 120.0, 0.0) * 0.00038));
+  vec3 sunScatter = getSunColor() * beamGlow * mix(0.18, 0.13, kSun);
+
+  vec3 res = mix(color, valleyMistColor, clamp(valleyFog * 0.78, 0.0, 0.82));
+  res = mix(res, aerialColor, clamp(aerialFog, 0.0, 0.94));
+  res += sunScatter * (0.42 + 0.58 * mistLit);
+  return res;
+}
+`;
+
+// ============================================================================
+// 8. PROCEDURAL 3D GEOMETRY GENERATORS
+// ============================================================================
+
+// --- 8A. Radially-Adaptive High-Resolution Cappadocia Terrain Mesh ---
+function buildTerrainGeometry() {
+  const N = 320; // 320x320 grid = 204k triangles for razor-sharp badland flutes & terraced cliffs!
+  const verts = new Float32Array((N + 1) * (N + 1) * 6);
+  const indices = new Uint32Array(N * N * 6);
+
+  const maxR = 13500.0;
+  const centerX = 0.0;
+  const centerZ = -350.0;
+
+  let vi = 0;
+  for (let j = 0; j <= N; j++) {
+    const v = (j / N) * 2.0 - 1.0;
+    const wz = centerZ + (0.13 * v + 0.87 * v * v * v) * maxR;
+    for (let i = 0; i <= N; i++) {
+      const u = (i / N) * 2.0 - 1.0;
+      const wx = centerX + (0.13 * u + 0.87 * u * u * u) * maxR;
+      const wy = getTerrainHeight(wx, wz);
+      const eps = 1.8 + Math.hypot(wx - centerX, wz - centerZ) * 0.0038;
+      const norm = getTerrainNormal(wx, wz, eps);
+      verts[vi++] = wx;
+      verts[vi++] = wy;
+      verts[vi++] = wz;
+      verts[vi++] = norm[0];
+      verts[vi++] = norm[1];
+      verts[vi++] = norm[2];
+    }
+  }
+
+  let ii = 0;
+  const stride = N + 1;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
+      indices[ii++] = a; indices[ii++] = c; indices[ii++] = b;
+      indices[ii++] = b; indices[ii++] = c; indices[ii++] = d;
+    }
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length, indexType: gl.UNSIGNED_INT };
+}
+
+// --- 8B. Photorealistic Eroded Volcanic Fairy Chimneys & Tuff Hoodoo Outcrops ---
+// Sculpted with craggy 3D noise rock flutes, weathered horizontal strata ledges, broad talus skirts,
+// and rugged asymmetrical basalt slab capstones (flat-to-domed boulders, NEVER pointy wizard hats!)
+function buildFairyChimneyMesh(variant) {
+  const positions = [];
+  const matFlags = []; // 0 = pale tuff shaft, 1 = darker basalt/ignimbrite weathered caprock
+  const indices = [];
+
+  function addErodedColumn(ox, oz, baseR, height, hasCap, capTiltX, capTiltZ, seedOff) {
+    const segs = 18;
+    const rings = 16;
+    const baseVert = positions.length / 3;
+
+    for (let r = 0; r <= rings; r++) {
+      const t = r / rings;
+      const y = -4.5 + t * (height + 4.5); // Deeply rooted talus base merging seamlessly into terrain!
+
+      let rad;
+      let isCap = 0.0;
+      if (hasCap) {
+        if (t < 0.16) {
+          // Broad flared talus skirt blending smoothly into valley tuff
+          const u = t / 0.16;
+          rad = baseR * lerp(1.68, 1.04, smoothstep(0.0, 1.0, u));
+        } else if (t < 0.80) {
+          // Rugged eroded conical volcanic tuff shaft with stepped strata ledges
+          const u = (t - 0.16) / 0.64;
+          const ledge = Math.sin(u * PI * 5.0 + seedOff) * 0.055;
+          rad = baseR * (lerp(1.04, 0.33, Math.pow(u, 0.84)) + ledge);
+        } else if (t < 0.87) {
+          // Crisp overhanging weathered basalt capstone lip (angular slab, NOT giant round truffle!)
+          const u = (t - 0.80) / 0.07;
+          rad = baseR * lerp(0.33, 0.57, smoothstep(0.0, 1.0, u));
+          isCap = smoothstep(0.2, 0.72, u);
+        } else {
+          // Craggy low-profile weathered ignimbrite capstone (flatter, rugged & geological!)
+          const u = (t - 0.87) / 0.13;
+          const slab = Math.pow(Math.max(0.0, 1.0 - Math.pow(u, 1.9)), 0.55);
+          rad = baseR * 0.57 * slab;
+          isCap = 1.0;
+        }
+      } else {
+        // Tall sculpted Love Valley / Göreme weathered tuff pillar & fluted rock fin
+        if (t < 0.18) {
+          rad = baseR * lerp(1.74, 1.04, smoothstep(0.0, 1.0, t / 0.18));
+        } else if (t < 0.90) {
+          const u = (t - 0.18) / 0.72;
+          const ledge = Math.sin(u * PI * 5.0 + seedOff) * 0.06;
+          rad = baseR * (lerp(1.04, 0.22, Math.pow(u, 0.86)) + ledge);
+        } else {
+          // Blunt weathered volcanic rock crest
+          const u = (t - 0.90) / 0.10;
+          rad = baseR * 0.22 * Math.sqrt(Math.max(0.0, 1.0 - u * u));
+          isCap = smoothstep(0.0, 0.8, u) * 0.45;
+        }
+      }
+
+      const capShiftX = isCap * capTiltX * baseR * 0.22;
+      const capShiftZ = isCap * capTiltZ * baseR * 0.22;
+
+      for (let s = 0; s <= segs; s++) {
+        const ang = (s / segs) * TAU;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        // Multi-frequency rocky cragginess & eroded rain flutes
+        const n1 = fbm2(ca * 1.8 + seedOff, sa * 1.8 + t * 2.6, 3) - 0.5;
+        const n2 = fbm2(ca * 3.6 - seedOff * 1.7, sa * 3.6 + t * 6.5, 2) - 0.5;
+        const flute = Math.sin(ang * 6.0 + seedOff * 3.0) * 0.09 * (1.0 - 0.65 * isCap)
+                    + Math.cos(ang * 9.0 - t * 3.5 + seedOff) * 0.055;
+        const rockRough = 1.0 + flute + n1 * (isCap > 0.5 ? 0.34 : 0.26) + n2 * 0.14;
+        // Asymmetrical boulder flattening on capstones
+        const capAniso = 1.0 + isCap * 0.18 * Math.cos(ang * 2.0 + seedOff * 4.0);
+        const rr = Math.max(0.04, rad * rockRough * capAniso);
+
+        // Organic slight bend of weathered rock tower
+        const bendX = Math.sin(t * 2.1 + seedOff) * baseR * 0.10;
+        const bendZ = Math.cos(t * 1.9 + seedOff * 1.4) * baseR * 0.10;
+        const yJitter = (n1 * 0.45 + n2 * 0.2) * (isCap > 0.5 ? 1.4 : 0.65) * (r > 0 && r < rings ? 1.0 : 0.0);
+
+        positions.push(ox + ca * rr + capShiftX + bendX, y + yJitter, oz + sa * rr + capShiftZ + bendZ);
+        matFlags.push(isCap);
+      }
+    }
+
+    const row = segs + 1;
+    for (let r = 0; r < rings; r++) {
+      for (let s = 0; s < segs; s++) {
+        const a = baseVert + r * row + s;
+        const b = a + 1;
+        const c = a + row;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+  }
+
+  if (variant === 0) {
+    // Classic Pasabag twin/single eroded mushroom chimney with low flank boulder
+    addErodedColumn(0, 0, 4.4, 17.5, true, 0.35, -0.25, 1.3);
+    addErodedColumn(3.8, -2.1, 3.2, 8.2, false, 0, 0, 4.1);
+  } else if (variant === 1) {
+    // Iconic fused triple Pasabag chimney outcrop (broad interlocking tuff massif!)
+    addErodedColumn(-2.6, -0.8, 4.3, 19.8, true, -0.32, 0.22, 2.7);
+    addErodedColumn(2.7, 1.1, 3.6, 15.2, true, 0.36, -0.18, 5.4);
+    addErodedColumn(0.2, 2.8, 3.4, 10.6, false, 0, 0, 8.2);
+  } else if (variant === 2) {
+    // Tall Love Valley clustered tuff spires & eroded badland needles
+    addErodedColumn(0, 0, 3.4, 22.5, true, 0.18, 0.22, 0.9);
+    addErodedColumn(3.6, -1.7, 2.9, 16.5, false, 0, 0, 3.5);
+    addErodedColumn(-3.2, 2.3, 2.7, 13.8, true, -0.25, -0.2, 6.8);
+    addErodedColumn(-1.5, -3.4, 3.1, 9.5, false, 0, 0, 9.1);
+  } else {
+    // Broad sculpted Göreme rock castle / eroded volcanic tuff pinnacle massif
+    addErodedColumn(0, 0, 6.4, 21.0, false, 0, 0, 1.9);
+    addErodedColumn(-4.8, -2.1, 4.1, 14.5, true, -0.25, 0.28, 7.2);
+    addErodedColumn(4.5, 2.4, 3.9, 12.2, false, 0, 0, 3.8);
+  }
+
+  // Compute true faceted/smooth rocky normals
+  const vCount = positions.length / 3;
+  const normals = new Float32Array(positions.length);
+  for (let i = 0; i < indices.length; i += 3) {
+    const i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
+    const ax = positions[i1] - positions[i0], ay = positions[i1 + 1] - positions[i0 + 1], az = positions[i1 + 2] - positions[i0 + 2];
+    const bx = positions[i2] - positions[i0], by = positions[i2 + 1] - positions[i0 + 1], bz = positions[i2 + 2] - positions[i0 + 2];
+    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    normals[i0] += nx; normals[i0 + 1] += ny; normals[i0 + 2] += nz;
+    normals[i1] += nx; normals[i1 + 1] += ny; normals[i1 + 2] += nz;
+    normals[i2] += nx; normals[i2 + 1] += ny; normals[i2 + 2] += nz;
+  }
+
+  const inter = new Float32Array(vCount * 7);
+  for (let i = 0; i < vCount; i++) {
+    const nx = normals[i * 3], ny = normals[i * 3 + 1], nz = normals[i * 3 + 2];
+    const len = Math.hypot(nx, ny, nz) || 1.0;
+    inter[i * 7]     = positions[i * 3];
+    inter[i * 7 + 1] = positions[i * 3 + 1];
+    inter[i * 7 + 2] = positions[i * 3 + 2];
+    inter[i * 7 + 3] = nx / len;
+    inter[i * 7 + 4] = ny / len;
+    inter[i * 7 + 5] = nz / len;
+    inter[i * 7 + 6] = matFlags[i];
+  }
+  return { verts: inter, indices: new Uint16Array(indices) };
+}
+
+// --- 8C. Organic Multi-Lobe Anatolian Valley Tree / Scrub Cluster Mesh (NO diamonds!) ---
+function buildTreeMesh() {
+  const positions = [];
+  const normals = [];
+  const indices = [];
+
+  function addLobe(cx, cy, cz, rx, ry, rz, seed) {
+    const base = positions.length / 3;
+    const stacks = 5, slices = 8;
+    for (let st = 0; st <= stacks; st++) {
+      const phi = (st / stacks) * PI; // 0 = top, PI = bottom
+      const sp = Math.sin(phi), cp = Math.cos(phi);
+      for (let sl = 0; sl <= slices; sl++) {
+        const th = (sl / slices) * TAU;
+        const ct = Math.cos(th), stn = Math.sin(th);
+        const lum = 1.0 + 0.24 * (fbm2(ct * 2.1 + seed, stn * 2.1 + cp * 1.9, 2) - 0.5);
+        const x = cx + rx * sp * ct * lum;
+        const y = cy + ry * cp * lum;
+        const z = cz + rz * sp * stn * lum;
+        positions.push(x, y, z);
+        const nx = sp * ct, ny = cp * 0.8 + 0.2, nz = sp * stn;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        normals.push(nx / len, ny / len, nz / len);
+      }
+    }
+    const row = slices + 1;
+    for (let st = 0; st < stacks; st++) {
+      for (let sl = 0; sl < slices; sl++) {
+        const a = base + st * row + sl, b = a + 1, c = a + row, d = c + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+  }
+
+  // Organic multi-crown Anatolian apricot/olive/scrub bush cluster hugging the ground!
+  addLobe( 0.0, 2.2,  0.0, 2.2, 1.9, 2.0, 1.2);
+  addLobe( 1.6, 1.6,  0.9, 1.7, 1.5, 1.6, 3.7);
+  addLobe(-1.5, 1.8, -0.7, 1.8, 1.6, 1.7, 6.1);
+  addLobe( 0.3, 1.3, -1.5, 1.5, 1.3, 1.5, 8.9);
+
+  const vCount = positions.length / 3;
+  const inter = new Float32Array(vCount * 6);
+  for (let i = 0; i < vCount; i++) {
+    inter[i * 6]     = positions[i * 3];
+    inter[i * 6 + 1] = positions[i * 3 + 1];
+    inter[i * 6 + 2] = positions[i * 3 + 2];
+    inter[i * 6 + 3] = normals[i * 3];
+    inter[i * 6 + 4] = normals[i * 3 + 1];
+    inter[i * 6 + 5] = normals[i * 3 + 2];
+  }
+  return { verts: inter, indices: new Uint16Array(indices) };
+}
+
+// --- 8D. Authentic Round-Crown, C1-Smooth Hot Air Balloon Envelope Geometry! ---
+// Proper parametric polar dome (r = R*cos(phi), y = yEq + Ry*sin(phi)) -> 100% plump, round crown!
+// Seamless tangent lower belly into realistic tapered lower cone + heat-resistant Nomex skirt!
+function balloonProfile(t) {
+  // Parameterize cleanly by arc-like t in [0, 1] from bottom throat (y=4.0m) to crown apex (y=24.2m)
+  const yBase = 4.0;
+  const Rmax = 8.65;
+  const Ry = 7.65;       // Slight natural oblate vertical radius of upper dome
+  const yEq = 16.55;     // Equator center (apex at yEq + Ry = 24.20m -> total envelope height = 20.2m)
+  const phiTan = -0.60;  // Lower tangent angle (-34.4 deg below equator)
+  const yTan = yEq + Ry * Math.sin(phiTan);    // 16.55 - 4.32 = 12.23m
+  const rTan = Rmax * Math.cos(phiTan);        // 8.65 * 0.825 = 7.14m
+  // Exact slope dr/dy at phiTan: (-Rmax * sin(phiTan)) / (Ry * cos(phiTan)) = +0.773
+  const slopeTan = (-Rmax * Math.sin(phiTan)) / (Ry * Math.cos(phiTan));
+
+  let y, r;
+  if (t < 0.055) {
+    // Vertical heat-resistant Nomex throat skirt (y = 4.0 -> 4.95m)
+    const u = t / 0.055;
+    y = lerp(yBase, 4.95, u);
+    r = lerp(1.66, 1.82, u);
+  } else if (t < 0.44) {
+    // C1-continuous cubic Hermite curve from skirt top (y=4.95, r=1.82) to lower belly tangent (yTan, rTan)!
+    const u = (t - 0.055) / (0.44 - 0.055);
+    const dy = yTan - 4.95; // 7.28m
+    y = 4.95 + u * dy;
+    // Hermite interpolation of r(u): r(0)=1.82, r(1)=7.14, r'(0)=0.56*dy, r'(1)=slopeTan*dy
+    const m0 = 0.54 * dy;
+    const m1 = slopeTan * dy;
+    const u2 = u * u, u3 = u2 * u;
+    r = (2 * u3 - 3 * u2 + 1) * 1.82 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * rTan + (u3 - u2) * m1;
+  } else {
+    // True smooth polar-angle oblate sphere from phiTan (-34.4°) through equator (0°) to plump round crown (+90°)!
+    const u = (t - 0.44) / (1.0 - 0.44);
+    const phi = lerp(phiTan, PI * 0.5, u);
+    y = yEq + Ry * Math.sin(phi);
+    r = Rmax * Math.cos(phi);
+  }
+  return { y, r: Math.max(0.0, r) };
+}
+
+function buildBalloonEnvelopeMesh(goreCount, segsPerGore, vRings) {
+  const uSegs = goreCount * segsPerGore;
+  const H_PANELS = 14;
+  const vCount = (vRings + 1) * (uSegs + 1);
+  const pos = new Float32Array(vCount * 3);
+  const uvs = new Float32Array(vCount * 2);
+  const gInfo = new Float32Array(vCount * 2);
+
+  let idx = 0;
+  for (let iv = 0; iv <= vRings; iv++) {
+    const t = iv / vRings;
+    const prof = balloonProfile(t);
+    const scallopMask = smoothstep(0.05, 0.16, t) * smoothstep(0.985, 0.85, t);
+    const panelPhase = (t * H_PANELS) % 1.0;
+    const panelBillow = Math.sin(panelPhase * PI) * 0.008 * scallopMask;
+
+    for (let iu = 0; iu <= uSegs; iu++) {
+      const u = iu / uSegs;
+      const theta = u * TAU;
+      const gorePhase = (u * goreCount) % 1.0;
+      // Rich realistic outward-billowing pressurized gores between vertical load tapes!
+      const goreBillow = Math.pow(Math.sin(gorePhase * PI), 0.72) * 0.042 * scallopMask;
+      const rad = prof.r * (1.0 + goreBillow + panelBillow);
+
+      pos[idx * 3]     = Math.cos(theta) * rad;
+      pos[idx * 3 + 1] = prof.y;
+      pos[idx * 3 + 2] = Math.sin(theta) * rad;
+      uvs[idx * 2]     = u;
+      uvs[idx * 2 + 1] = t;
+      gInfo[idx * 2]   = gorePhase;
+      gInfo[idx * 2 + 1] = panelPhase;
+      idx++;
+    }
+  }
+
+  const indices = [];
+  const row = uSegs + 1;
+  for (let iv = 0; iv < vRings; iv++) {
+    for (let iu = 0; iu < uSegs; iu++) {
+      const a = iv * row + iu, b = a + 1, c = a + row, d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const norms = new Float32Array(vCount * 3);
+  for (let i = 0; i < indices.length; i += 3) {
+    const i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
+    const ax = pos[i1] - pos[i0], ay = pos[i1 + 1] - pos[i0 + 1], az = pos[i1 + 2] - pos[i0 + 2];
+    const bx = pos[i2] - pos[i0], by = pos[i2 + 1] - pos[i0 + 1], bz = pos[i2 + 2] - pos[i0 + 2];
+    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    norms[i0] += nx; norms[i0 + 1] += ny; norms[i0 + 2] += nz;
+    norms[i1] += nx; norms[i1 + 1] += ny; norms[i1 + 2] += nz;
+    norms[i2] += nx; norms[i2 + 1] += ny; norms[i2 + 2] += nz;
+  }
+  for (let iv = 0; iv <= vRings; iv++) {
+    const a = (iv * row) * 3, b = (iv * row + uSegs) * 3;
+    const nx = norms[a] + norms[b], ny = norms[a + 1] + norms[b + 1], nz = norms[a + 2] + norms[b + 2];
+    norms[a] = norms[b] = nx; norms[a + 1] = norms[b + 1] = ny; norms[a + 2] = norms[b + 2] = nz;
+  }
+  for (let iu = 0; iu <= uSegs; iu++) {
+    const a = (vRings * row + iu) * 3;
+    norms[a] = 0; norms[a + 1] = 1; norms[a + 2] = 0;
+  }
+
+  const strideFloats = 10;
+  const inter = new Float32Array(vCount * strideFloats);
+  for (let i = 0; i < vCount; i++) {
+    const nx = norms[i * 3], ny = norms[i * 3 + 1], nz = norms[i * 3 + 2];
+    const len = Math.hypot(nx, ny, nz) || 1.0;
+    const o = i * strideFloats;
+    inter[o]     = pos[i * 3];
+    inter[o + 1] = pos[i * 3 + 1];
+    inter[o + 2] = pos[i * 3 + 2];
+    inter[o + 3] = nx / len;
+    inter[o + 4] = ny / len;
+    inter[o + 5] = nz / len;
+    inter[o + 6] = uvs[i * 2];
+    inter[o + 7] = uvs[i * 2 + 1];
+    inter[o + 8] = gInfo[i * 2];
+    inter[o + 9] = gInfo[i * 2 + 1];
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, inter, gl.STATIC_DRAW);
+  const sb = strideFloats * 4;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, sb, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, sb, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, sb, 24);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, sb, 32);
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  const idxArr = vCount > 65535 ? new Uint32Array(indices) : new Uint16Array(indices);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxArr, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length, indexType: vCount > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+}
+
+// --- 8E. Detailed Wicker Basket, Suede Bolster, Closed Stainless Twin Burners & Tanks ---
+// matId: 0=wicker, 1=padded saddle leather, 2=brushed stainless steel, 3=dark metal/hose/cables, 4=passengers, 5=brass/copper valve fittings
+function buildBasketAssemblyMesh(isHero) {
+  const verts = []; // pos(3), norm(3), uv(2), matId(1)
+  const indices = [];
+
+  function pushVert(x, y, z, nx, ny, nz, u, v, matId) {
+    const len = Math.hypot(nx, ny, nz) || 1;
+    verts.push(x, y, z, nx / len, ny / len, nz / len, u, v, matId);
+    return verts.length / 9 - 1;
+  }
+
+  function addCylinder(p0, p1, r0, r1, segs, matId, uvScale = 1.0, cap0 = false, cap1 = false) {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const ax = dx / len, ay = dy / len, az = dz / len;
+    let ux = Math.abs(ay) < 0.9 ? 0 : 1, uy = Math.abs(ay) < 0.9 ? 1 : 0, uz = 0;
+    let bx = ay * uz - az * uy, by = az * ux - ax * uz, bz = ax * uy - ay * ux;
+    const bl = Math.hypot(bx, by, bz) || 1;
+    bx /= bl; by /= bl; bz /= bl;
+    const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+
+    const base = verts.length / 9;
+    for (let ring = 0; ring <= 1; ring++) {
+      const p = ring === 0 ? p0 : p1;
+      const r = ring === 0 ? r0 : r1;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s / segs) * TAU;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const nx = bx * ca + cx * sa, ny = by * ca + cy * sa, nz = bz * ca + cz * sa;
+        pushVert(p[0] + nx * r, p[1] + ny * r, p[2] + nz * r, nx, ny, nz, s / segs, ring * len * uvScale, matId);
+      }
+    }
+    const row = segs + 1;
+    for (let s = 0; s < segs; s++) {
+      const a = base + s, b = a + 1, c = a + row, d = c + 1;
+      indices.push(a, b, c, b, d, c);
+    }
+    if (cap0 && r0 > 0.001) {
+      const cIdx = pushVert(p0[0], p0[1], p0[2], -ax, -ay, -az, 0.5, 0.5, matId);
+      const rBase = verts.length / 9;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s / segs) * TAU;
+        const nx = bx * Math.cos(a) + cx * Math.sin(a), ny = by * Math.cos(a) + cy * Math.sin(a), nz = bz * Math.cos(a) + cz * Math.sin(a);
+        pushVert(p0[0] + nx * r0, p0[1] + ny * r0, p0[2] + nz * r0, -ax, -ay, -az, 0.5 + 0.5 * Math.cos(a), 0.5 + 0.5 * Math.sin(a), matId);
+      }
+      for (let s = 0; s < segs; s++) indices.push(cIdx, rBase + s + 1, rBase + s);
+    }
+    if (cap1 && r1 > 0.001) {
+      const cIdx = pushVert(p1[0], p1[1], p1[2], ax, ay, az, 0.5, 0.5, matId);
+      const rBase = verts.length / 9;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s / segs) * TAU;
+        const nx = bx * Math.cos(a) + cx * Math.sin(a), ny = by * Math.cos(a) + cy * Math.sin(a), nz = bz * Math.cos(a) + cz * Math.sin(a);
+        pushVert(p1[0] + nx * r1, p1[1] + ny * r1, p1[2] + nz * r1, ax, ay, az, 0.5 + 0.5 * Math.cos(a), 0.5 + 0.5 * Math.sin(a), matId);
+      }
+      for (let s = 0; s < segs; s++) indices.push(cIdx, rBase + s, rBase + s + 1);
+    }
+  }
+
+  function addTorusRing(cx, cy, cz, majorR, minorR, majorSegs, minorSegs, matId) {
+    const base = verts.length / 9;
+    for (let i = 0; i <= majorSegs; i++) {
+      const th = (i / majorSegs) * TAU;
+      const ct = Math.cos(th), st = Math.sin(th);
+      for (let j = 0; j <= minorSegs; j++) {
+        const ph = (j / minorSegs) * TAU;
+        const cp = Math.cos(ph), sp = Math.sin(ph);
+        const rr = majorR + minorR * cp;
+        const nx = ct * cp, ny = sp, nz = st * cp;
+        pushVert(cx + ct * rr, cy + minorR * sp, cz + st * rr, nx, ny, nz, i / majorSegs, j / minorSegs, matId);
+      }
+    }
+    const row = minorSegs + 1;
+    for (let i = 0; i < majorSegs; i++) {
+      for (let j = 0; j < minorSegs; j++) {
+        const a = base + i * row + j, b = a + 1, c = a + row, d = c + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+  }
+
+  function addBox(cx, cy, cz, hx, hy, hz, matId, uvScale = 1.0) {
+    const faces = [
+      [[ 1,0,0], [[ hx,-hy,-hz],[ hx, hy,-hz],[ hx, hy, hz],[ hx,-hy, hz]]],
+      [[-1,0,0], [[-hx,-hy, hz],[-hx, hy, hz],[-hx, hy,-hz],[-hx,-hy,-hz]]],
+      [[0, 1,0], [[-hx, hy,-hz],[-hx, hy, hz],[ hx, hy, hz],[ hx, hy,-hz]]],
+      [[0,-1,0], [[-hx,-hy, hz],[-hx,-hy,-hz],[ hx,-hy,-hz],[ hx,-hy, hz]]],
+      [[0,0, 1], [[-hx,-hy, hz],[ hx,-hy, hz],[ hx, hy, hz],[-hx, hy, hz]]],
+      [[0,0,-1], [[ hx,-hy,-hz],[-hx,-hy,-hz],[-hx, hy,-hz],[ hx, hy,-hz]]]
+    ];
+    for (const [n, pts] of faces) {
+      const b = verts.length / 9;
+      pushVert(cx + pts[0][0], cy + pts[0][1], cz + pts[0][2], n[0], n[1], n[2], 0, 0, matId);
+      pushVert(cx + pts[1][0], cy + pts[1][1], cz + pts[1][2], n[0], n[1], n[2], uvScale, 0, matId);
+      pushVert(cx + pts[2][0], cy + pts[2][1], cz + pts[2][2], n[0], n[1], n[2], uvScale, uvScale, matId);
+      pushVert(cx + pts[3][0], cy + pts[3][1], cz + pts[3][2], n[0], n[1], n[2], 0, uvScale, matId);
+      indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+  }
+
+  function roundedRectPoints(hx, hz, cr, cornerSegs) {
+    const pts = [];
+    const corners = [
+      [ hx - cr,  hz - cr, 0],
+      [-hx + cr,  hz - cr, PI * 0.5],
+      [-hx + cr, -hz + cr, PI],
+      [ hx - cr, -hz + cr, PI * 1.5]
+    ];
+    for (const [cx, cz, a0] of corners) {
+      for (let i = 0; i <= cornerSegs; i++) {
+        const a = a0 + (i / cornerSegs) * (PI * 0.5);
+        pts.push([cx + Math.cos(a) * cr, cz + Math.sin(a) * cr]);
+      }
+    }
+    return pts;
+  }
+
+  const hx = isHero ? 1.04 : 1.05;
+  const hz = isHero ? 0.86 : 0.84;
+  const bh = 1.12;
+  const wallThick = 0.085;
+  const cSegs = isHero ? 6 : 3;
+
+  const outerPts = roundedRectPoints(hx, hz, 0.16, cSegs);
+  const innerPts = roundedRectPoints(hx - wallThick, hz - wallThick, 0.10, cSegs);
+
+  function buildWallLoop(pts, y0, y1, flipNorm, matId) {
+    const base = verts.length / 9;
+    const nPts = pts.length;
+    const ySteps = isHero ? 5 : 2;
+    let perim = 0;
+    const dists = [0];
+    for (let i = 1; i <= nPts; i++) {
+      const p0 = pts[i - 1], p1 = pts[i % nPts];
+      perim += Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      dists.push(perim);
+    }
+    for (let iy = 0; iy <= ySteps; iy++) {
+      const ty = iy / ySteps;
+      const y = lerp(y0, y1, ty);
+      const flare = lerp(0.95, 1.0, ty);
+      for (let i = 0; i <= nPts; i++) {
+        const p = pts[i % nPts];
+        const prev = pts[(i - 1 + nPts) % nPts];
+        const next = pts[(i + 1) % nPts];
+        const tx = next[0] - prev[0], tz = next[1] - prev[1];
+        let nx = tz, nz = -tx;
+        if (flipNorm) { nx = -nx; nz = -nz; }
+        pushVert(p[0] * flare, y, p[1] * flare, nx, 0, nz, dists[i], y, matId);
+      }
+    }
+    const row = nPts + 1;
+    for (let iy = 0; iy < ySteps; iy++) {
+      for (let i = 0; i < nPts; i++) {
+        const a = base + iy * row + i, b = a + 1, c = a + row, d = c + 1;
+        if (!flipNorm) indices.push(a, c, b, b, c, d);
+        else indices.push(a, b, c, b, d, c);
+      }
+    }
+  }
+
+  buildWallLoop(outerPts, 0.0, bh, false, 0);
+  buildWallLoop(innerPts, 0.04, bh, true, 0);
+  addBox(0, 0.02, 0, hx - 0.04, 0.04, hz - 0.04, 0, 1.8);
+  addBox(0, -0.04, -hz * 0.55, hx * 0.88, 0.035, 0.045, 1);
+  addBox(0, -0.04,  hz * 0.55, hx * 0.88, 0.035, 0.045, 1);
+
+  // Padded Saddle Suede Leather Top Bolster Rim
+  {
+    const midPts = roundedRectPoints(hx - wallThick * 0.5, hz - wallThick * 0.5, 0.13, cSegs);
+    const tubeSegs = isHero ? 14 : 6;
+    const tubeR = 0.068;
+    const nPts = midPts.length;
+    const base = verts.length / 9;
+    let perim = 0;
+    for (let i = 0; i <= nPts; i++) {
+      const p = midPts[i % nPts];
+      const prev = midPts[(i - 1 + nPts) % nPts];
+      const next = midPts[(i + 1) % nPts];
+      if (i > 0) perim += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+      const tx = next[0] - prev[0], tz = next[1] - prev[1];
+      const tl = Math.hypot(tx, tz) || 1;
+      const outX = tz / tl, outZ = -tx / tl;
+      for (let j = 0; j <= tubeSegs; j++) {
+        const phi = (j / tubeSegs) * TAU;
+        const cp = Math.cos(phi), sp = Math.sin(phi);
+        const nx = outX * cp, ny = sp, nz = outZ * cp;
+        pushVert(p[0] + nx * tubeR, bh + 0.025 + ny * tubeR * 0.90, p[1] + nz * tubeR, nx, ny, nz, perim, j / tubeSegs, 1);
+      }
+    }
+    const row = tubeSegs + 1;
+    for (let i = 0; i < nPts; i++) {
+      for (let j = 0; j < tubeSegs; j++) {
+        const a = base + i * row + j, b = a + 1, c = a + row, d = c + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+  }
+
+  // 4 Leather-Wrapped Upright Corner Poles rising to the Stainless Burner Frame
+  const poleBotX = hx - 0.14, poleBotZ = hz - 0.14;
+  const frameH = 2.40;
+  const frameX = isHero ? 0.50 : 0.45, frameZ = isHero ? 0.48 : 0.45;
+  const poleSegs = isHero ? 12 : 6;
+  const cornersSign = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+  for (const [sx, sz] of cornersSign) {
+    addCylinder(
+      [sx * poleBotX, bh - 0.10, sz * poleBotZ],
+      [sx * frameX, frameH, sz * frameZ],
+      0.030, 0.024, poleSegs, 1, 2.0, true, true
+    );
+    if (isHero) {
+      addCylinder(
+        [sx * (hx - 0.06), 0.02, sz * (hz - 0.06)],
+        [sx * (hx - 0.05), bh, sz * (hz - 0.05)],
+        0.044, 0.046, 8, 1, 2.0
+      );
+      addCylinder(
+        [sx * frameX, frameH - 0.06, sz * frameZ],
+        [sx * frameX, frameH + 0.04, sz * frameZ],
+        0.032, 0.032, 10, 2, 1.0, true, true
+      );
+    }
+  }
+
+  // Brushed Stainless Steel Burner Frame
+  const fSegs = isHero ? 10 : 5;
+  const frameCorners = [
+    [ frameX, frameH,  frameZ],
+    [-frameX, frameH,  frameZ],
+    [-frameX, frameH, -frameZ],
+    [ frameX, frameH, -frameZ]
+  ];
+  for (let i = 0; i < 4; i++) {
+    addCylinder(frameCorners[i], frameCorners[(i + 1) % 4], 0.020, 0.020, fSegs, 2);
+  }
+  addCylinder([-frameX, frameH, 0], [frameX, frameH, 0], 0.015, 0.015, fSegs, 2);
+  addCylinder([0, frameH, -frameZ], [0, frameH, frameZ], 0.013, 0.013, fSegs, 2);
+
+  // Twin Detailed Closed Stainless Steel Propane Burners + Helical Vaporizer Coils + Brass Valves!
+  const bSegs = isHero ? 20 : 7;
+  for (const bx of [-0.155, 0.155]) {
+    addCylinder([bx, frameH - 0.055, 0], [bx, frameH + 0.01, 0], 0.110, 0.112, bSegs, 3, 1.0, true, true);
+    addCylinder([bx, frameH + 0.01, 0], [bx, frameH + 0.25, 0], 0.112, 0.118, bSegs, 2, 1.0, false, false);
+    if (isHero) {
+      // Concentric stainless retaining collar on underside of burner can
+      addTorusRing(bx, frameH - 0.055, 0, 0.088, 0.010, 18, 6, 2);
+      // Top stainless vaporizer coil rings
+      addTorusRing(bx, frameH + 0.16, 0, 0.095, 0.016, 18, 8, 2);
+      addTorusRing(bx, frameH + 0.23, 0, 0.098, 0.016, 18, 8, 2);
+      // Central brass jet manifold hub + blast valve trigger handle
+      addCylinder([bx, frameH - 0.09, 0], [bx, frameH - 0.05, 0], 0.036, 0.042, 14, 5, 1.0, true, true);
+      addCylinder([bx, frameH - 0.07, 0.04], [bx, frameH - 0.15, 0.10], 0.011, 0.009, 8, 5, 1.0, true, true);
+    }
+  }
+
+  // 8 Steel Flying Wires / Suspension Cables + Brass Carabiners meeting Envelope Throat
+  const throatY = 4.18;
+  const throatR = 1.65;
+  const cableR = isHero ? 0.008 : 0.013;
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * TAU + PI / 8;
+    const tx = Math.cos(ang) * throatR;
+    const tz = Math.sin(ang) * throatR;
+    const fc = frameCorners[Math.floor(i / 2) % 4];
+    addCylinder(fc, [tx, throatY, tz], cableR, cableR, isHero ? 6 : 4, 3);
+  }
+
+  // Hero Basket Interior Details: Smooth 24-Segment Brushed Steel Propane Cylinders, Brass Valves & Neatly Routed Fuel Hose
+  if (isHero) {
+    const tankPositions = [
+      [ hx - 0.27,  hz - 0.26],
+      [-hx + 0.27,  hz - 0.26],
+      [ hx - 0.27, -hz + 0.26]
+    ];
+    for (const [tx, tz] of tankPositions) {
+      addCylinder([tx, 0.05, tz], [tx, 0.88, tz], 0.145, 0.145, 24, 2, 1.0, true, false);
+      addCylinder([tx, 0.88, tz], [tx, 0.96, tz], 0.145, 0.115, 24, 2, 1.0, false, false);
+      addCylinder([tx, 0.96, tz], [tx, 1.01, tz], 0.115, 0.042, 24, 2, 1.0, false, true);
+      addTorusRing(tx, 1.05, tz, 0.095, 0.011, 20, 8, 2);
+      // Brass valve stem, top nut & handwheel
+      addCylinder([tx, 1.01, tz], [tx, 1.09, tz], 0.024, 0.022, 14, 5, 1.0, false, true);
+      addTorusRing(tx, 1.08, tz, 0.036, 0.008, 16, 6, 5);
+      // Dark canvas cinch straps holding cylinder to basket wall
+      addCylinder([tx, 0.36, tz], [tx, 0.42, tz], 0.151, 0.151, 24, 3);
+      addCylinder([tx, 0.68, tz], [tx, 0.74, tz], 0.151, 0.151, 24, 3);
+    }
+    // Braided black propane hose neatly hugging rear-right upright pole, side rail & central crossbar!
+    addCylinder([hx - 0.24, 1.04, hz - 0.24], [poleBotX - 0.03, bh + 0.04, poleBotZ - 0.03], 0.012, 0.012, 8, 3);
+    addCylinder([poleBotX - 0.03, bh + 0.04, poleBotZ - 0.03], [frameX - 0.01, frameH - 0.025, frameZ - 0.01], 0.012, 0.012, 8, 3);
+    addCylinder([frameX - 0.01, frameH - 0.025, frameZ - 0.01], [frameX - 0.01, frameH - 0.025, 0.015], 0.011, 0.011, 8, 3);
+    addCylinder([frameX - 0.01, frameH - 0.025, 0.015], [0.155, frameH - 0.05, 0.015], 0.011, 0.011, 8, 3);
+    // Leather-wrapped passenger grab handles along inside walls
+    addCylinder([-hx + 0.11, 0.94, -0.34], [-hx + 0.11, 0.94, 0.34], 0.016, 0.016, 8, 1, 1.0, true, true);
+    addCylinder([ hx - 0.11, 0.94, -0.34], [ hx - 0.11, 0.94, 0.34], 0.016, 0.016, 8, 1, 1.0, true, true);
+  } else {
+    // External balloons: pilot & passenger silhouettes inside basket
+    const pax = [[-0.36, -0.18, 1.56], [0.35, -0.16, 1.52], [-0.02, 0.22, 1.62], [0.38, 0.20, 1.48]];
+    for (const [px, pz, py] of pax) {
+      addCylinder([px, bh - 0.12, pz], [px, py - 0.18, pz], 0.15, 0.13, 6, 4, 1.0, false, true);
+      addCylinder([px, py - 0.16, pz], [px, py + 0.04, pz], 0.095, 0.085, 6, 4, 1.0, false, true);
+    }
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  const sb = 9 * 4;
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, sb, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, sb, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, sb, 24);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, sb, 32);
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length, indexType: gl.UNSIGNED_SHORT };
+}
+
+// --- 8F. Tall Sculpted Twin-Jet Volumetric Propane Burner Flame Plume ---
+function buildFlameMesh() {
+  const verts = []; // pos(3), uv(2), seed(1)
+  const indices = [];
+
+  function addFin(ox, angle, radius, height, seedVal) {
+    const base = verts.length / 6;
+    const vSegs = 14;
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    for (let iv = 0; iv <= vSegs; iv++) {
+      const v = iv / vSegs;
+      const y = 2.66 + v * height;
+      // Sleek roaring propane jet: narrow crisp nozzle -> full turbulent mid-plume -> slender licking tongue!
+      const w = radius * (0.24 + 0.88 * Math.sin(Math.pow(v, 0.58) * PI)) * (1.0 - 0.32 * v * v);
+      verts.push(ox - ca * w, y, -sa * w, 0.0, v, seedVal);
+      verts.push(ox + ca * w, y,  sa * w, 1.0, v, seedVal);
+    }
+    for (let iv = 0; iv < vSegs; iv++) {
+      const a = base + iv * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  // Twin jets rising from left & right burner coils (-0.155, +0.155) merging up into the throat!
+  for (const ox of [-0.14, 0.14]) {
+    for (let k = 0; k < 3; k++) {
+      addFin(ox, (k / 3) * PI + ox * 3.0, 0.48, 3.25, k * 2.1 + ox * 7.0);
+    }
+  }
+  // Central merged roaring upper flame core
+  for (let k = 0; k < 3; k++) {
+    addFin(0.0, (k / 3) * PI + 0.5, 0.64, 3.65, 9.0 + k * 1.9);
+  }
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 24, 20);
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length };
+}
+
+// ============================================================================
+// 9. SHADER PROGRAMS
+// ============================================================================
+
+// --- 9A. Rich Dawn Sky Dome + Visible Rising Sun Disk + Underlit Sunrise Cirrus Clouds ---
+const skyProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+const vec2 POS[3] = vec2[](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+out vec2 vNdc;
+void main() {
+  vNdc = POS[gl_VertexID];
+  gl_Position = vec4(vNdc, 0.9999, 1.0);
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec2 vNdc;
+out vec4 fragColor;
+uniform mat4 uInvViewProj;
+${ATMOS_GLSL}
+
+void main() {
+  vec4 nearP = uInvViewProj * vec4(vNdc, -1.0, 1.0);
+  vec4 farP  = uInvViewProj * vec4(vNdc,  1.0, 1.0);
+  vec3 dir = normalize(farP.xyz / farP.w - nearP.xyz / nearP.w);
+
+  vec3 col = evalSkyColor(dir);
+
+  // Layered high-altitude sunrise cirrus & altocumulus clouds (deep violet-slate tops, fiery coral-gold underbellies!)
+  if (dir.y > 0.010) {
+    vec2 cloudUV = dir.xz / (dir.y + 0.13) * 1.42 + vec2(uTime * 0.0020, -uTime * 0.0012);
+    float n1 = fbmNoise(cloudUV * 1.10);
+    float n2 = fbmNoise(cloudUV * 2.75 + vec2(n1 * 1.5, -n1 * 1.0));
+    float streak = fbmNoise(vec2(cloudUV.x * 0.72, cloudUV.y * 3.2) + 4.2);
+    float wisps = smoothstep(0.45, 0.78, n1 * 0.58 + n2 * 0.48) * smoothstep(0.30, 0.76, streak);
+
+    // Light-side derivative along sun direction for realistic 3D cloud underside lighting!
+    vec2 sunStep = normalize(uSunDir.xz + 1e-4) * 0.08;
+    float nSun = fbmNoise((cloudUV + sunStep) * 1.10);
+    float rimDiff = clamp((n1 - nSun) * 3.8 + 0.5, 0.0, 1.0);
+
+    float horizonFade = smoothstep(0.010, 0.13, dir.y) * smoothstep(0.95, 0.30, dir.y);
+    float cloudAlpha = wisps * horizonFade * 0.68;
+
+    float sunDot = dot(dir, uSunDir);
+    float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+    vec3 cloudDark = mix(vec3(0.16, 0.14, 0.28), vec3(0.32, 0.32, 0.46), kSun);
+    vec3 cloudCoral = mix(vec3(2.35, 0.82, 0.36), vec3(2.15, 1.32, 0.78), kSun);
+    float lit = clamp(0.16 + 0.84 * pow(clamp(sunDot * 0.5 + 0.5, 0.0, 1.0), 1.5) * (0.45 + 0.55 * rimDiff), 0.0, 1.0);
+    float silverLining = pow(max(sunDot, 0.0), 16.0) * 1.65 * (1.0 - n2 * 0.55);
+    vec3 cloudCol = mix(cloudDark, cloudCoral, lit) + getSunColor() * silverLining;
+    col = mix(col, cloudCol, cloudAlpha);
+  }
+
+  // Crisp Blazing Rising Solar Disk with Physical Limb Darkening
+  float cosAng = dot(dir, uSunDir);
+  float sunRadius = 0.0135;
+  float ang = acos(clamp(cosAng, -1.0, 1.0));
+  if (ang < sunRadius * 2.4) {
+    float rNorm = ang / sunRadius;
+    float disk = 1.0 - smoothstep(0.84, 1.04, rNorm);
+    float limb = pow(max(0.0, 1.0 - rNorm * rNorm), 0.36);
+    float elevFade = smoothstep(-0.005, 0.02, dir.y);
+    vec3 diskCol = getSunColor() * vec3(5.2, 4.0, 2.5) * (0.52 + 0.48 * limb);
+    col += diskCol * disk * elevFade;
+  }
+
+  // Delicate Golden Crepuscular Sunbeams fanning from the rising sun
+  float sunDotPos = max(dot(dir, uSunDir), 0.0);
+  if (sunDotPos > 0.35 && dir.y > -0.02) {
+    float rayAng = atan(dir.y - uSunDir.y, dir.x * uSunDir.z - dir.z * uSunDir.x);
+    float rays = 0.5 + 0.5 * sin(rayAng * 13.0 + fbmNoise(vec2(rayAng * 2.2, uTime * 0.015)) * 2.8);
+    rays = pow(rays, 2.8) * pow(sunDotPos, 9.0) * smoothstep(0.30, 0.02, abs(dir.y - uSunDir.y));
+    col += getSunColor() * rays * 0.13;
+  }
+
+  fragColor = vec4(col, 1.0);
+}
+`
+);
+
+// --- 9B. High-Contrast Stratified Cappadocia Volcanic Badlands Terrain Shader ---
+const terrainProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNorm;
+uniform mat4 uViewProj;
+out vec3 vWorldPos;
+out vec3 vNormal;
+void main() {
+  vWorldPos = aPos;
+  vNormal = aNorm;
+  gl_Position = uViewProj * vec4(aPos, 1.0);
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNormal;
+out vec4 fragColor;
+${ATMOS_GLSL}
+
+void main() {
+  vec3 N = normalize(vNormal);
+  float dist = length(vWorldPos - uCamPos);
+  float slope = 1.0 - clamp(N.y, 0.0, 1.0);
+
+  // Crisp multi-scale geological rocky bump normals & vertical fluted gully erosion
+  float detailFade = 1.0 - smoothstep(260.0, 3200.0, dist);
+  vec2 pMicro = vWorldPos.xz * 0.055;
+  float n0 = fbmNoise(pMicro);
+  float nx = fbmNoise(pMicro + vec2(0.14, 0.0));
+  float nz = fbmNoise(pMicro + vec2(0.0, 0.14));
+  float nFine = vnoise2(vWorldPos.xz * 0.32);
+
+  // Sedimentary / volcanic ash horizontal stratification bands
+  float strataWarp = fbmNoise(vWorldPos.xz * 0.0024) * 5.2 + n0 * 0.8;
+  float strataCoord = vWorldPos.y * 0.135 + strataWarp;
+  float strataWave = sin(strataCoord * PI);
+  float strataFine = sin(strataCoord * 7.5 + n0 * 2.0);
+  // Vertical erosion rills running down canyon cliffs!
+  float rill = sin(vWorldPos.x * 0.24 + vWorldPos.z * 0.19 + n0 * 4.5);
+
+  vec3 bump = vec3((n0 - nx) * 3.4 + rill * 0.12 * slope, strataFine * 0.12 * slope, (n0 - nz) * 3.4);
+  N = normalize(N + bump * detailFade * 0.52);
+
+  // Authentic Cappadocia Geological Palette (Göreme ivory tuff, Rose Valley pink, Red Valley terracotta, basalt caprock)
+  vec3 creamTuff   = vec3(0.79, 0.70, 0.58);
+  vec3 ochreTuff   = vec3(0.74, 0.56, 0.39);
+  vec3 roseTuff    = vec3(0.73, 0.43, 0.35);
+  vec3 terracotta  = vec3(0.58, 0.29, 0.21);
+  vec3 chalkAsh    = vec3(0.87, 0.81, 0.72);
+  vec3 capBasalt   = vec3(0.28, 0.23, 0.21);
+  vec3 valleyEarth = vec3(0.45, 0.37, 0.27);
+  vec3 vineyard    = vec3(0.20, 0.25, 0.14);
+
+  float roseZone = smoothstep(-280.0, 880.0, vWorldPos.x + strataWarp * 65.0);
+  float bandA = smoothstep(-0.32, 0.52, strataWave);
+  float bandB = smoothstep(0.30, 0.88, sin(strataCoord * 1.45 + 1.2));
+
+  vec3 rockCol = mix(creamTuff, ochreTuff, 0.35 + 0.35 * n0);
+  rockCol = mix(rockCol, roseTuff, bandA * (0.44 + 0.48 * roseZone));
+  rockCol = mix(rockCol, terracotta, bandB * (0.30 + 0.42 * roseZone));
+  rockCol = mix(rockCol, chalkAsh, smoothstep(0.55, 0.94, strataFine) * 0.44 * (0.35 + 0.65 * slope));
+  // Subtle micro-grain rock contrast
+  rockCol *= 0.86 + 0.24 * nFine * detailFade;
+
+  // Darker volcanic basalt/andesite caprock atop high mesas & Uchisar crest
+  float capMask = smoothstep(95.0, 165.0, vWorldPos.y + strataWarp * 7.0) * smoothstep(0.52, 0.14, slope);
+  rockCol = mix(rockCol, capBasalt, capMask * 0.65);
+
+  // Valley floor: dusty earth, pale winding footpath/jeep tracks & patterned terraced vineyard/orchard patches!
+  float flatLow = smoothstep(0.28, 0.04, slope) * smoothstep(78.0, 14.0, vWorldPos.y);
+  float plotNoise = fbmNoise(vWorldPos.xz * 0.0085 + 3.1);
+  float rows = 0.5 + 0.5 * sin((vWorldPos.x * 0.7 + vWorldPos.z * 0.7) * 0.38);
+  vec3 orchardCol = mix(valleyEarth, vineyard * (0.85 + 0.3 * rows), smoothstep(0.45, 0.72, plotNoise) * 0.72);
+  // Crisp pale sandy valley trail winding through the canyon
+  float track = smoothstep(0.026, 0.0, abs(fbmNoise(vWorldPos.xz * 0.0028) - 0.50));
+  orchardCol = mix(orchardCol, chalkAsh * 0.92, track * 0.52);
+
+  vec3 albedo = mix(rockCol, orchardCol, flatLow * 0.86);
+
+  // High Mount Erciyes snow cap on distant stratovolcano
+  float snowMask = smoothstep(430.0, 580.0, vWorldPos.y + n0 * 40.0) * smoothstep(0.58, 0.18, slope);
+  albedo = mix(albedo, vec3(0.88, 0.90, 0.94), snowMask * 0.82);
+
+  // Dynamic raymarched sunrise self-shadowing across canyons & mesas!
+  float shadow = calcTerrainShadow(vWorldPos + vec3(0.0, 1.5, 0.0), uSunDir);
+  float valleyAO = sampleValleyAO(vWorldPos.xz);
+
+  float diff = clamp((dot(N, uSunDir) + 0.06) / 1.06, 0.0, 1.0);
+  vec3 sunCol = getSunColor();
+  vec3 direct = sunCol * diff * shadow * 0.72;
+
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 skyAmb = mix(vec3(0.11, 0.14, 0.29), vec3(0.20, 0.28, 0.44), kSun) * (0.48 + 0.52 * N.y);
+  vec3 bounceAmb = mix(vec3(0.22, 0.11, 0.07), vec3(0.32, 0.20, 0.13), kSun) * (0.30 + 0.70 * (1.0 - max(N.y, 0.0))) * (0.30 + 0.70 * shadow);
+
+  vec3 V = normalize(uCamPos - vWorldPos);
+  vec3 H = normalize(uSunDir + V);
+  float spec = pow(max(dot(N, H), 0.0), 22.0) * 0.09 * shadow * (0.35 + 0.65 * slope);
+
+  vec3 col = albedo * (direct + (skyAmb + bounceAmb) * valleyAO) + sunCol * spec;
+  col = applyMorningHaze(col, vWorldPos, shadow);
+  fragColor = vec4(col, 1.0);
+}
+`
+);
+
+// --- 9C. Photorealistic Eroded 3D Fairy Chimneys Shader (Zero polka-dots, rich rock strata!) ---
+const chimneyProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNorm;
+layout(location = 2) in float aMatFlag;
+layout(location = 3) in vec4 iPosScale;
+layout(location = 4) in vec4 iRotTint;
+
+uniform mat4 uViewProj;
+out vec3 vWorldPos;
+out vec3 vLocalPos;
+out vec3 vNormal;
+out float vMatFlag;
+out float vRoseTint;
+out float vSeed;
+
+void main() {
+  float c = cos(iRotTint.x), s = sin(iRotTint.x);
+  vec3 local = vec3(aPos.x * iPosScale.w, aPos.y * iPosScale.w * iRotTint.y, aPos.z * iPosScale.w);
+  vec3 rotPos = vec3(local.x * c - local.z * s, local.y, local.x * s + local.z * c);
+  vec3 rotNorm = normalize(vec3(
+    (aNorm.x * c - aNorm.z * s) / iPosScale.w,
+    aNorm.y / (iPosScale.w * iRotTint.y),
+    (aNorm.x * s + aNorm.z * c) / iPosScale.w
+  ));
+  vWorldPos = rotPos + iPosScale.xyz;
+  vLocalPos = aPos;
+  vNormal = rotNorm;
+  vMatFlag = aMatFlag;
+  vRoseTint = iRotTint.z;
+  vSeed = iRotTint.w;
+  gl_Position = uViewProj * vec4(vWorldPos, 1.0);
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vLocalPos;
+in vec3 vNormal;
+in float vMatFlag;
+in float vRoseTint;
+in float vSeed;
+out vec4 fragColor;
+${ATMOS_GLSL}
+
+void main() {
+  vec3 N = normalize(vNormal);
+  float dist = length(vWorldPos - uCamPos);
+  float detailFade = 1.0 - smoothstep(180.0, 1800.0, dist);
+
+  // Triplanar-like procedural rocky erosion normal perturbation!
+  float nA = fbmNoise(vec2(vWorldPos.x * 0.25 + vWorldPos.z * 0.18, vWorldPos.y * 0.34 + vSeed * 5.0));
+  float nB = fbmNoise(vec2(vWorldPos.x * 0.25 + vWorldPos.z * 0.18 + 0.18, vWorldPos.y * 0.34 + vSeed * 5.0));
+  float nC = fbmNoise(vec2(vWorldPos.x * 0.25 + vWorldPos.z * 0.18, vWorldPos.y * 0.34 + 0.18 + vSeed * 5.0));
+  vec3 rockBump = vec3((nA - nB) * 2.6, (nA - nC) * 2.2, (nB - nC) * 2.4);
+  N = normalize(N + rockBump * 0.38 * detailFade);
+
+  // Coherent volcanic tuff palette matching the surrounding Cappadocia canyon strata!
+  float strata = sin(vWorldPos.y * 0.42 + nA * 2.8 + vSeed * 3.0);
+  float verticalGroove = sin(atan(N.z, N.x) * 9.0 + vSeed * 6.0) * 0.08;
+  vec3 creamTuff = vec3(0.68, 0.58, 0.47);
+  vec3 ochreTuff = vec3(0.64, 0.47, 0.34);
+  vec3 roseTuff  = vec3(0.64, 0.40, 0.32);
+
+  vec3 tuffCol = mix(creamTuff, ochreTuff, clamp(0.36 + strata * 0.32, 0.0, 1.0));
+  tuffCol = mix(tuffCol, roseTuff, clamp(vRoseTint * 0.72 + strata * 0.20, 0.0, 1.0));
+  // Grounded dusty-earth gradient right at the talus base so chimneys grow organically out of terrain!
+  float baseBlend = smoothstep(-1.5, 4.5, vLocalPos.y);
+  tuffCol = mix(vec3(0.46, 0.38, 0.29), tuffCol, 0.30 + 0.70 * baseBlend);
+  tuffCol *= clamp(0.82 + 0.30 * nA + verticalGroove, 0.62, 1.15);
+
+  // Weathered darker ignimbrite/basalt rock capstone (earthy weathered brown-slate rock, natural contrast!)
+  vec3 capCol = mix(vec3(0.34, 0.26, 0.22), vec3(0.50, 0.39, 0.31), nA);
+  // Crisp crevice ambient occlusion right underneath the overhanging capstone lip!
+  float overhangAO = mix(1.0, 0.54, smoothstep(0.05, 0.55, vMatFlag) * smoothstep(0.15, -0.5, N.y));
+  vec3 albedo = mix(tuffCol, capCol, smoothstep(0.28, 0.82, vMatFlag));
+
+  float shadow = calcTerrainShadow(vWorldPos + vec3(0.0, 2.2, 0.0), uSunDir);
+  float valleyAO = sampleValleyAO(vWorldPos.xz) * overhangAO * (0.72 + 0.28 * baseBlend);
+
+  float diff = clamp((dot(N, uSunDir) + 0.08) / 1.08, 0.0, 1.0);
+  vec3 sunCol = getSunColor();
+  vec3 V = normalize(uCamPos - vWorldPos);
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.4) * pow(max(dot(-V, uSunDir), 0.0), 2.8) * shadow;
+
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 skyAmb = mix(vec3(0.12, 0.15, 0.30), vec3(0.21, 0.29, 0.45), kSun) * (0.48 + 0.52 * N.y);
+  vec3 bounce = mix(vec3(0.23, 0.12, 0.08), vec3(0.34, 0.21, 0.14), kSun) * (0.35 + 0.65 * (1.0 - max(N.y, 0.0))) * (0.30 + 0.70 * shadow);
+
+  vec3 col = albedo * (sunCol * diff * shadow * 0.66 + (skyAmb + bounce) * valleyAO) + sunCol * rim * 0.20;
+  col = applyMorningHaze(col, vWorldPos, shadow);
+  fragColor = vec4(col, 1.0);
+}
+`
+);
+
+// --- 9D. Organic Valley Orchard Trees & Scrub Shader ---
+const treeProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNorm;
+layout(location = 2) in vec4 iPosScale;
+layout(location = 3) in vec2 iYawTint;
+uniform mat4 uViewProj;
+out vec3 vWorldPos;
+out vec3 vLocalPos;
+out vec3 vNormal;
+out float vTint;
+void main() {
+  float c = cos(iYawTint.x), s = sin(iYawTint.x);
+  vec3 p = aPos * iPosScale.w;
+  vec3 rp = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+  vWorldPos = rp + iPosScale.xyz;
+  vLocalPos = aPos;
+  vNormal = normalize(vec3(aNorm.x * c - aNorm.z * s, aNorm.y, aNorm.x * s + aNorm.z * c));
+  vTint = iYawTint.y;
+  gl_Position = uViewProj * vec4(vWorldPos, 1.0);
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vLocalPos;
+in vec3 vNormal;
+in float vTint;
+out vec4 fragColor;
+${ATMOS_GLSL}
+void main() {
+  vec3 N = normalize(vNormal);
+  float leafN = fbmNoise(vWorldPos.xz * 0.65 + vWorldPos.y * 0.45);
+  // Subtle Anatolian dusty olive, dark cypress green, and warm autumn-gold orchard hues!
+  vec3 oliveDark = vec3(0.12, 0.16, 0.09);
+  vec3 oliveSage = vec3(0.22, 0.25, 0.13);
+  vec3 ochreLeaf = vec3(0.32, 0.26, 0.13);
+  vec3 albedo = mix(oliveDark, oliveSage, clamp(leafN * 0.75 + vTint * 0.35, 0.0, 1.0));
+  albedo = mix(albedo, ochreLeaf, smoothstep(0.65, 0.95, vTint) * 0.55);
+
+  float shadow = calcTerrainShadow(vWorldPos + vec3(0.0, 2.0, 0.0), uSunDir);
+  float canopyAO = smoothstep(0.0, 2.8, vLocalPos.y) * 0.55 + 0.45;
+  float diff = clamp((dot(N, uSunDir) + 0.20) / 1.20, 0.0, 1.0);
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+  vec3 amb = mix(vec3(0.11, 0.14, 0.26), vec3(0.20, 0.27, 0.42), kSun);
+  vec3 col = albedo * (getSunColor() * diff * shadow * 0.58 + amb * 0.72) * canopyAO;
+  col = applyMorningHaze(col, vWorldPos, shadow);
+  fragColor = vec4(col, 1.0);
+}
+`
+);
+
+// --- 9E. Warm Göreme Valley Cave-Hotel & Village Lights ---
+const villageLightProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec4 aPosSize;
+layout(location = 1) in vec3 aColor;
+uniform mat4 uViewProj;
+uniform vec3 uCamPos;
+uniform float uPixelRatio;
+out vec3 vColor;
+out float vDist;
+void main() {
+  vColor = aColor;
+  vDist = length(aPosSize.xyz - uCamPos);
+  gl_Position = uViewProj * vec4(aPosSize.xyz, 1.0);
+  gl_PointSize = clamp((aPosSize.w * 240.0 * uPixelRatio) / max(vDist, 30.0), 1.5, 9.0);
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec3 vColor;
+in float vDist;
+out vec4 fragColor;
+uniform float uSunElev;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = length(c) * 2.0;
+  if (r > 1.0) discard;
+  float glow = exp(-r * r * 5.6);
+  float dawnFade = 1.0 - smoothstep(0.07, 0.19, uSunElev);
+  float distFade = exp(-vDist * 0.00052);
+  fragColor = vec4(vColor * glow * dawnFade * distFade * 2.2, glow * dawnFade);
+}
+`
+);
+
+// --- 9F. Photorealistic Hot Air Balloon Envelope Shader ---
+// Rich 3D spherical form contrast, billowing gore-crease AO, satin ripstop sheen,
+// backlit sunrise translucency, AND fiery molten amber-orange internal burner glow!
+const balloonProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNorm;
+layout(location = 2) in vec2 aUv;
+layout(location = 3) in vec2 aGoreInfo;
+
+uniform mat4 uModel;
+uniform mat4 uViewProj;
+
+out vec3 vWorldPos;
+out vec3 vLocalPos;
+out vec3 vWorldNorm;
+out vec2 vUv;
+out vec2 vGoreInfo;
+
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  vLocalPos = aPos;
+  vWorldNorm = normalize(mat3(uModel) * aNorm);
+  vUv = aUv;
+  vGoreInfo = aGoreInfo;
+  gl_Position = uViewProj * wp;
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vLocalPos;
+in vec3 vWorldNorm;
+in vec2 vUv;
+in vec2 vGoreInfo;
+out vec4 fragColor;
+
+uniform vec3 uColA;
+uniform vec3 uColB;
+uniform vec3 uColC;
+uniform vec3 uColD;
+uniform int  uPattern;
+uniform float uBurn;
+uniform float uGoreCount;
+uniform float uIsHero;
+
+${ATMOS_GLSL}
+
+vec3 sampleBalloonPattern(vec2 uv, float goreIdx, float panelIdx) {
+  float u = uv.x;
+  float v = uv.y;
+  float g = floor(goreIdx);
+  float p = floor(panelIdx);
+
+  // Nomex heat-resistant dark lower skirt collar
+  if (v < 0.058) {
+    return mix(uColA * 0.36, vec3(0.12, 0.11, 0.13), 0.60);
+  }
+
+  vec3 col = uColA;
+  if (uPattern == 0) {
+    // Classic alternating vertical stripes with rich equator sash
+    float m = mod(g, 2.0);
+    col = mix(uColA, uColB, m);
+    if (v > 0.44 && v < 0.58) col = mix(uColC, uColB, mod(g + 1.0, 2.0) * 0.30);
+    if (v > 0.58 && v < 0.62) col = uColD;
+  } else if (uPattern == 1) {
+    // Helical spiral ribbons twisting gracefully up the envelope
+    float spiral = mod(floor(goreIdx + v * 7.5), 3.0);
+    col = spiral < 0.5 ? uColA : (spiral < 1.5 ? uColB : uColC);
+    if (v > 0.87) col = uColA;
+  } else if (uPattern == 2) {
+    // Classic Cameron Chevron / Zigzag bands
+    float zig = abs(fract(u * uGoreCount * 0.25) * 2.0 - 1.0) * 0.12;
+    float band = v + zig;
+    if (band < 0.28) col = uColA;
+    else if (band < 0.43) col = uColB;
+    else if (band < 0.58) col = uColC;
+    else if (band < 0.74) col = uColD;
+    else col = uColA;
+  } else if (uPattern == 3) {
+    // Crisp Harlequin Checkerboard
+    float chk = mod(g + p, 2.0);
+    float band2 = mod(floor(p * 0.5), 2.0);
+    col = chk < 0.5 ? mix(uColA, uColC, band2 * 0.75) : uColB;
+    if (v < 0.18 || v > 0.86) col = uColA;
+  } else if (uPattern == 4) {
+    // Horizontal multi-band sunrise wrap with contrasting trim stripes
+    if (v < 0.20) col = uColA;
+    else if (v < 0.34) col = uColB;
+    else if (v < 0.42) col = uColD;
+    else if (v < 0.58) col = uColC;
+    else if (v < 0.66) col = uColD;
+    else if (v < 0.80) col = uColB;
+    else col = uColA;
+  } else if (uPattern == 5) {
+    // 4-color festive vertical gores with crisp waist band
+    float m = mod(g, 4.0);
+    col = m < 0.5 ? uColA : (m < 1.5 ? uColB : (m < 2.5 ? uColC : uColD));
+    if (v > 0.49 && v < 0.56) col = uColB;
+  } else if (uPattern == 6) {
+    // Anatolian Diamond Medallion Equator
+    float gx = abs(fract(u * uGoreCount * 0.25) - 0.5) * 2.0;
+    float gy = abs((v - 0.52) * 5.2);
+    float diamond = gx + gy;
+    col = v < 0.24 || v > 0.82 ? uColA : uColB;
+    if (diamond < 0.95) col = uColC;
+    if (diamond < 0.48) col = uColD;
+    if (abs(v - 0.24) < 0.025 || abs(v - 0.82) < 0.025) col = uColD;
+  } else if (uPattern == 7) {
+    // Sweeping Sine Wave Ribbons
+    float w1 = 0.42 + 0.09 * sin(u * TAU * 3.0);
+    float w2 = 0.62 + 0.09 * sin(u * TAU * 3.0 + 1.1);
+    col = v < w1 ? uColA : (v < w2 ? uColB : uColC);
+    if (abs(v - w1) < 0.028 || abs(v - w2) < 0.028) col = uColD;
+  } else if (uPattern == 8) {
+    // Two-Tone Crown/Base with Striped Center Belt
+    if (v < 0.28) col = uColA;
+    else if (v > 0.72) col = uColC;
+    else col = mix(uColB, uColD, mod(g, 2.0));
+  } else {
+    // Diagonal Stepped Mosaic Panels
+    float idx = mod(floor(g + p * 0.5), 3.0);
+    col = idx < 0.5 ? uColA : (idx < 1.5 ? uColB : uColC);
+    if (v > 0.46 && v < 0.52) col = uColD;
+  }
+  return col;
+}
+
+vec3 aNormalHint(vec3 lp) {
+  return vec3(lp.x, (lp.y - 14.8) * 0.85, lp.z);
+}
+
+void main() {
+  bool isBack = !gl_FrontFacing;
+  vec3 N = normalize(vWorldNorm) * (isBack ? -1.0 : 1.0);
+  vec3 V = normalize(uCamPos - vWorldPos);
+
+  float goreIdx = vUv.x * uGoreCount;
+  float panelIdx = vUv.y * 14.0;
+  vec3 fabric = sampleBalloonPattern(vUv, goreIdx, panelIdx);
+
+  // Structural vertical load tapes, horizontal panel seams & circular top parachute vent!
+  float distToGoreSeam = min(vGoreInfo.x, 1.0 - vGoreInfo.x);
+  float distToPanelSeam = min(vGoreInfo.y, 1.0 - vGoreInfo.y);
+  float loadTape = 1.0 - smoothstep(0.015, 0.056, distToGoreSeam);
+  float horizSeam = 1.0 - smoothstep(0.008, 0.036, distToPanelSeam);
+  float crownRing = 1.0 - smoothstep(0.004, 0.016, abs(vUv.y - 0.885));
+  float seamMask = clamp(loadTape * 0.94 + horizSeam * 0.52 + crownRing * 0.88, 0.0, 1.0);
+
+  // Crease AO tucked right into the recessed gore load-tape valleys -> gives juicy 3D balloon ribbing!
+  float goreCreaseAO = 0.84 + 0.16 * smoothstep(0.0, 0.24, distToGoreSeam);
+
+  // Ripstop nylon micro-grid & subtle tension wrinkles right above throat
+  float ripstop = 0.97 + 0.03 * sin(vUv.x * 960.0) * sin(vUv.y * 640.0);
+  float throatCrease = mix(0.88 + 0.12 * sin(vUv.x * TAU * uGoreCount * 3.0), 1.0, smoothstep(0.05, 0.22, vUv.y));
+  fabric *= ripstop * throatCrease * goreCreaseAO;
+  fabric = mix(fabric, fabric * 0.56 + vec3(0.03), seamMask * 0.52);
+
+  float shadow = calcTerrainShadow(vWorldPos, uSunDir);
+  vec3 sunCol = getSunColor();
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+
+  // --- Rich 3D Spherical Form Shading (dramatic warm sunlit side vs cool twilight shadow side!) ---
+  float NdotL = dot(N, uSunDir);
+  float diff = clamp((NdotL + 0.04) / 1.04, 0.0, 1.0);
+  vec3 H = normalize(uSunDir + V);
+  float spec = pow(max(dot(N, H), 0.0), 42.0) * 0.30 * shadow * (1.0 - seamMask * 0.65);
+
+  // Grazing golden rim light hugging balloon silhouettes against the sunrise
+  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  float sunRim = fresnel * pow(max(dot(-V, uSunDir), 0.0), 2.5) * shadow * 0.32;
+
+  // Cool dawn indigo sky ambient + warm terracotta canyon bounce below
+  vec3 skyAmb = mix(vec3(0.12, 0.16, 0.34), vec3(0.24, 0.33, 0.52), kSun) * (0.42 + 0.58 * max(N.y, 0.0));
+  vec3 groundAmb = mix(vec3(0.22, 0.12, 0.08), vec3(0.32, 0.20, 0.14), kSun) * (0.30 + 0.70 * max(-N.y, 0.0));
+
+  // --- Backlit Sunlight Transmission through Ripstop Nylon ---
+  float translucency = mix(1.0, 0.16, seamMask) * smoothstep(0.05, 0.10, vUv.y);
+  float backLight = clamp(-NdotL * 0.68 + 0.32, 0.0, 1.0) * pow(clamp(dot(-V, uSunDir) * 0.5 + 0.5, 0.0, 1.0), 2.4);
+  vec3 sunTransmit = fabric * sunCol * backLight * shadow * translucency * (isBack ? 0.52 : 0.36);
+
+  // --- Fiery Molten Amber-Orange Internal Burner Illumination (Giant Glowing Lantern!) ---
+  vec3 flameLocal = vec3(0.0, 4.45, 0.0);
+  vec3 toSurf = vLocalPos - flameLocal;
+  float flameDist = length(toSurf);
+
+  // Strong realistic inverse-square-like falloff from throat up through lower belly and equator!
+  float radialFalloff = 1.0 / (1.0 + flameDist * flameDist * 0.022);
+  float heightGrad = smoothstep(0.04, 0.11, vUv.y) * mix(1.55, 0.24, pow(vUv.y, 0.80));
+  float innerIllum = uBurn * radialFalloff * heightGrad;
+
+  // Deep molten orange-gold flame color (rich amber saturation so ACES keeps fiery warmth instead of pale white!)
+  vec3 flameTint = mix(vec3(3.6, 1.45, 0.28), vec3(2.6, 0.62, 0.09), smoothstep(0.08, 0.62, vUv.y));
+  vec3 col;
+
+  if (isBack) {
+    // LOOKING UP INTO OUR OWN BALLOON CATHEDRAL!
+    float directInner = max(dot(normalize(-toSurf), normalize(-aNormalHint(vLocalPos))), 0.25);
+    float sunSide = clamp(dot(normalize(vWorldNorm), uSunDir) * 0.5 + 0.5, 0.0, 1.0);
+    vec3 cavernAmb = fabric * (skyAmb * 0.56 + groundAmb * 0.85 + sunCol * (0.16 + 0.42 * sunSide) * shadow * translucency);
+    // Fiery molten burner light sweeping up our 24 crimson/ivory gores!
+    vec3 burnerCavern = (fabric * 0.66 + vec3(0.34, 0.11, 0.02)) * flameTint * innerIllum * (3.1 + 1.1 * directInner);
+    burnerCavern *= mix(1.0, 0.36, seamMask);
+    // Subtle dark circular parachute vent canopy seam at very top crown!
+    float crownVent = smoothstep(0.885, 0.905, vUv.y) * 0.22;
+    col = (cavernAmb + burnerCavern + sunTransmit * 0.4) * (1.0 - crownVent);
+  } else {
+    // EXTERIOR VIEW OF BALLOONS AT ALL DISTANCES
+    vec3 lit = fabric * (sunCol * diff * shadow * 0.78 + skyAmb * 0.78 + groundAmb * 0.52) + sunCol * (spec + sunRim);
+    // Internal burner glow illuminating the colored nylon from inside with crisp dark vertical load tapes!
+    vec3 lanternColor = mix(fabric * 1.15, vec3(1.0, 0.42, 0.07), 0.44) * flameTint;
+    vec3 burnerTransmit = lanternColor * innerIllum * translucency * 2.85;
+    col = lit + sunTransmit + burnerTransmit;
+  }
+
+  col = applyMorningHaze(col, vWorldPos, shadow);
+  fragColor = vec4(col, 1.0);
+}
+`
+);
+
+// --- 9G. Tactile Woven Wicker Basket, Stitched Leather, Metallic Stainless Burners & Brass Fittings ---
+const basketProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNorm;
+layout(location = 2) in vec2 aUv;
+layout(location = 3) in float aMatId;
+
+uniform mat4 uModel;
+uniform mat4 uViewProj;
+
+out vec3 vWorldPos;
+out vec3 vLocalPos;
+out vec3 vWorldNorm;
+out vec2 vUv;
+out float vMatId;
+
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  vLocalPos = aPos;
+  vWorldNorm = normalize(mat3(uModel) * aNorm);
+  vUv = aUv;
+  vMatId = aMatId;
+  gl_Position = uViewProj * wp;
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vLocalPos;
+in vec3 vWorldNorm;
+in vec2 vUv;
+in float vMatId;
+out vec4 fragColor;
+
+uniform float uBurn;
+uniform float uIsHero;
+${ATMOS_GLSL}
+
+void main() {
+  vec3 N = normalize(vWorldNorm);
+  vec3 V = normalize(uCamPos - vWorldPos);
+
+  // Tangent basis for analytic bump mapping (wicker reeds & suede leather grain!)
+  vec3 upRef = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 T = normalize(cross(upRef, N));
+  vec3 B = cross(N, T);
+
+  vec3 albedo = vec3(0.5);
+  float rough = 0.7;
+  float metal = 0.0;
+  float ao = 1.0;
+
+  if (vMatId < 0.5) {
+    // 0: TACTILE WOVEN RATTAN WICKER (crisp analytic reed bump normals + inter-cane shadows!)
+    float u = vUv.x * 22.0;
+    float v = vUv.y * 36.0;
+    float row = floor(v);
+    float uShift = u + mod(row, 2.0) * 0.5;
+    float colCell = floor(uShift);
+    float fu = fract(uShift);
+    float fv = fract(v);
+
+    // Analytic rounded horizontal reed profile + over/under weave modulation
+    float reedH = sin(fv * PI);
+    float weaveOver = sin(fu * PI);
+    float dReedV = cos(fv * PI) * 0.55;
+    float dReedU = cos(fu * PI) * 0.35;
+    N = normalize(N + (T * dReedU + B * dReedV) * 0.42);
+
+    float strandAO = 0.38 + 0.62 * pow(reedH, 0.65) * (0.52 + 0.48 * pow(weaveOver, 0.7));
+    float toneVar = hash12(vec2(colCell, row)) * 0.22 - 0.06;
+    // Fine longitudinal cane fiber lines
+    float fiber = 0.94 + 0.06 * sin(fv * 18.0 + hash12(vec2(row, 3.1)) * 10.0);
+    vec3 caneLight = vec3(0.64, 0.44, 0.24);
+    vec3 caneDark  = vec3(0.24, 0.14, 0.06);
+    albedo = mix(caneDark, caneLight, clamp(strandAO + toneVar, 0.0, 1.0)) * fiber;
+    ao = (smoothstep(-0.04, 0.62, vLocalPos.y) * 0.55 + 0.45) * (0.55 + 0.45 * strandAO);
+    rough = 0.78;
+  } else if (vMatId < 1.5) {
+    // 1: RICH PADDED SADDLE-BROWN SUEDE LEATHER BOLSTER RIM & UPRIGHT SLEEVES
+    float g1 = fbmNoise(vUv * vec2(26.0, 26.0));
+    float g2 = fbmNoise(vUv * vec2(26.0, 26.0) + vec2(0.2, 0.0));
+    float g3 = fbmNoise(vUv * vec2(26.0, 26.0) + vec2(0.0, 0.2));
+    N = normalize(N + (T * (g1 - g2) + B * (g1 - g3)) * 0.65);
+    // Fine delicate recessed leather saddle-stitch seam around bolster edge
+    float seamGroove = smoothstep(0.014, 0.002, abs(vUv.y - 0.36));
+    float stitchDash = smoothstep(0.0055, 0.0015, abs(vUv.y - 0.36)) * smoothstep(0.35, 0.50, fract(vUv.x * 58.0)) * smoothstep(0.95, 0.80, fract(vUv.x * 58.0));
+    albedo = mix(vec3(0.16, 0.085, 0.048), vec3(0.28, 0.155, 0.085), g1);
+    albedo *= 1.0 - seamGroove * 0.28;
+    albedo = mix(albedo, vec3(0.46, 0.31, 0.18), stitchDash * 0.42);
+    rough = 0.46;
+  } else if (vMatId < 2.5) {
+    // 2: BRUSHED STAINLESS STEEL (burner frame, vaporizer coils & brushed propane tanks)
+    float brush = vnoise2(vUv * vec2(16.0, 140.0));
+    albedo = mix(vec3(0.48, 0.49, 0.52), vec3(0.76, 0.77, 0.79), brush);
+    // Authentic heat-tempered bronze/straw patina right on the hot burner coils!
+    float heatZone = smoothstep(2.38, 2.68, vLocalPos.y) * (1.0 - smoothstep(0.12, 0.34, length(vLocalPos.xz)));
+    albedo = mix(albedo, vec3(0.54, 0.38, 0.26), heatZone * 0.68);
+    metal = 0.90;
+    rough = 0.26;
+  } else if (vMatId < 3.5) {
+    // 3: DARK ANODIZED STEEL / FLYING WIRES / BRAIDED FUEL HOSES / TANK STRAPS
+    albedo = vec3(0.11, 0.11, 0.13);
+    metal = 0.52;
+    rough = 0.40;
+  } else if (vMatId < 4.5) {
+    // 4: PASSENGER SILHOUETTES INSIDE EXTERNAL BASKETS
+    albedo = vec3(0.07, 0.07, 0.09);
+    rough = 0.9;
+  } else {
+    // 5: WARM BRASS / COPPER VALVE FITTINGS & BURNER MANIFOLD
+    albedo = vec3(0.76, 0.56, 0.22);
+    metal = 0.92;
+    rough = 0.24;
+  }
+
+  float shadow = calcTerrainShadow(vWorldPos, uSunDir);
+  vec3 sunCol = getSunColor();
+  float kSun = clamp((uSunElev - 0.04) / 0.18, 0.0, 1.0);
+
+  float NdotL = max(dot(N, uSunDir), 0.0);
+  vec3 H = normalize(uSunDir + V);
+  float specPow = mix(14.0, 110.0, 1.0 - rough);
+  float spec = pow(max(dot(N, H), 0.0), specPow) * mix(0.20, 1.35, metal);
+
+  // Environment reflection for brushed stainless steel & brass (reflects golden sunrise & blue zenith!)
+  vec3 R = reflect(-V, N);
+  vec3 envRefl = evalSkyColor(normalize(vec3(R.x, max(R.y, 0.02), R.z))) * mix(0.18, 0.72, 1.0 - rough);
+  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+
+  vec3 skyAmb = mix(vec3(0.12, 0.16, 0.32), vec3(0.24, 0.33, 0.52), kSun) * (0.45 + 0.55 * max(N.y, 0.0));
+  vec3 groundAmb = mix(vec3(0.18, 0.10, 0.07), vec3(0.28, 0.18, 0.12), kSun) * (0.35 + 0.65 * max(-N.y, 0.0));
+
+  vec3 diffColor = albedo * (1.0 - metal * 0.80);
+  vec3 specColor = mix(vec3(0.04 + 0.16 * fresnel), albedo, metal);
+  vec3 col = diffColor * (sunCol * NdotL * shadow * 0.72 + (skyAmb + groundAmb) * ao)
+           + specColor * (sunCol * spec * shadow + envRefl * (0.28 + 0.72 * metal));
+
+  // Dynamic Warm Orange Firelight cast downward from Burner Flame onto Steel Coils, Leather Bolster & Wicker!
+  vec3 flamePt = vec3(0.0, 3.15, 0.0);
+  vec3 toFlame = flamePt - vLocalPos;
+  float fDist = length(toFlame);
+  vec3 Lf = toFlame / max(fDist, 0.05);
+  float fAtten = 1.0 / (0.32 + fDist * fDist * 0.45);
+  float fDiff = clamp(dot(N, Lf) * 0.78 + 0.22, 0.0, 1.0);
+  vec3 Hf = normalize(Lf + V);
+  float fSpec = pow(max(dot(N, Hf), 0.0), specPow) * mix(0.24, 1.55, metal);
+  vec3 burnerLight = vec3(3.8, 1.38, 0.28) * uBurn * fAtten;
+  col += (diffColor * fDiff + specColor * fSpec) * burnerLight * 1.12;
+
+  // Tiny subtle electric-blue pilot flame glint ONLY right at the top rim of the twin burner nozzles!
+  float pilotL = smoothstep(0.11, 0.02, length(vLocalPos - vec3(-0.155, 2.64, 0.0)));
+  float pilotR = smoothstep(0.11, 0.02, length(vLocalPos - vec3( 0.155, 2.64, 0.0)));
+  col += vec3(0.35, 0.85, 2.2) * (pilotL + pilotR) * 0.65;
+
+  col = applyMorningHaze(col, vWorldPos, shadow);
+  fragColor = vec4(col, 1.0);
+}
+`
+);
+
+// --- 9H. Volumetric Roaring Propane Burner Flame Shader (Rich Fiery Tangerine-Gold + Blue Core!) ---
+const flameProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aUv;
+layout(location = 2) in float aSeed;
+
+uniform mat4 uModel;
+uniform mat4 uViewProj;
+uniform float uBurn;
+uniform float uTime;
+
+out vec2 vUv;
+out float vSeed;
+out vec3 vWorldPos;
+
+void main() {
+  vec3 p = aPos;
+  float flicker = 0.90 + 0.16 * sin(uTime * 33.0 + aSeed * 5.0) * cos(uTime * 21.0 + p.y * 3.2);
+  float hScale = mix(0.12, 1.12, uBurn) * flicker;
+  float wScale = mix(0.28, 1.02, sqrt(uBurn));
+  float relY = max(p.y - 2.66, 0.0);
+  p.y = 2.66 + relY * hScale;
+  p.x *= wScale;
+  p.z *= wScale;
+  float tip = clamp(relY / 3.4, 0.0, 1.0);
+  p.x += sin(uTime * 24.0 + relY * 4.8 + aSeed) * 0.14 * tip * uBurn;
+  p.z += cos(uTime * 20.0 + relY * 4.4 + aSeed * 1.7) * 0.14 * tip * uBurn;
+
+  vec4 wp = uModel * vec4(p, 1.0);
+  vWorldPos = wp.xyz;
+  vUv = aUv;
+  vSeed = aSeed;
+  gl_Position = uViewProj * wp;
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+in float vSeed;
+in vec3 vWorldPos;
+out vec4 fragColor;
+
+uniform float uBurn;
+uniform float uTime;
+uniform vec3 uCamPos;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float turb(vec2 p) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * noise(p);
+    p = p * 2.08 + vec2(1.7, -3.1);
+    a *= 0.5;
+  }
+  return s;
+}
+
+void main() {
+  if (uBurn < 0.02) discard;
+  float v = vUv.y;
+  float radial = abs(vUv.x - 0.5) * 2.0;
+
+  float t1 = turb(vec2(vUv.x * 4.2 + vSeed, v * 5.2 - uTime * 10.5));
+  float t2 = turb(vec2(vUv.x * 8.0 - vSeed, v * 9.5 - uTime * 16.5));
+  float n = t1 * 0.62 + t2 * 0.38;
+
+  // Sharp turbulent licking tongues (NOT a smooth blob!)
+  float edge = 1.0 - smoothstep(0.08, 0.86, radial + (n - 0.44) * 0.78 + v * 0.48);
+  float vMask = smoothstep(0.0, 0.07, v) * (1.0 - smoothstep(0.36, 1.0, v + (n - 0.5) * 0.52));
+  float density = edge * vMask * uBurn;
+  if (density < 0.015) discard;
+
+  // Saturated fiery propane combustion colors (holds rich amber-orange flames through ACES!)
+  vec3 blueCore   = vec3(0.35, 1.15, 3.8);
+  vec3 whiteGold  = vec3(5.4, 3.4, 1.25);
+  vec3 fieryGold  = vec3(4.6, 1.65, 0.18);
+  vec3 deepFlame  = vec3(2.8, 0.42, 0.03);
+
+  vec3 col = mix(deepFlame, fieryGold, smoothstep(0.06, 0.52, density + (1.0 - v) * 0.32));
+  col = mix(col, whiteGold, smoothstep(0.46, 0.88, density * (1.12 - v * 0.82)));
+  float blueMask = (1.0 - smoothstep(0.02, 0.18, v)) * smoothstep(0.65, 0.0, radial);
+  col = mix(col, blueCore, blueMask * 0.85);
+
+  float dist = length(vWorldPos - uCamPos);
+  float hazeFade = exp(-dist * 0.00032);
+  // Moderate alpha/energy so overlapping flame fins build fiery orange texture instead of clipping solid white!
+  fragColor = vec4(col * density * hazeFade * 0.58, density);
+}
+`
+);
+
+// --- 9I. Subtle Sunlit Morning Air Motes ---
+const moteProg = createProgram(
+/* glsl */`#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aSeedPos;
+uniform mat4 uViewProj;
+uniform vec3 uCamPos;
+uniform float uTime;
+uniform float uPixelRatio;
+out float vAlpha;
+void main() {
+  vec3 drift = vec3(sin(uTime * 0.25 + aSeedPos.y) * 1.2, -uTime * 0.22, cos(uTime * 0.21 + aSeedPos.x) * 1.2);
+  vec3 rel = mod(aSeedPos + drift - uCamPos + 18.0, 36.0) - 18.0;
+  vec3 wp = uCamPos + rel;
+  float dist = length(rel);
+  vAlpha = smoothstep(18.0, 11.0, dist) * smoothstep(1.4, 4.0, dist);
+  gl_Position = uViewProj * vec4(wp, 1.0);
+  gl_PointSize = clamp((16.0 * uPixelRatio) / max(dist, 2.0), 1.0, 4.0);
+}
+`,
+/* glsl */`#version 300 es
+precision highp float;
+in float vAlpha;
+out vec4 fragColor;
+uniform vec3 uSunColor;
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  if (r > 1.0) discard;
+  float soft = (1.0 - r * r);
+  soft *= soft;
+  fragColor = vec4(uSunColor * 0.45 * soft * vAlpha, soft * vAlpha * 0.24);
+}
+`
+);
+
+// --- 9J. Tight Optical HDR Bloom + ACES Filmic Tone Mapping + Cinema Grade ---
+const fullQuadVS = /* glsl */`#version 300 es
+precision highp float;
+const vec2 POS[3] = vec2[](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+out vec2 vUv;
+void main() {
+  vec2 p = POS[gl_VertexID];
+  vUv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`;
+
+const bloomThreshProg = createProgram(fullQuadVS, /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+void main() {
+  vec3 c = texture(uScene, vUv).rgb;
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  // Higher crisp threshold so ONLY the rising sun disk, roaring flames & hottest glowing balloon fabric bloom!
+  float thresh = 1.28;
+  float knee = 0.50;
+  float soft = clamp(lum - thresh + knee, 0.0, 2.0 * knee);
+  soft = soft * soft / (4.0 * knee + 1e-4);
+  float contrib = max(soft, lum - thresh) / max(lum, 1e-4);
+  fragColor = vec4(c * max(contrib, 0.0), 1.0);
+}
+`);
+
+const blurProg = createProgram(fullQuadVS, /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uDir;
+void main() {
+  const float w[5] = float[](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+  vec3 sum = texture(uTex, vUv).rgb * w[0];
+  for (int i = 1; i < 5; i++) {
+    vec2 off = uDir * float(i) * 1.45;
+    sum += texture(uTex, vUv + off).rgb * w[i];
+    sum += texture(uTex, vUv - off).rgb * w[i];
+  }
+  fragColor = vec4(sum, 1.0);
+}
+`);
+
+const compositeProg = createProgram(fullQuadVS, /* glsl */`#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform sampler2D uBloom1;
+uniform sampler2D uBloom2;
+uniform vec2 uSunScreen;
+uniform float uSunVis;
+uniform float uAspect;
+uniform float uTime;
+
+vec3 acesFilm(vec3 x) {
+  const float a = 2.51;
+  const float b = 0.03;
+  const float c = 2.43;
+  const float d = 0.59;
+  const float e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void main() {
+  vec3 col = texture(uScene, vUv).rgb;
+  vec3 b1  = texture(uBloom1, vUv).rgb;
+  vec3 b2  = texture(uBloom2, vUv).rgb;
+
+  // Refined optical bloom (luminous fire & sunrise glow without washing out the sky!)
+  col += b1 * 0.19 + b2 * 0.13;
+
+  // Tasteful optical sun halation & subtle lens ghosting when looking near the rising sun
+  if (uSunVis > 0.01) {
+    vec2 d = vUv - uSunScreen;
+    d.x *= uAspect;
+    float veil = exp(-length(d) * 4.4) * 0.11 * uSunVis;
+    float streak = exp(-abs(d.y) * 68.0) * exp(-abs(d.x) * 3.0) * 0.09 * uSunVis;
+    vec2 g1 = vUv - mix(uSunScreen, vec2(0.5), 1.45);
+    g1.x *= uAspect;
+    float ghost1 = exp(-pow(length(g1) * 15.0, 2.0)) * 0.035 * uSunVis;
+    vec2 g2 = vUv - mix(uSunScreen, vec2(0.5), 2.10);
+    g2.x *= uAspect;
+    float ghost2 = exp(-pow(length(g2) * 24.0, 2.0)) * 0.028 * uSunVis;
+
+    col += vec3(1.5, 0.85, 0.40) * (veil + streak);
+    col += vec3(1.1, 0.62, 0.40) * ghost1 + vec3(0.70, 0.82, 1.25) * ghost2;
+  }
+
+  col *= 1.08;
+  col = acesFilm(col);
+
+  // Subtle rich cinema contrast & warm sunrise polish
+  col = pow(col, vec3(0.99, 1.00, 1.015));
+
+  // Delicate optical lens vignette
+  vec2 vc = vUv * 2.0 - 1.0;
+  float vig = 1.0 - dot(vc, vc) * 0.16;
+  col *= clamp(vig, 0.72, 1.0);
+
+  // sRGB + subtle photographic dither grain (zero sky banding)
+  col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+  float grain = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 131.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  col += grain * (1.3 / 255.0);
+
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`);
+
+// ============================================================================
+// 10. BUILD SCENE MESHES & GEOLOGICALLY CLUSTERED CAPPADOCIA ENVIRONMENT
+// ============================================================================
+const terrainMesh  = buildTerrainGeometry();
+const heroEnvelope = buildBalloonEnvelopeMesh(24, 4, 46);
+const midEnvelope  = buildBalloonEnvelopeMesh(16, 2, 26);
+const farEnvelope  = buildBalloonEnvelopeMesh(10, 1, 14);
+const heroBasket   = buildBasketAssemblyMesh(true);
+const extBasket    = buildBasketAssemblyMesh(false);
+const flameMesh    = buildFlameMesh();
+
+// --- Place ~850 Fairy Chimneys in authentic TIGHT geological hoodoo groves & canyon spurs ---
+// (Clustered organically along valley ridges & tuff benches instead of uniform bowling pins!)
+const chimneyBatches = [];
+{
+  const rng = mulberry32(424299);
+  const perVariant = [[], [], [], []];
+
+  const clusterCenters = [];
+  // Iconic foreground & mid-corridor fairy chimney groves (Love Valley & Pasabag formations)
+  const keyGroves = [
+    [ -82,  130, 20, 48], [  92,   48, 22, 52], [ -95,  -85, 26, 54], [  86, -175, 24, 52],
+    [-165, -265, 26, 58], [ 145, -315, 26, 56], [ -52, -395, 22, 48], [ 195, -495, 28, 62],
+    [-210, -565, 26, 60], [  48, -645, 24, 54], [ 275, -725, 24, 58], [-290, -785, 24, 58],
+    [ -28,  -12, 16, 36], [  42,  210, 18, 44], [ 235,   15, 22, 52], [-235,  118, 22, 52],
+    [ -90,  310, 22, 55], [ 140,  290, 22, 55], [-290,  240, 20, 58]
+  ];
+  for (const [cx, cz, cnt, spread] of keyGroves) clusterCenters.push({ cx, cz, cnt, spread });
+
+  for (let c = 0; c < 42; c++) {
+    const z = lerp(-1900, 820, rng());
+    const vx = valleyCenterX(z);
+    const side = (rng() < 0.5 ? -1 : 1) * lerp(45, 760, Math.pow(rng(), 0.82));
+    clusterCenters.push({ cx: vx + side, cz: z, cnt: 10 + Math.floor(rng() * 14), spread: 58 + rng() * 52 });
+  }
+
+  for (const cl of clusterCenters) {
+    for (let k = 0; k < cl.cnt; k++) {
+      // Tight clustered distribution so chimneys form authentic interlocking rocky hoodoo groups!
+      const ang = rng() * TAU;
+      const rad = Math.pow(rng(), 0.72) * cl.spread;
+      const wx = cl.cx + Math.cos(ang) * rad;
+      const wz = cl.cz + Math.sin(ang) * rad;
+      const wy = getTerrainHeight(wx, wz);
+      const n = getTerrainNormal(wx, wz, 4.0);
+      if (n[1] < 0.72 || wy > 130.0) continue;
+
+      const vIdx = Math.floor(rng() * 4);
+      const scale = lerp(0.58, 1.50, Math.pow(rng(), 1.15));
+      const hScale = lerp(0.75, 1.38, rng());
+      const yaw = rng() * TAU;
+      const rose = clamp(smoothstep(-320, 850, wx) * 0.72 + rng() * 0.25, 0, 1);
+      const seed = rng();
+      perVariant[vIdx].push(wx, wy, wz, scale, yaw, hScale, rose, seed);
+    }
+  }
+
+  for (let v = 0; v < 4; v++) {
+    const mesh = buildFairyChimneyMesh(v);
+    const instData = new Float32Array(perVariant[v]);
+    const instCount = instData.length / 8;
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.verts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+
+    const ivbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ivbo);
+    gl.bufferData(gl.ARRAY_BUFFER, instData, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribDivisor(3, 1);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(4, 1);
+
+    const ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    chimneyBatches.push({ vao, indexCount: mesh.indices.length, instCount });
+  }
+}
+
+// --- Place Organic Valley Orchard & Creek-Bed Foliage Clusters ---
+const treeBatch = (() => {
+  const rng = mulberry32(777444);
+  const mesh = buildTreeMesh();
+  const inst = [];
+  // Cluster orchards naturally along the winding canyon floor wash & sheltered valleys
+  for (let grove = 0; grove < 70; grove++) {
+    const gz = lerp(-1650, 750, rng());
+    const gx = valleyCenterX(gz) + (rng() * 2 - 1) * 260.0;
+    const count = 6 + Math.floor(rng() * 11);
+    for (let k = 0; k < count; k++) {
+      const a = rng() * TAU;
+      const r = Math.sqrt(rng()) * 42.0;
+      const x = gx + Math.cos(a) * r;
+      const z = gz + Math.sin(a) * r;
+      const y = getTerrainHeight(x, z);
+      const n = getTerrainNormal(x, z, 4.0);
+      if (y > 56.0 || n[1] < 0.87) continue;
+      inst.push(x, y - 0.4, z, lerp(0.75, 1.85, rng()), rng() * TAU, rng());
+    }
+  }
+  const instData = new Float32Array(inst);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+  const ivbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, ivbo);
+  gl.bufferData(gl.ARRAY_BUFFER, instData, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(2, 1);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 24, 16); gl.vertexAttribDivisor(3, 1);
+
+  const ebo = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, indexCount: mesh.indices.length, instCount: instData.length / 6 };
+})();
+
+// --- Warm Göreme Village & Uchisar Cave-Hotel Lights ---
+const villageLights = (() => {
+  const rng = mulberry32(551199);
+  const data = [];
+  const pockets = [
+    [-330, -520, 150, 70],
+    [ 380, -840, 175, 55],
+    [-560, -780, 160, 55]
+  ];
+  for (const [cx, cz, rad, count] of pockets) {
+    for (let i = 0; i < count; i++) {
+      const a = rng() * TAU;
+      const r = Math.sqrt(rng()) * rad;
+      const x = cx + Math.cos(a) * r;
+      const z = cz + Math.sin(a) * r;
+      const y = getTerrainHeight(x, z) + 2.5 + rng() * 5.0;
+      const sz = lerp(0.8, 1.8, rng());
+      data.push(x, y, z, sz, 1.0, lerp(0.55, 0.78, rng()), lerp(0.18, 0.40, rng()));
+    }
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
+  gl.bindVertexArray(null);
+  return { vao, count: data.length / 7 };
+})();
+
+// --- Floating Morning Air Motes ---
+const moteBuffer = (() => {
+  const rng = mulberry32(818181);
+  const count = 200;
+  const arr = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    arr[i * 3]     = (rng() - 0.5) * 36.0;
+    arr[i * 3 + 1] = (rng() - 0.5) * 36.0;
+    arr[i * 3 + 2] = (rng() - 0.5) * 36.0;
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+  gl.bindVertexArray(null);
+  return { vao, count };
+})();
+
+// ============================================================================
+// 11. BALLOON FLEET GENERATION (112 BALLOONS FULL 360° ACROSS ALL DISTANCES!)
+// ============================================================================
+const PALETTES = [
+  [[0.68, 0.05, 0.05], [0.92, 0.86, 0.74], [0.05, 0.11, 0.30], [0.90, 0.58, 0.05]],
+  [[0.04, 0.18, 0.56], [0.94, 0.62, 0.04], [0.93, 0.90, 0.84], [0.80, 0.22, 0.04]],
+  [[0.04, 0.38, 0.36], [0.88, 0.30, 0.05], [0.92, 0.88, 0.78], [0.03, 0.16, 0.15]],
+  [[0.58, 0.06, 0.28], [0.94, 0.68, 0.06], [0.82, 0.16, 0.08], [0.10, 0.07, 0.32]],
+  [[0.78, 0.08, 0.06], [0.94, 0.64, 0.05], [0.06, 0.42, 0.17], [0.05, 0.22, 0.60]],
+  [[0.05, 0.46, 0.58], [0.86, 0.24, 0.14], [0.94, 0.92, 0.88], [0.04, 0.09, 0.24]],
+  [[0.44, 0.04, 0.09], [0.86, 0.60, 0.15], [0.92, 0.86, 0.74], [0.68, 0.22, 0.08]],
+  [[0.92, 0.72, 0.06], [0.09, 0.34, 0.68], [0.82, 0.13, 0.05], [0.94, 0.92, 0.88]],
+  [[0.88, 0.46, 0.04], [0.28, 0.05, 0.28], [0.05, 0.42, 0.46], [0.92, 0.86, 0.76]],
+  [[0.92, 0.89, 0.82], [0.74, 0.06, 0.06], [0.05, 0.12, 0.32], [0.88, 0.60, 0.08]],
+  [[0.88, 0.26, 0.04], [0.07, 0.09, 0.16], [0.92, 0.64, 0.07], [0.90, 0.88, 0.82]],
+  [[0.05, 0.34, 0.14], [0.90, 0.64, 0.08], [0.70, 0.07, 0.08], [0.92, 0.88, 0.78]]
+];
+
+const heroBalloon = {
+  palette: [[0.72, 0.06, 0.06], [0.94, 0.88, 0.76], [0.06, 0.14, 0.34], [0.92, 0.60, 0.06]],
+  pattern: 0,
+  x: 0, y: 120, z: 0,
+  yaw: -0.14,
+  swayX: 0, swayZ: 0,
+  burn: 0.0,
+  burnManualTimer: 0.0,
+  burnPeriod: 11.5,
+  burnDuration: 3.1,
+  burnPhase: 8.2
+};
+
+const fleet = [];
+{
+  const rng = mulberry32(20261204);
+
+  function addBalloon(relX, relZ, altAboveGround, scale, tier, paletteIdx, patternIdx, burnPhase) {
+    const wx = relX;
+    const wz = relZ;
+    const groundY = getTerrainHeight(wx, wz);
+    const wy = Math.max(groundY + 24.0, altAboveGround);
+    const pal = PALETTES[paletteIdx % PALETTES.length];
+    fleet.push({
+      x0: wx, y0: wy, z0: wz,
+      x: wx, y: wy, z: wz,
+      scale,
+      tier,
+      palette: pal,
+      pattern: patternIdx % 10,
+      yaw0: rng() * TAU,
+      yawSpeed: (rng() - 0.5) * 0.032,
+      vx: lerp(0.5, 2.1, clamp((wy - 60) / 340, 0, 1)) + (rng() - 0.5) * 0.65,
+      vz: lerp(-2.6, -4.9, clamp((wy - 60) / 340, 0, 1)) + (rng() - 0.5) * 0.75,
+      climbRate: lerp(0.22, 0.60, rng()),
+      bobPhase: rng() * TAU,
+      bobAmp: lerp(1.5, 3.8, rng()),
+      burnPeriod: lerp(7.2, 15.5, rng()),
+      burnDuration: lerp(2.4, 4.4, rng()),
+      burnPhase: burnPhase !== undefined ? burnPhase : rng() * 15.0,
+      burn: 0.0
+    });
+  }
+
+  // 1) HERO NEARBY BALLOONS (40m - 190m around full 360° — super clear wicker baskets, rigging & roaring burners!)
+  const heroSpecs = [
+    // Forward sunrise vista heroes
+    [ -44,  -62, 126, 1.02,  1, 2,  0.4], // Close left-front hero (burner firing!)
+    [  54,  -84, 146, 1.04,  0, 1,  2.8], // Close right-front hero higher up, spiral stripes
+    [  18, -118, 102, 0.96,  2, 3,  0.6], // Lower foreground glowing checkerboard!
+    [ -88, -126, 166, 1.00,  3, 6,  5.2], // High left-front diamond medallion
+    [  96,  -46, 118, 0.98,  4, 5,  1.0], // Right flank
+    [ -16,  -72,  82, 0.93,  8, 2,  1.2], // Low over foreground fairy chimneys!
+    [ 124, -148, 174, 1.04, 10, 1,  0.2], // Sunlit right-front high
+    [ -36, -168, 152, 1.00, 11, 8,  6.1], // Mid-front
+    [  44, -184, 126, 0.98,  9, 3,  1.9], // Mid-front right
+    // Sides & full 360° behind us so looking ANYWHERE is breathtaking!
+    [-112,   14, 134, 1.00,  5, 7,  3.5],
+    [  66,   68, 140, 0.98,  6, 4,  0.5],
+    [ -56,   82, 118, 0.97,  7, 0,  1.1],
+    [  18,  112, 156, 1.02,  0, 6,  2.4], // Directly behind us catching golden frontlight!
+    [ -98,  148, 138, 1.00,  4, 1,  0.3], // Rear-left front-lit!
+    [ 110,  156, 122, 0.96,  2, 2,  3.1]  // Rear-right front-lit!
+  ];
+  for (const s of heroSpecs) {
+    addBalloon(s[0], s[1] + 85, s[2], s[3], 0, s[4], s[5], s[6]);
+  }
+
+  // 2) MIDGROUND BALLOONS (200m - 950m across full 360°, dense over sunrise valleys!)
+  for (let i = 0; i < 45; i++) {
+    const inFront = i < 28;
+    const ang = inFront
+      ? lerp(-PI * 0.48, PI * 0.48, rng()) - PI * 0.5
+      : lerp(PI * 0.12, PI * 0.88, rng()); // fills rear 180° & flanks richly!
+    const dist = lerp(200, 920, Math.pow(rng(), 0.86));
+    const rx = Math.cos(ang) * dist;
+    const rz = Math.sin(ang) * dist + 70;
+    const alt = lerp(68, 315, Math.pow(rng(), 0.92));
+    addBalloon(rx, rz, alt, lerp(0.90, 1.12, rng()), 1, i, (i * 3 + 1) % 10, rng() * 14.0);
+  }
+
+  // 3) DISTANT & HORIZON BALLOONS (950m - 4600m: glowing lanterns & delicate horizon dots!)
+  for (let i = 0; i < 68; i++) {
+    const inFront = i < 48;
+    const ang = inFront
+      ? lerp(-PI * 0.56, PI * 0.56, rng()) - PI * 0.5
+      : rng() * TAU;
+    const dist = lerp(950, 4500, Math.pow(rng(), 1.02));
+    const rx = Math.cos(ang) * dist;
+    const rz = Math.sin(ang) * dist - 120;
+    const alt = lerp(100, 460, rng());
+    addBalloon(rx, rz, alt, lerp(0.95, 1.24, rng()), 2, i + 5, i % 10, rng() * 14.0);
+  }
+}
+
+// ============================================================================
+// 12. HDR FRAMEBUFFERS & BLOOM PING-PONG TARGETS
+// ============================================================================
+let fboScene = null, texScene = null, rboDepth = null;
+let fboBloomA1 = null, texBloomA1 = null, fboBloomB1 = null, texBloomB1 = null;
+let fboBloomA2 = null, texBloomA2 = null, fboBloomB2 = null, texBloomB2 = null;
+let fbW = 0, fbH = 0, b1W = 0, b1H = 0, b2W = 0, b2H = 0;
+
+function createColorTarget(w, h) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  const internalFmt = useHDR ? gl.RGBA16F : gl.RGBA8;
+  const type = useHDR ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, gl.RGBA, type, null);
+  const filter = (!useHDR || extHalfLinear || extFloatLinear) ? gl.LINEAR : gl.NEAREST;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { fbo, tex };
+}
+
+function resizeBuffers() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+  const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+  if (w === fbW && h === fbH) return;
+  fbW = w; fbH = h;
+  canvas.width = w;
+  canvas.height = h;
+
+  [fboScene, fboBloomA1, fboBloomB1, fboBloomA2, fboBloomB2].forEach(f => f && gl.deleteFramebuffer(f));
+  [texScene, texBloomA1, texBloomB1, texBloomA2, texBloomB2].forEach(t => t && gl.deleteTexture(t));
+  if (rboDepth) gl.deleteRenderbuffer(rboDepth);
+
+  const main = createColorTarget(w, h);
+  fboScene = main.fbo; texScene = main.tex;
+  rboDepth = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rboDepth);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rboDepth);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  b1W = Math.max(2, w >> 2); b1H = Math.max(2, h >> 2);
+  b2W = Math.max(2, w >> 3); b2H = Math.max(2, h >> 3);
+  ({ fbo: fboBloomA1, tex: texBloomA1 } = createColorTarget(b1W, b1H));
+  ({ fbo: fboBloomB1, tex: texBloomB1 } = createColorTarget(b1W, b1H));
+  ({ fbo: fboBloomA2, tex: texBloomA2 } = createColorTarget(b2W, b2H));
+  ({ fbo: fboBloomB2, tex: texBloomB2 } = createColorTarget(b2W, b2H));
+}
+
+window.addEventListener('resize', resizeBuffers);
+resizeBuffers();
+
+// ============================================================================
+// 13. INTERACTIVE 360° CAMERA, TOUCH, PINCH-ZOOM & SEAMLESS AUTO-DRIFT
+// ============================================================================
+const cam = {
+  yaw: numParam('yaw', 0.14),
+  pitch: numParam('pitch', -0.02),
+  fovDeg: numParam('fov', 56.0),
+  targetYaw: numParam('yaw', 0.14),
+  targetPitch: numParam('pitch', -0.02),
+  targetFovDeg: numParam('fov', 56.0),
+  velYaw: 0.0,
+  velPitch: 0.0,
+  lastInputTime: -999.0,
+  autoBlend: hasParam('yaw') || hasParam('pitch') ? 0.0 : 1.0,
+  autoTime: 0.0,
+  manualLock: hasParam('lock')
+};
+
+const IDLE_RESUME_SEC = 4.5;
+let isMouseDown = false;
+let lastMouseX = 0, lastMouseY = 0;
+let hintDismissed = hasParam('nohint');
+if (hintDismissed) hintEl.classList.add('hidden');
+
+function markUserInput() {
+  cam.lastInputTime = performance.now() * 0.001;
+  cam.autoBlend = 0.0;
+  if (!hintDismissed) {
+    hintDismissed = true;
+    hintEl.classList.add('hidden');
+  }
+}
+
+setTimeout(() => {
+  if (!hintDismissed) {
+    hintDismissed = true;
+    hintEl.classList.add('hidden');
+  }
+}, 6500);
+
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  isMouseDown = true;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  cam.velYaw = 0; cam.velPitch = 0;
+  canvas.classList.add('dragging');
+  markUserInput();
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isMouseDown) return;
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  const sens = 0.0038 * (cam.fovDeg / 56.0);
+  cam.targetYaw -= dx * sens;
+  cam.targetPitch = clamp(cam.targetPitch + dy * sens, -87.0 * DEG, 89.0 * DEG);
+  cam.velYaw = -dx * sens * 0.35;
+  cam.velPitch = dy * sens * 0.35;
+  markUserInput();
+});
+
+window.addEventListener('mouseup', () => {
+  isMouseDown = false;
+  canvas.classList.remove('dragging');
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const delta = clamp(e.deltaY, -120, 120) * 0.042;
+  cam.targetFovDeg = clamp(cam.targetFovDeg + delta, 18.0, 82.0);
+  markUserInput();
+}, { passive: false });
+
+const activeTouches = new Map();
+let lastPinchDist = 0;
+
+function getTouchPairDist() {
+  const pts = Array.from(activeTouches.values());
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+  }
+  if (activeTouches.size >= 2) lastPinchDist = getTouchPairDist();
+  cam.velYaw = 0; cam.velPitch = 0;
+  markUserInput();
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (activeTouches.size === 1 && e.touches.length === 1) {
+    const t = e.touches[0];
+    const prev = activeTouches.get(t.identifier);
+    if (prev) {
+      const dx = t.clientX - prev.x;
+      const dy = t.clientY - prev.y;
+      const sens = 0.0046 * (cam.fovDeg / 56.0);
+      cam.targetYaw -= dx * sens;
+      cam.targetPitch = clamp(cam.targetPitch + dy * sens, -87.0 * DEG, 89.0 * DEG);
+      cam.velYaw = -dx * sens * 0.25;
+      cam.velPitch = dy * sens * 0.25;
+    }
+    activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+  } else if (e.touches.length >= 2) {
+    for (const t of e.changedTouches) {
+      if (activeTouches.has(t.identifier)) {
+        activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+      }
+    }
+    const dist = getTouchPairDist();
+    if (lastPinchDist > 5 && dist > 5) {
+      const ratio = lastPinchDist / dist;
+      cam.targetFovDeg = clamp(cam.targetFovDeg * Math.pow(ratio, 0.92), 18.0, 82.0);
+    }
+    lastPinchDist = dist;
+  }
+  markUserInput();
+}, { passive: false });
+
+function handleTouchEnd(e) {
+  for (const t of e.changedTouches) activeTouches.delete(t.identifier);
+  if (activeTouches.size < 2) lastPinchDist = 0;
+}
+canvas.addEventListener('touchend', handleTouchEnd);
+canvas.addEventListener('touchcancel', handleTouchEnd);
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    heroBalloon.burnManualTimer = 2.8;
+  } else if (e.code === 'ArrowLeft') {
+    cam.targetYaw -= 0.08; markUserInput();
+  } else if (e.code === 'ArrowRight') {
+    cam.targetYaw += 0.08; markUserInput();
+  } else if (e.code === 'ArrowUp') {
+    cam.targetPitch = clamp(cam.targetPitch + 0.08, -87 * DEG, 89 * DEG); markUserInput();
+  } else if (e.code === 'ArrowDown') {
+    cam.targetPitch = clamp(cam.targetPitch - 0.08, -87 * DEG, 89 * DEG); markUserInput();
+  }
+});
+
+// ============================================================================
+// 14. BURNER CYCLE & MAIN RENDER LOOP
+// ============================================================================
+function evalBurnCycle(t, period, duration, phase) {
+  const m = (t + phase) % period;
+  if (m > duration) return 0.0;
+  const attack = smoothstep(0.0, 0.22, m);
+  const release = 1.0 - smoothstep(duration - 0.42, duration, m);
+  const pulse = 0.86 + 0.14 * Math.sin(t * 17.3 + phase * 3.1) * Math.cos(t * 11.1 + phase);
+  return clamp(attack * release * pulse, 0.0, 1.0);
+}
+
+const projMat = new Float32Array(16);
+const viewMat = new Float32Array(16);
+const viewProjMat = new Float32Array(16);
+const invViewProjMat = new Float32Array(16);
+const modelMat = new Float32Array(16);
+const emptyVao = gl.createVertexArray();
+
+function invertMat4(m, out) {
+  const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+  const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+  const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+  const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+  const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10;
+  const b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11;
+  const b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30;
+  const b08 = a20 * a33 - a23 * a30, b09 = a21 * a32 - a22 * a31;
+  const b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!det) return out;
+  det = 1.0 / det;
+  out[0]  = ( a11 * b11 - a12 * b10 + a13 * b09) * det;
+  out[1]  = (-a01 * b11 + a02 * b10 - a03 * b09) * det;
+  out[2]  = ( a31 * b05 - a32 * b04 + a33 * b03) * det;
+  out[3]  = (-a21 * b05 + a22 * b04 - a23 * b03) * det;
+  out[4]  = (-a10 * b11 + a12 * b08 - a13 * b07) * det;
+  out[5]  = ( a00 * b11 - a02 * b08 + a03 * b07) * det;
+  out[6]  = (-a30 * b05 + a32 * b02 - a33 * b01) * det;
+  out[7]  = ( a20 * b05 - a22 * b02 + a23 * b01) * det;
+  out[8]  = ( a10 * b10 - a11 * b08 + a13 * b06) * det;
+  out[9]  = (-a00 * b10 + a01 * b08 - a03 * b06) * det;
+  out[10] = ( a30 * b04 - a31 * b02 + a33 * b00) * det;
+  out[11] = (-a20 * b04 + a21 * b02 - a23 * b00) * det;
+  out[12] = (-a10 * b09 + a11 * b07 - a12 * b06) * det;
+  out[13] = ( a00 * b09 - a01 * b07 + a02 * b06) * det;
+  out[14] = (-a30 * b03 + a31 * b01 - a32 * b00) * det;
+  out[15] = ( a20 * b03 - a21 * b01 + a22 * b00) * det;
+  return out;
+}
+
+let timeOffset = numParam('t', 0.0);
+let fixedTime = hasParam('freeze');
+let forceHeroBurn = hasParam('burn') ? numParam('burn', 1.0) : -1.0;
+
+let startWall = performance.now() * 0.001;
+let prevWall = startWall;
+
+function setAtmosUniforms(u, camPos, sunDir, sunElev, simTime) {
+  if (u.uCamPos !== undefined) gl.uniform3fv(u.uCamPos, camPos);
+  if (u.uSunDir !== undefined) gl.uniform3fv(u.uSunDir, sunDir);
+  if (u.uSunElev !== undefined) gl.uniform1f(u.uSunElev, sunElev);
+  if (u.uTime !== undefined) gl.uniform1f(u.uTime, simTime);
+  if (u.uHeightMap !== undefined) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, heightMapTex);
+    gl.uniform1i(u.uHeightMap, 0);
+  }
+}
+
+function renderFrame(nowMs) {
+  const now = nowMs * 0.001;
+  const dt = clamp(now - prevWall, 0.001, 0.05);
+  prevWall = now;
+
+  const simTime = fixedTime ? timeOffset : (now - startWall + timeOffset);
+
+  // --- 1. Sunrise Progression (Sun crests cleanly above eastern Anatolian pass at 4.3° and climbs to 13.8°!) ---
+  const sunProgress = 1.0 - Math.exp(-simTime / 140.0);
+  const sunElevDeg = lerp(4.3, 13.8, sunProgress);
+  const sunElev = sunElevDeg * DEG;
+  const sunAz = (23.5 + sunProgress * 12.0) * DEG;
+  const sunDir = [
+    Math.sin(sunAz) * Math.cos(sunElev),
+    Math.sin(sunElev),
+    -Math.cos(sunAz) * Math.cos(sunElev)
+  ];
+
+  // --- 2. Update Hero Balloon Flight Path ---
+  const flightT = simTime;
+  const heroZ = 95.0 - (flightT * 2.55) % 920.0;
+  const heroX = valleyCenterX(heroZ) * 0.22 + Math.sin(flightT * 0.032) * 30.0;
+  const groundBelow = getTerrainHeight(heroX, heroZ);
+  const climbAlt = 98.0 + 132.0 * (1.0 - Math.exp(-flightT / 120.0)) + Math.sin(flightT * 0.09) * 5.2;
+  heroBalloon.x = heroX;
+  heroBalloon.z = heroZ;
+  heroBalloon.y = Math.max(groundBelow + 58.0, climbAlt);
+
+  heroBalloon.swayX = Math.sin(flightT * 0.55) * 0.009 + Math.cos(flightT * 0.31) * 0.005;
+  heroBalloon.swayZ = Math.cos(flightT * 0.48) * 0.011 + Math.sin(flightT * 0.27) * 0.006;
+
+  if (heroBalloon.burnManualTimer > 0) heroBalloon.burnManualTimer = Math.max(0, heroBalloon.burnManualTimer - dt);
+  const autoHeroBurn = evalBurnCycle(simTime, heroBalloon.burnPeriod, heroBalloon.burnDuration, heroBalloon.burnPhase);
+  heroBalloon.burn = forceHeroBurn >= 0.0
+    ? forceHeroBurn
+    : Math.max(autoHeroBurn, smoothstep(0.0, 0.35, heroBalloon.burnManualTimer));
+
+  // --- 3. Interactive Camera + Auto-Drift Resume ---
+  const idleSec = now - cam.lastInputTime;
+  if (!isMouseDown && activeTouches.size === 0 && !cam.manualLock) {
+    cam.targetYaw += cam.velYaw;
+    cam.targetPitch = clamp(cam.targetPitch + cam.velPitch, -87.0 * DEG, 89.0 * DEG);
+    cam.velYaw *= Math.exp(-dt * 6.5);
+    cam.velPitch *= Math.exp(-dt * 6.5);
+
+    if (idleSec > IDLE_RESUME_SEC) {
+      const ramp = smoothstep(IDLE_RESUME_SEC, IDLE_RESUME_SEC + 3.2, idleSec);
+      cam.autoBlend = lerp(cam.autoBlend, ramp, clamp(dt * 1.4, 0, 1));
+      cam.autoTime += dt * cam.autoBlend;
+      const yawDriftSpeed = (0.042 * Math.cos(cam.autoTime * 0.075) + 0.018 * Math.sin(cam.autoTime * 0.031)) * cam.autoBlend;
+      cam.targetYaw += yawDriftSpeed * dt;
+      const desiredPitch = (0.045 * Math.sin(cam.autoTime * 0.11 + 0.6) - 0.025);
+      cam.targetPitch = lerp(cam.targetPitch, desiredPitch, dt * 0.22 * cam.autoBlend);
+      cam.targetFovDeg = lerp(cam.targetFovDeg, 56.0, dt * 0.14 * cam.autoBlend);
+    }
+  }
+
+  const damp = 1.0 - Math.exp(-dt * 9.5);
+  cam.yaw = lerp(cam.yaw, cam.targetYaw, damp);
+  cam.pitch = lerp(cam.pitch, cam.targetPitch, damp);
+  cam.fovDeg = lerp(cam.fovDeg, cam.targetFovDeg, 1.0 - Math.exp(-dt * 8.0));
+
+  const lookDirX = Math.sin(cam.yaw) * Math.cos(cam.pitch);
+  const lookDirY = Math.sin(cam.pitch);
+  const lookDirZ = -Math.cos(cam.yaw) * Math.cos(cam.pitch);
+
+  const downLean = smoothstep(-0.18, -0.78, cam.pitch);
+  const upOffset = smoothstep(0.25, 0.85, cam.pitch);
+  // Compute look direction in basket's local frame so leaning works identically across all 360°!
+  const relYaw = cam.yaw + heroBalloon.yaw;
+  const fwdX = Math.sin(relYaw), fwdZ = -Math.cos(relYaw);
+  const leanDist = lerp(0.14, 0.68, downLean) * (1.0 - upOffset * 0.55);
+  const localCamX = clamp(fwdX * leanDist, -0.86, 0.86);
+  const localCamZ = clamp(fwdZ * leanDist + upOffset * 0.34, -0.72, 0.72);
+  const localCamY = lerp(1.66, 1.74, downLean) - upOffset * 0.08;
+
+  mat4TRS(heroBalloon.x, heroBalloon.y, heroBalloon.z, heroBalloon.swayX, heroBalloon.yaw, heroBalloon.swayZ, 1, 1, 1, modelMat);
+  const camWorldX = modelMat[0] * localCamX + modelMat[4] * localCamY + modelMat[8]  * localCamZ + modelMat[12];
+  const camWorldY = modelMat[1] * localCamX + modelMat[5] * localCamY + modelMat[9]  * localCamZ + modelMat[13];
+  const camWorldZ = modelMat[2] * localCamX + modelMat[6] * localCamY + modelMat[10] * localCamZ + modelMat[14];
+  const camPos = [camWorldX, camWorldY, camWorldZ];
+
+  const aspect = fbW / fbH;
+  mat4Perspective(cam.fovDeg * DEG, aspect, 0.14, 24000.0, projMat);
+  const targetPos = [camWorldX + lookDirX, camWorldY + lookDirY, camWorldZ + lookDirZ];
+  const rollAmt = heroBalloon.swayZ * 0.45 * Math.cos(cam.pitch);
+  const upVec = [Math.sin(rollAmt), Math.cos(rollAmt), 0];
+  mat4LookAt(camPos, targetPos, upVec, viewMat);
+  mat4Mul(projMat, viewMat, viewProjMat);
+  invertMat4(viewProjMat, invViewProjMat);
+
+  // --- 4. Update Fleet Balloons ---
+  for (let i = 0; i < fleet.length; i++) {
+    const b = fleet[i];
+    const driftT = simTime % 360.0;
+    b.x = b.x0 + b.vx * driftT + Math.sin(simTime * 0.045 + b.bobPhase) * 8.5;
+    b.z = b.z0 + b.vz * driftT;
+    const bob = Math.sin(simTime * 0.18 + b.bobPhase) * b.bobAmp;
+    const climb = b.climbRate * (1.0 - Math.exp(-simTime / 140.0)) * 135.0;
+    b.y = b.y0 + climb + bob;
+    const gy = getTerrainHeight(b.x, b.z);
+    if (b.y < gy + 18.0) b.y = gy + 18.0;
+    const dxh = b.x - heroBalloon.x, dyh = b.y - heroBalloon.y, dzh = b.z - heroBalloon.z;
+    const dh = Math.hypot(dxh, dyh, dzh);
+    if (dh < 36.0 && dh > 0.01) {
+      const push = (36.0 - dh) / dh;
+      b.x += dxh * push; b.z += dzh * push;
+    }
+    b.burn = evalBurnCycle(simTime, b.burnPeriod, b.burnDuration, b.burnPhase);
+  }
+
+  // ============================================================================
+  // PASS 1: RENDER 3D HDR SCENE
+  // ============================================================================
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene);
+  gl.viewport(0, 0, fbW, fbH);
+  gl.clearColor(0.04, 0.04, 0.08, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // 1A. Sky Dome + Rising Sun + Underlit Sunrise Cirrus Clouds
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(skyProg.prog);
+  gl.uniformMatrix4fv(skyProg.u.uInvViewProj, false, invViewProjMat);
+  setAtmosUniforms(skyProg.u, camPos, sunDir, sunElev, simTime);
+  gl.bindVertexArray(emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.depthMask(true);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+
+  // 1B. Stratified Volcanic Badlands Terrain
+  gl.useProgram(terrainProg.prog);
+  gl.uniformMatrix4fv(terrainProg.u.uViewProj, false, viewProjMat);
+  setAtmosUniforms(terrainProg.u, camPos, sunDir, sunElev, simTime);
+  gl.bindVertexArray(terrainMesh.vao);
+  gl.drawElements(gl.TRIANGLES, terrainMesh.count, terrainMesh.indexType, 0);
+
+  // 1C. Instanced Craggy Eroded 3D Fairy Chimneys
+  gl.useProgram(chimneyProg.prog);
+  gl.uniformMatrix4fv(chimneyProg.u.uViewProj, false, viewProjMat);
+  setAtmosUniforms(chimneyProg.u, camPos, sunDir, sunElev, simTime);
+  for (const batch of chimneyBatches) {
+    if (batch.instCount <= 0) continue;
+    gl.bindVertexArray(batch.vao);
+    gl.drawElementsInstanced(gl.TRIANGLES, batch.indexCount, gl.UNSIGNED_SHORT, 0, batch.instCount);
+  }
+
+  // 1D. Instanced Valley Orchard Trees & Scrub
+  gl.useProgram(treeProg.prog);
+  gl.uniformMatrix4fv(treeProg.u.uViewProj, false, viewProjMat);
+  setAtmosUniforms(treeProg.u, camPos, sunDir, sunElev, simTime);
+  gl.bindVertexArray(treeBatch.vao);
+  gl.drawElementsInstanced(gl.TRIANGLES, treeBatch.indexCount, gl.UNSIGNED_SHORT, 0, treeBatch.instCount);
+
+  // 1E. All Hot Air Balloon Envelopes (Hero + Fleet with distance LOD)
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(balloonProg.prog);
+  gl.uniformMatrix4fv(balloonProg.u.uViewProj, false, viewProjMat);
+  setAtmosUniforms(balloonProg.u, camPos, sunDir, sunElev, simTime);
+
+  mat4TRS(heroBalloon.x, heroBalloon.y, heroBalloon.z, heroBalloon.swayX, heroBalloon.yaw, heroBalloon.swayZ, 1, 1, 1, modelMat);
+  gl.uniformMatrix4fv(balloonProg.u.uModel, false, modelMat);
+  gl.uniform3fv(balloonProg.u.uColA, heroBalloon.palette[0]);
+  gl.uniform3fv(balloonProg.u.uColB, heroBalloon.palette[1]);
+  gl.uniform3fv(balloonProg.u.uColC, heroBalloon.palette[2]);
+  gl.uniform3fv(balloonProg.u.uColD, heroBalloon.palette[3]);
+  gl.uniform1i(balloonProg.u.uPattern, heroBalloon.pattern);
+  gl.uniform1f(balloonProg.u.uBurn, heroBalloon.burn);
+  gl.uniform1f(balloonProg.u.uGoreCount, 24.0);
+  gl.uniform1f(balloonProg.u.uIsHero, 1.0);
+  gl.bindVertexArray(heroEnvelope.vao);
+  gl.drawElements(gl.TRIANGLES, heroEnvelope.count, heroEnvelope.indexType, 0);
+
+  let boundVao = heroEnvelope.vao;
+  for (let i = 0; i < fleet.length; i++) {
+    const b = fleet[i];
+    const dist = Math.hypot(b.x - camPos[0], b.y - camPos[1], b.z - camPos[2]);
+    let mesh, goreCnt;
+    if (dist < 280.0) { mesh = heroEnvelope; goreCnt = 24.0; }
+    else if (dist < 1000.0) { mesh = midEnvelope; goreCnt = 16.0; }
+    else { mesh = farEnvelope; goreCnt = 10.0; }
+
+    if (boundVao !== mesh.vao) {
+      gl.bindVertexArray(mesh.vao);
+      boundVao = mesh.vao;
+    }
+    const swayX = Math.sin(simTime * 0.52 + b.bobPhase) * 0.018;
+    const swayZ = Math.cos(simTime * 0.44 + b.bobPhase) * 0.018;
+    const yaw = b.yaw0 + simTime * b.yawSpeed;
+    mat4TRS(b.x, b.y, b.z, swayX, yaw, swayZ, b.scale, b.scale, b.scale, modelMat);
+    gl.uniformMatrix4fv(balloonProg.u.uModel, false, modelMat);
+    gl.uniform3fv(balloonProg.u.uColA, b.palette[0]);
+    gl.uniform3fv(balloonProg.u.uColB, b.palette[1]);
+    gl.uniform3fv(balloonProg.u.uColC, b.palette[2]);
+    gl.uniform3fv(balloonProg.u.uColD, b.palette[3]);
+    gl.uniform1i(balloonProg.u.uPattern, b.pattern);
+    gl.uniform1f(balloonProg.u.uBurn, b.burn);
+    gl.uniform1f(balloonProg.u.uGoreCount, goreCnt);
+    gl.uniform1f(balloonProg.u.uIsHero, 0.0);
+    gl.drawElements(gl.TRIANGLES, mesh.count, mesh.indexType, 0);
+  }
+
+  // 1F. Wicker Baskets, Leather Bolsters, Uprights, Burner Coils & Cables
+  gl.useProgram(basketProg.prog);
+  gl.uniformMatrix4fv(basketProg.u.uViewProj, false, viewProjMat);
+  setAtmosUniforms(basketProg.u, camPos, sunDir, sunElev, simTime);
+
+  mat4TRS(heroBalloon.x, heroBalloon.y, heroBalloon.z, heroBalloon.swayX, heroBalloon.yaw, heroBalloon.swayZ, 1, 1, 1, modelMat);
+  gl.uniformMatrix4fv(basketProg.u.uModel, false, modelMat);
+  gl.uniform1f(basketProg.u.uBurn, heroBalloon.burn);
+  gl.uniform1f(basketProg.u.uIsHero, 1.0);
+  gl.bindVertexArray(heroBasket.vao);
+  gl.drawElements(gl.TRIANGLES, heroBasket.count, heroBasket.indexType, 0);
+
+  gl.bindVertexArray(extBasket.vao);
+  for (let i = 0; i < fleet.length; i++) {
+    const b = fleet[i];
+    const dist = Math.hypot(b.x - camPos[0], b.y - camPos[1], b.z - camPos[2]);
+    if (dist > 2400.0) continue;
+    const swayX = Math.sin(simTime * 0.52 + b.bobPhase) * 0.018;
+    const swayZ = Math.cos(simTime * 0.44 + b.bobPhase) * 0.018;
+    const yaw = b.yaw0 + simTime * b.yawSpeed;
+    mat4TRS(b.x, b.y, b.z, swayX, yaw, swayZ, b.scale, b.scale, b.scale, modelMat);
+    gl.uniformMatrix4fv(basketProg.u.uModel, false, modelMat);
+    gl.uniform1f(basketProg.u.uBurn, b.burn);
+    gl.uniform1f(basketProg.u.uIsHero, 0.0);
+    gl.drawElements(gl.TRIANGLES, extBasket.count, extBasket.indexType, 0);
+  }
+
+  // --- Additive Translucent Effects ---
+  gl.depthMask(false);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+
+  // 1G. Warm Göreme Valley Lights
+  gl.useProgram(villageLightProg.prog);
+  gl.uniformMatrix4fv(villageLightProg.u.uViewProj, false, viewProjMat);
+  gl.uniform3fv(villageLightProg.u.uCamPos, camPos);
+  gl.uniform1f(villageLightProg.u.uSunElev, sunElev);
+  gl.uniform1f(villageLightProg.u.uPixelRatio, Math.min(window.devicePixelRatio || 1, 2.0));
+  gl.bindVertexArray(villageLights.vao);
+  gl.drawArrays(gl.POINTS, 0, villageLights.count);
+
+  // 1H. Volumetric Roaring Propane Burner Flames
+  gl.useProgram(flameProg.prog);
+  gl.uniformMatrix4fv(flameProg.u.uViewProj, false, viewProjMat);
+  gl.uniform1f(flameProg.u.uTime, simTime);
+  gl.uniform3fv(flameProg.u.uCamPos, camPos);
+  gl.bindVertexArray(flameMesh.vao);
+
+  if (heroBalloon.burn > 0.02) {
+    mat4TRS(heroBalloon.x, heroBalloon.y, heroBalloon.z, heroBalloon.swayX, heroBalloon.yaw, heroBalloon.swayZ, 1, 1, 1, modelMat);
+    gl.uniformMatrix4fv(flameProg.u.uModel, false, modelMat);
+    gl.uniform1f(flameProg.u.uBurn, heroBalloon.burn);
+    gl.drawElements(gl.TRIANGLES, flameMesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+  for (let i = 0; i < fleet.length; i++) {
+    const b = fleet[i];
+    if (b.burn < 0.03) continue;
+    const dist = Math.hypot(b.x - camPos[0], b.y - camPos[1], b.z - camPos[2]);
+    if (dist > 2900.0) continue;
+    const swayX = Math.sin(simTime * 0.52 + b.bobPhase) * 0.018;
+    const swayZ = Math.cos(simTime * 0.44 + b.bobPhase) * 0.018;
+    const yaw = b.yaw0 + simTime * b.yawSpeed;
+    mat4TRS(b.x, b.y, b.z, swayX, yaw, swayZ, b.scale, b.scale, b.scale, modelMat);
+    gl.uniformMatrix4fv(flameProg.u.uModel, false, modelMat);
+    gl.uniform1f(flameProg.u.uBurn, b.burn);
+    gl.drawElements(gl.TRIANGLES, flameMesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // 1I. Subtle Sunlit Morning Air Motes
+  gl.useProgram(moteProg.prog);
+  gl.uniformMatrix4fv(moteProg.u.uViewProj, false, viewProjMat);
+  gl.uniform3fv(moteProg.u.uCamPos, camPos);
+  gl.uniform1f(moteProg.u.uTime, simTime);
+  gl.uniform1f(moteProg.u.uPixelRatio, Math.min(window.devicePixelRatio || 1, 2.0));
+  gl.uniform3f(moteProg.u.uSunColor, 1.35, 0.90, 0.58);
+  gl.bindVertexArray(moteBuffer.vao);
+  gl.drawArrays(gl.POINTS, 0, moteBuffer.count);
+
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.disable(gl.DEPTH_TEST);
+
+  // ============================================================================
+  // PASS 2: TWO-LEVEL SEPARABLE HDR BLOOM
+  // ============================================================================
+  gl.bindVertexArray(emptyVao);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA1);
+  gl.viewport(0, 0, b1W, b1H);
+  gl.useProgram(bloomThreshProg.prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texScene);
+  gl.uniform1i(bloomThreshProg.u.uScene, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.useProgram(blurProg.prog);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB1);
+  gl.bindTexture(gl.TEXTURE_2D, texBloomA1);
+  gl.uniform1i(blurProg.u.uTex, 0);
+  gl.uniform2f(blurProg.u.uDir, 1.0 / b1W, 0.0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA1);
+  gl.bindTexture(gl.TEXTURE_2D, texBloomB1);
+  gl.uniform2f(blurProg.u.uDir, 0.0, 1.0 / b1H);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.viewport(0, 0, b2W, b2H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomB2);
+  gl.bindTexture(gl.TEXTURE_2D, texBloomA1);
+  gl.uniform2f(blurProg.u.uDir, 1.4 / b2W, 0.0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboBloomA2);
+  gl.bindTexture(gl.TEXTURE_2D, texBloomB2);
+  gl.uniform2f(blurProg.u.uDir, 0.0, 1.4 / b2H);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // ============================================================================
+  // PASS 3: ACES FILMIC TONE MAPPING & COMPOSITE TO SCREEN
+  // ============================================================================
+  const sunWorldX = camPos[0] + sunDir[0] * 10000.0;
+  const sunWorldY = camPos[1] + sunDir[1] * 10000.0;
+  const sunWorldZ = camPos[2] + sunDir[2] * 10000.0;
+  const clipX = viewProjMat[0] * sunWorldX + viewProjMat[4] * sunWorldY + viewProjMat[8]  * sunWorldZ + viewProjMat[12];
+  const clipY = viewProjMat[1] * sunWorldX + viewProjMat[5] * sunWorldY + viewProjMat[9]  * sunWorldZ + viewProjMat[13];
+  const clipW = viewProjMat[3] * sunWorldX + viewProjMat[7] * sunWorldY + viewProjMat[11] * sunWorldZ + viewProjMat[15];
+  let sunVis = 0.0, sunScrX = 0.5, sunScrY = 0.5;
+  if (clipW > 0.0) {
+    sunScrX = (clipX / clipW) * 0.5 + 0.5;
+    sunScrY = (clipY / clipW) * 0.5 + 0.5;
+    const facing = clamp(lookDirX * sunDir[0] + lookDirY * sunDir[1] + lookDirZ * sunDir[2], 0.0, 1.0);
+    sunVis = smoothstep(0.35, 0.85, facing) * smoothstep(-0.01, 0.04, sunElev);
+  }
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, fbW, fbH);
+  gl.useProgram(compositeProg.prog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texScene);
+  gl.uniform1i(compositeProg.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texBloomA1);
+  gl.uniform1i(compositeProg.u.uBloom1, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texBloomA2);
+  gl.uniform1i(compositeProg.u.uBloom2, 2);
+  gl.uniform2f(compositeProg.u.uSunScreen, sunScrX, sunScrY);
+  gl.uniform1f(compositeProg.u.uSunVis, sunVis);
+  gl.uniform1f(compositeProg.u.uAspect, aspect);
+  gl.uniform1f(compositeProg.u.uTime, simTime);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  requestAnimationFrame(renderFrame);
+}
+
+window.__CAPPADOCIA = {
+  cam, heroBalloon, fleet,
+  setView(yaw, pitch, fovDeg = 56, t = null, burn = null) {
+    cam.yaw = cam.targetYaw = yaw;
+    cam.pitch = cam.targetPitch = pitch;
+    cam.fovDeg = cam.targetFovDeg = fovDeg;
+    cam.manualLock = true;
+    cam.autoBlend = 0;
+    if (t !== null) { timeOffset = t; fixedTime = true; }
+    if (burn !== null) { forceHeroBurn = burn; }
+  },
+  resumeAuto() {
+    cam.manualLock = false;
+    fixedTime = false;
+    forceHeroBurn = -1.0;
+  }
+};
+
+requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

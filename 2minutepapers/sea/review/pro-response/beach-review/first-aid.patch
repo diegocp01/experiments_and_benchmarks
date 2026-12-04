@@ -1,0 +1,212 @@
+--- a/project/app.js
++++ b/project/app.js
+@@ -100,7 +100,7 @@
+ function frame(now){
+  requestAnimationFrame(frame);
+  if(!warmed)return;
+- const dt=last?Math.min((now-last)/1000,.05):0;last=now;
++ const dt=last?Math.max((now-last)/1000,0):0;last=now;
+  if(document.hidden)return;
+  if(playing)water.update(dt);
+  water.setPixel(renderer.domElement.height/720);
+--- a/project/water.js
++++ b/project/water.js
+@@ -1,7 +1,7 @@
+ import * as THREE from 'three';
+ import {L,W,HMEAN,SUN,NOISE_GLSL,random} from './shore.js';
+ 
+-const G=7.2,DT=1/330,MAX_STEPS=8;
++const G=7.2,DT=1/330,MAX_STEPS=24,TRANSPORT_STEPS=6;
+ 
+ // Depth-averaged shallow water: HLL fluxes with hydrostatic reconstruction, so waves steepen into
+ // real bores, wet and dry the beach, and reflect off the rocks and posts stamped into the bed.
+@@ -49,25 +49,36 @@
+   float eta=uEta+.05*sin(y*.7+uTime*.43)+.035*sin(y*1.9-uTime*.7);
+   float h=max(eta-bC,0.),amp=eta-${HMEAN.toFixed(2)};
+   vec3 target=vec3(h,h*amp*sqrt(uG/max(${HMEAN.toFixed(2)}-bC,.5)),0.);
+-  s.xyz=mix(s.xyz,target,.09*(1.-x/2.)*(1.-x/2.));
++  float a0=.09*(1.-x/2.)*(1.-x/2.);
++  // Preserve the old forcing at 1/330 s, but express relaxation in physical time.
++  float a=1.-pow(1.-a0,330.*uDt);
++  s.xyz=mix(s.xyz,target,a);
+  }
+  gl_FragColor=s;
+ }`;
+ 
+-// Foam is transported semi-Lagrangian once per frame: R foam, G wetness, B spray energy.
++// Fixed-clock transport: R foam, G stationary ground wetness, B cosmetic spray source.
+ const FOAM=`
+ uniform sampler2D uState,uBed,uPrev;uniform vec2 uTexel,uWorld;uniform float uDt;varying vec2 vUv;
+-float etaAt(vec2 p){vec4 s=texture2D(uState,p);return s.x+texture2D(uBed,p).x;}
+-vec2 velAt(vec2 p){vec4 s=texture2D(uState,p);return s.yz/max(s.x,.06);}
++ivec2 clampCell(ivec2 c){return clamp(c,ivec2(0),textureSize(uState,0)-ivec2(1));}
++vec4 stateAt(ivec2 c){return texelFetch(uState,clampCell(c),0);}
++float bedAt(ivec2 c){return texelFetch(uBed,clampCell(c),0).x;}
++float wetEtaAt(ivec2 c,float etaC){vec4 s=stateAt(c);return s.x>.012?s.x+bedAt(c):etaC;}
++vec2 velAt(ivec2 c){vec4 s=stateAt(c);return s.x>.012?s.yz/max(s.x,.06):vec2(0.);}
+ void main(){
+- vec4 st=texture2D(uState,vUv);float h=st.x;vec2 v=st.yz/max(h,.06);
++ ivec2 size=textureSize(uState,0),c=clampCell(ivec2(vUv*vec2(size)));
++ vec4 st=stateAt(c);float h=st.x,etaC=h+bedAt(c);vec2 v=st.yz/max(h,.06);
+  vec4 prev=texture2D(uPrev,vUv-v*uDt/uWorld);
+- vec2 d=uTexel;vec2 dx=vec2(d.x,0.),dy=vec2(0.,d.y);vec2 cell=uWorld*d;
+- float ex=(etaAt(vUv+dx)-etaAt(vUv-dx))/(2.*cell.x),ey=(etaAt(vUv+dy)-etaAt(vUv-dy))/(2.*cell.y);
+- float div=(velAt(vUv+dx).x-velAt(vUv-dx).x)/(2.*cell.x)+(velAt(vUv+dy).y-velAt(vUv-dy).y)/(2.*cell.y);
+- float bx=(texture2D(uBed,vUv+dx*2.).x-texture2D(uBed,vUv-dx*2.).x)/(4.*cell.x),by=(texture2D(uBed,vUv+dy*2.).x-texture2D(uBed,vUv-dy*2.).x)/(4.*cell.y);
++ vec2 cell=uWorld/vec2(size);ivec2 dx=ivec2(1,0),dy=ivec2(0,1);
++ // Dry solid tops are not a free surface. Read cell values, not a linear mix of wet and dry eta.
++ float ex=(wetEtaAt(c+dx,etaC)-wetEtaAt(c-dx,etaC))/(2.*cell.x);
++ float ey=(wetEtaAt(c+dy,etaC)-wetEtaAt(c-dy,etaC))/(2.*cell.y);
++ float div=(velAt(c+dx).x-velAt(c-dx).x)/(2.*cell.x)+(velAt(c+dy).y-velAt(c-dy).y)/(2.*cell.y);
++ float bx=(bedAt(c+dx*2)-bedAt(c-dx*2))/(4.*cell.x),by=(bedAt(c+dy*2)-bedAt(c-dy*2))/(4.*cell.y);
+  float wetNow=smoothstep(.015,.05,h),speed=length(v),steep=length(vec2(ex,ey)),bedSlope=length(vec2(bx,by));
+- float crest=smoothstep(.13,.42,steep)*smoothstep(0.,.4,-(ex*v.x+ey*v.y)/max(steep*speed,.15)+.35);
++ float downSlope=-(ex*v.x+ey*v.y)/max(steep*speed,.0001);
++ // This is a cosmetic breaking proxy; its zero-flow source is exactly zero.
++ float crest=smoothstep(.13,.42,steep)*smoothstep(.05,.65,downSlope)*smoothstep(.2,.8,speed);
+  float converge=smoothstep(.25,1.1,-div);
+  float impact=smoothstep(1.1,3.,speed)*smoothstep(.55,2.4,bedSlope);
+  float swash=smoothstep(.8,3.4,speed)*(1.-smoothstep(.1,.75,h));
+@@ -75,8 +86,10 @@
+  float src=(crest*.72+converge*.16+impact*1.7+swash*.1)*wetNow*maker*(1.-min(prev.r,1.)*.7);
+  float foam=prev.r+uDt*src;
+  foam*=exp(-uDt*mix(.5,.62,smoothstep(.5,2.2,h)));
+- foam*=mix(.86,1.,wetNow);
+- float wet=max(prev.g*exp(-uDt*.11),wetNow);
++ // Equivalent to the old 0.86 multiplier at 60 Hz, now a rate per simulated second.
++ foam*=exp(-uDt*9.049373*(1.-wetNow));
++ // Wet ground stays at its world location while surface foam is transported.
++ float wet=max(texture2D(uPrev,vUv).g*exp(-uDt*.11),wetNow);
+  float energy=clamp(impact*.9+crest*.08,0.,1.)*wetNow*maker;
+  gl_FragColor=vec4(min(foam,1.25),wet,energy,1.);
+ }`;
+@@ -93,7 +106,7 @@
+ 
+ const SPRAY_SIM=`
+ precision highp float;precision highp sampler2D;
+-uniform sampler2D uPos,uVel,uState,uBed,uFoamTex;uniform float uDt,uTime;
++uniform sampler2D uPos,uVel,uState,uBed,uFoamTex;uniform float uDt,uTime,uG;
+ in vec2 vUv;layout(location=0) out vec4 oPos;layout(location=1) out vec4 oVel;
+ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ vec2 uvOf(vec3 p){return vec2((p.x+${(L/2).toFixed(2)})/${L.toFixed(2)},(${(W/2).toFixed(3)}-p.z)/${W.toFixed(3)});}
+@@ -103,14 +116,16 @@
+   vec2 r=vUv*vec2(913.,717.)+fract(uTime*vec2(1.37,2.91))*411.;
+   vec2 at=vec2(hash(r),hash(r+17.3));
+   float e=texture(uFoamTex,at).b;
+-  if(hash(r+41.7)<e*e*.32+e*.03){
++  float p60=clamp(e*e*.32+e*.03,0.,.999);
++  float pBirth=1.-pow(1.-p60,60.*uDt);
++  if(hash(r+41.7)<pBirth){
+    vec4 st=texture(uState,at);float b=texture(uBed,at).x;vec2 fl=st.yz/max(st.x,.1);
+    float a=hash(r+3.1)*6.2832,sp=hash(r+7.7),up=(.4+pow(hash(r+9.3),2.)*3.9)*(.35+e);
+    p=vec4(at.x*${L.toFixed(2)}-${(L/2).toFixed(2)},b+st.x+.03,${(W/2).toFixed(3)}-at.y*${W.toFixed(3)},.45+hash(r+5.2)*1.5);
+    v=vec4(fl.x*.62+cos(a)*sp*.95,up,-fl.y*.62+sin(a)*sp*.95,seed);
+   }else{p=vec4(0.,-50.,0.,0.);}
+  }else{
+-  v.y-=4.6*uDt;v.xyz*=exp(-uDt*(.45+seed*.9));
++  v.y-=uG*uDt;v.xyz*=exp(-uDt*(.45+seed*.9));
+   p.xyz+=v.xyz*uDt;p.w-=uDt;
+   vec2 at=uvOf(p.xyz);
+   if(at.x<0.||at.x>1.||at.y<0.||at.y>1.)p.w=0.;
+@@ -175,7 +190,7 @@
+  let particles=[pRT(),pRT()];
+  const sprayInit=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:`out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`precision highp float;in vec2 vUv;layout(location=0) out vec4 oPos;layout(location=1) out vec4 oVel;float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}void main(){oPos=vec4(0.,-50.,0.,0.);oVel=vec4(0.,0.,0.,h(vUv*937.));}`,depthTest:false,depthWrite:false});
+  run(sprayInit,particles[0]);run(sprayInit,particles[1]);
+- const sprayUniforms={uPos:{value:null},uVel:{value:null},uState:{value:null},uBed:{value:bedTex},uFoamTex:{value:null},uDt:{value:1/60},uTime:{value:0}};
++ const sprayUniforms={uPos:{value:null},uVel:{value:null},uState:{value:null},uBed:{value:bedTex},uFoamTex:{value:null},uDt:{value:1/60},uTime:{value:0},uG:{value:G}};
+  const spraySim=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:`out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:SPRAY_SIM,uniforms:sprayUniforms,depthTest:false,depthWrite:false});
+ 
+  Object.assign(shared,{uState:{value:state[0].texture},uBedTex:{value:bedTex},uFlow:{value:flowRT[0].texture},uTile:{value:tile},uWeights:{value:new THREE.Vector2(1,0)},uTime:{value:0},uSimTexel:{value:new THREE.Vector2(1/Ns,1/Nw)},uWorld:{value:new THREE.Vector2(L,W)},uSun:{value:SUN.clone()}});
+@@ -213,20 +228,17 @@
+   }
+   void main(){
+    vec4 st=texture2D(uState,vTexUv);float h=st.x;
+-   float alpha=smoothstep(.006,.055,h);if(alpha<.01)discard;
+-   vec2 d=uSimTexel*2.2,cell=uWorld*d;
+-   float ex=(etaAt(vTexUv+vec2(d.x,0.))-etaAt(vTexUv-vec2(d.x,0.)))/(2.*cell.x);
+-   float ey=(etaAt(vTexUv+vec2(0.,d.y))-etaAt(vTexUv-vec2(0.,d.y)))/(2.*cell.y);
++   float alpha=smoothstep(.006,.055,h);
++   // Diagnostic macro normal from the geometry actually drawn; no dry bed gradient.
++   vec3 sx=dFdx(vWorld),sy=dFdy(vWorld);
++   vec3 macroN=normalize(cross(sx,sy));if(macroN.y<0.)macroN=-macroN;
+    vec4 flow=texture2D(uFlow,vTexUv);vec2 q1=flow.xy,q2=flow.zw;
+    float wa=uWeights.x,wb=uWeights.y;
+-   vec2 ee=vec2(.012,0.);
+-   float rip(vec2 q){return 0.;}
+-   float r0=wa*lace(q1*1.7)+wb*lace(q2*1.7);
+-   float rx=wa*lace(q1*1.7+ee.xy)+wb*lace(q2*1.7+ee.xy);
+-   float ry=wa*lace(q1*1.7+ee.yx)+wb*lace(q2*1.7+ee.yx);
+-   vec2 micro=vec2(rx-r0,ry-r0)/.012*.006*smoothstep(1.,4.,vWorld.x+12.);
+    float dryness=smoothstep(.0,.05,h);
+-   vec3 n=normalize(vec3(-(ex*dryness+micro.x),1.,ey*dryness+micro.y));
++   float detailHeight=.006*(wa*lace(q1*1.7)+wb*lace(q2*1.7))*smoothstep(1.,4.,vWorld.x+12.)*dryness;
++   // Screen derivatives include the deformation of the advected coordinate fields.
++   vec3 r1=cross(sy,macroN),r2=cross(macroN,sx);float det=dot(sx,r1);
++   vec3 n=normalize(max(abs(det),1e-10)*macroN-sign(det)*(dFdx(detailHeight)*r1+dFdy(detailHeight)*r2));
+    vec3 view=normalize(cameraPosition-vWorld);
+    if(!gl_FrontFacing)n=-n;
+    float nv=max(dot(view,n),0.);
+@@ -248,14 +260,15 @@
+    float sp1=wa*texture2D(uTile,q1*vec2(.12,.9)).g+wb*texture2D(uTile,q2*vec2(.12,.9)).g;
+    float sp2=wa*texture2D(uTile,q1*vec2(.31,1.7)+.3).g+wb*texture2D(uTile,q2*vec2(.31,1.7)+.3).g;
+    float pattern=clamp((l1-.5)*1.9+.5,0.,1.)*.55+(1.-min(sp1,sp2))*.45;
+-   float faceSlope=length(vec2(ex,ey))*smoothstep(1.5,4.5,vWorld.x+12.);
+-   float cover=fm.r*.62+smoothstep(.05,.3,faceSlope)*.4;
+-   float thresh=1.02-cover*.8;
+-   float foam=smoothstep(thresh,thresh+.1,pattern)*smoothstep(.02,.12,cover);
+-   foam=max(foam,smoothstep(.6,1.4,length(vec2(ex,ey)))*smoothstep(.42,.62,pattern)*dryness*.85);
++   // Coverage comes only from transported foam, never from a dry obstacle's apparent slope.
++   float cover=clamp(fm.r*.62,0.,1.);
++   float thresh=1.02-cover*.8,aa=max(.05,fwidth(pattern));
++   float foam=smoothstep(thresh+.05-aa,thresh+.05+aa,pattern)*smoothstep(.02,.12,cover);
+    foam*=.72+.28*smoothstep(.3,.62,pattern);
+    float lit=.82+.18*clamp(dot(n,normalize(vec3(.05,1.,-.5))),0.,1.);
+    col=mix(col,S(.8,.8,.77)*lit,clamp(foam,0.,.95));
++   // Keep screen derivatives above this nonuniform discard.
++   if(alpha<.01)discard;
+    gl_FragColor=vec4(col,alpha);
+    #include <colorspace_fragment>
+   }`.replace('float rip(vec2 q){return 0.;}','')});
+@@ -307,16 +320,17 @@
+  for(const m of [droplets,mist]){m.frustumCulled=false;scene.add(m);}
+  droplets.renderOrder=3;mist.renderOrder=4;
+ 
+- let simTime=0,accum=0,warmSteps=0,prevFrac=[0,0];
++ let simTime=0,accum=0,simSteps=0,prevFrac=[0,0];
+  const PERIOD=5.3;
+  function swellHeight(t){
+   const th=2*Math.PI*t/PERIOD+.55*Math.sin(t*.19);
+   const amp=.95+.24*Math.sin(t*.37+1.)+.13*Math.sin(t*.83);
+   return HMEAN+amp*(Math.cos(th)+.3*Math.cos(2*th+.25)+.08*Math.cos(3*th+.5))/1.2;
+  }
+- function stepSim(){
++ function stepSim(withParticles=true){
+   simMat.uniforms.uState.value=state[0].texture;simMat.uniforms.uEta.value=swellHeight(simTime);simMat.uniforms.uTime.value=simTime;
+-  run(simMat,state[1]);state.reverse();simTime+=DT;
++  run(simMat,state[1]);state.reverse();simTime=(++simSteps)*DT;
++  if(simSteps%TRANSPORT_STEPS===0)stepTransport(DT*TRANSPORT_STEPS,simTime,withParticles);
+  }
+  function stepTransport(dt,time,withParticles){
+   foamMat.uniforms.uState.value=state[0].texture;foamMat.uniforms.uPrev.value=foamRT[0].texture;foamMat.uniforms.uDt.value=dt;run(foamMat,foamRT[1]);foamRT.reverse();
+@@ -336,13 +350,17 @@
+  }
+  return {
+   // Run the sea forward before the first frame so the view opens mid-wave.
+-  prewarm(seconds,count){for(let i=0;i<count&&simTime<seconds;i++){stepSim();if(++warmSteps%6===0)stepTransport(DT*6,simTime,simTime>seconds-2.5);}publish();return simTime>=seconds;},
++  prewarm(seconds,count){for(let i=0;i<count&&simTime<seconds;i++)stepSim(simTime+DT>seconds-2.5);publish();return simTime>=seconds;},
+   update(dt){
+-   accum=Math.min(accum+dt,MAX_STEPS*DT);let steps=0;
+-   while(accum>=DT&&steps<MAX_STEPS){stepSim();accum-=DT;steps++;}
+-   if(steps)stepTransport(steps*DT,simTime,true);
++   if(!Number.isFinite(dt)||dt<0)throw new RangeError("Invalid elapsed time");
++   accum+=dt;
++   const steps=Math.min(Math.floor((accum+DT*1e-9)/DT),MAX_STEPS);
++   for(let i=0;i<steps;i++)stepSim();
++   // Preserve backlog under load. The max only removes tiny negative roundoff.
++   accum=Math.max(0,accum-steps*DT);
+    publish();
+   },
++  getDiagnostics(){return {simTime,simSteps,backlogSeconds:accum,transportHz:1/(DT*TRANSPORT_STEPS)};},
+   setPixel(v){dropletsU.uPixel.value=v;mistU.uPixel.value=v;},
+  };
+ }

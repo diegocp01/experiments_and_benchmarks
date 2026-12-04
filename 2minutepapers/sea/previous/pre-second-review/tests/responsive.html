@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Sea narrow viewport check</title>
+<style>body{margin:24px;background:#181b20;color:#eee;font:14px system-ui}iframe{width:390px;height:640px;border:1px solid #777;display:block}p{margin:0 0 12px}</style>
+<p id="size">Loading a 390 × 640 viewport</p>
+<iframe title="Sea at phone width" src="../?paused=1&amp;time=7.5"></iframe>
+<script>document.querySelector('iframe').addEventListener('load',e=>{const d=e.target.contentDocument.documentElement;document.getElementById('size').textContent=`Scene viewport: ${d.clientWidth} × ${d.clientHeight} CSS pixels`;});</script>

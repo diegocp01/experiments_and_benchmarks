@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Fire water contact checks</title>
+<script type="importmap">{"imports":{"three":"../vendor/three-r187/three.module.js"}}</script>
+<style>body{background:white;color:#21312b;font:14px/1.5 monospace;padding:24px}button{font:inherit;padding:10px}pre{white-space:pre-wrap}</style>
+<h1>Fire water contact checks</h1><button id="run">Run fire checks</button><pre id="result" role="status">Ready</pre>
+<script type="module">
+import * as THREE from 'three';
+import {FIRE_CONTACT} from '../fire-contact.js';
+document.querySelector('#run').onclick=()=>{
+ const renderer=new THREE.WebGLRenderer(),n=32,scene=new THREE.Scene(),camera=new THREE.Camera();
+ const targets=[0,1].map(()=>new THREE.WebGLRenderTarget(1,1,{type:THREE.FloatType,depthBuffer:false}));
+ const fields=Array.from({length:3},()=>new Float32Array(n*n*4));
+ const textures=fields.map(a=>{const t=new THREE.DataTexture(a,n,n,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return t;});
+ const zero=new THREE.DataTexture(new Float32Array(4),1,1,THREE.RGBAFormat,THREE.FloatType);zero.needsUpdate=true;
+ const material=new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FIRE_CONTACT,depthTest:false,depthWrite:false,uniforms:{uPrev:{value:zero},uState:{value:textures[0]},uBed:{value:textures[1]},uContact:{value:textures[2]},uWorld:{value:new THREE.Vector2(8,8)},uFire:{value:new THREE.Vector4(1,-1,4.625,.36)}}});
+ const geometry=new THREE.PlaneGeometry(2,2);scene.add(new THREE.Mesh(geometry,material));let previous=zero;
+ const sample=(depth,bed,wet=0,reach=0,location='burner',reset=true)=>{
+  fields.forEach(a=>a.fill(0));
+  const k=4*((location==='burner'?20:2)*n+(location==='burner'?20:2));
+  fields[0][k]=depth;fields[1][k]=bed;fields[2][k+1]=wet;fields[2][k+3]=reach;textures.forEach(t=>t.needsUpdate=true);
+  material.uniforms.uPrev.value=reset?zero:previous;
+  renderer.setRenderTarget(targets[0]);renderer.render(scene,camera);
+  const pixel=new Float32Array(4);renderer.readRenderTargetPixels(targets[0],0,0,1,1,pixel);previous=targets[0].texture;targets.reverse();return pixel[0];
+ };
+ try{
+  const checks={dryBurnerStaysLit:sample(0,4.7)===0,waterBelowBurnerStaysLit:sample(.2,4.2)===0,remoteWaterDoesNotExtinguish:sample(2,4.2,0,0,'elsewhere')===0,waterAtBurnerExtinguishes:sample(.425,4.2)===1,staysOutAfterWaterRecedes:sample(0,4.2,0,0,'burner',false)===1,resetAllowsNewFire:sample(0,4.2)===0,splashContactExtinguishes:sample(0,4.62,1,4.7)===1,lowSplashStaysLit:sample(0,4.62,1,4.4)===0};
+  document.querySelector('#result').textContent=JSON.stringify({pass:Object.values(checks).every(Boolean),checks},null,2);
+ }catch(e){document.querySelector('#result').textContent=e.stack;}
+ finally{[...textures,zero,...targets,geometry,material].forEach(x=>x.dispose());renderer.dispose();}
+};
+</script>

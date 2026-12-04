@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a29d93"><title>Beach scene — Interactive reconstruction</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 34Q18 10 32 34T60 34' fill='none' stroke='%23d9e5e8' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head><body>
+<main id="stage" aria-label="Interactive reconstruction of the Beach Scene from the video">
+<div id="canvas-wrap"></div>
+<header><div><h1>Beach scene</h1><p>INTERACTIVE RECONSTRUCTION</p></div><button id="about-open" title="Reference and scene details" aria-label="About this scene">i</button></header>
+<div id="loading"><span>Building the beach scene</span><small>Water · rock · sand</small></div><div id="error" hidden></div>
+<div class="hint">Drag to orbit · Scroll to zoom</div>
+<section class="controls" aria-label="Scene controls">
+<button id="play" aria-label="Pause waves" title="Pause waves">Ⅱ</button>
+<label for="swell">Swell <output id="swell-value">1.0×</output><input id="swell" type="range" min="35" max="150" value="100"></label>
+<label for="speed">Speed <output id="speed-value">1.0×</output><input id="speed" type="range" min="25" max="175" value="100"></label>
+<button id="foam" aria-pressed="true" class="toggle">Foam & spray</button>
+<button id="orbit" aria-pressed="false" class="toggle">Auto orbit</button>
+<button id="reset" title="Restore the reference camera and default waves">↺ <span>Reference view</span></button>
+</section>
+<a class="source" href="https://www.animation.rwth-aachen.de/publication/0579/" target="_blank" rel="noreferrer">Reference: Fernández-Fernández et al., 2022 ↗</a>
+<span id="motion-label" class="sr-only" role="status">Waves playing</span>
+</main>
+<dialog id="about"><button id="about-close" aria-label="Close about">×</button><h2>The Beach Scene</h2><p>Rebuilt from the sea shot at 0:28–0:33 in Two Minute Papers: a long sloping beach, dark incoming swell, irregular rock outcrop, S-shaped white staircase, and five round concrete posts.</p><p>The original scene is from <a href="https://www.animation.rwth-aachen.de/publication/0579/" target="_blank" rel="noreferrer">Fast Octree Neighborhood Search for SPH Simulations</a> by Fernández-Fernández and colleagues (2022). Its fluid simulation uses nine million particles.</p><p>This browser version reconstructs the visible geometry and uses procedural traveling waves, approximate obstacle turbulence, foam and spray. It does not contain the original beach meshes, particle cache, or nine-million-particle solver, so it is not an exact reproduction of the source simulation.</p><a href="https://www.youtube.com/watch?v=CWdTBLsbaQs&t=29s" target="_blank" rel="noreferrer">Compare with the reference shot ↗</a></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
