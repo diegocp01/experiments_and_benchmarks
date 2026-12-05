@@ -1,0 +1,6 @@
+{
+  "name": "marina-bay-sands-diorama",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node serve.js" }
+}
