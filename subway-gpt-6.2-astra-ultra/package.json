@@ -1,0 +1,13 @@
+{
+  "name": "mercer-street",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node build.js --open"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.182.0"
+  }
+}

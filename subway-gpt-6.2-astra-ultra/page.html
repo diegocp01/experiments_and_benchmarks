@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Mercer Street · Night Service</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #060912;
+        color: #dae5ee;
+        font:
+          13px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #status {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        letter-spacing: 0.04em;
+      }
+      nav {
+        position: absolute;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        right: 20px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        color: #d5dae2;
+        opacity: 0;
+        transition: opacity 0.6s;
+      }
+      nav.show,
+      nav:focus-within,
+      nav:hover {
+        opacity: 1;
+      }
+      nav span {
+        opacity: 0.78;
+        font-size: 12px;
+        margin-right: 10px;
+        text-shadow: 0 1px 4px #000;
+        pointer-events: none;
+      }
+      button {
+        background: #111725b3;
+        border: 1px solid #daeaff25;
+        color: inherit;
+        width: 37px;
+        height: 36px;
+        border-radius: 9px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      button:hover {
+        background: #344058;
+      }
+      button svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @media (pointer: coarse) {
+        nav {
+          right: 10px;
+        }
+        button {
+          height: 42px;
+          width: 43px;
+        }
+        nav span {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="scene"
+      aria-label="Animated cutaway of Mercer Street subway station. Drag to orbit. Scroll or pinch to zoom. Space pauses and R resets the view."
+    ></canvas>
+    <div id="status" role="status">Building Mercer Street…</div>
+    <nav id="controls" aria-label="Scene controls">
+      <span id="hint">Drag to orbit · Scroll to zoom</span>
+      <button id="play" title="Pause (Space)" aria-label="Pause">
+        <svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke-width="3" /></svg>
+      </button>
+      <button id="reset" title="Reset view (R)" aria-label="Reset view">
+        <svg viewBox="0 0 20 20"><path d="M3 4v5h5M3.5 8a7 7 0 1 1 .5 5" /></svg>
+      </button>
+      <button id="full" title="Toggle full screen (F)" aria-label="Toggle full screen">
+        <svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" /></svg>
+      </button>
+    </nav>
+    <!-- bundle -->
+  </body>
+</html>
