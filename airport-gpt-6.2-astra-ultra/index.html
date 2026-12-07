@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161a1a">
+<title>Meridian International — Airport Diorama</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='8' width='32' height='32' fill='%23262d2d'/%3E%3Cpath d='m5 23 9-15 5 9 5-8 3 14h-4l-1-6-4 6-5-9-5 9z' fill='%23debc83'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main id="stage" aria-label="Interactive miniature of Meridian International Airport">
+  <div id="sky"></div>
+  <canvas id="view" aria-label="3D airport. Drag to orbit. Scroll or pinch to zoom." tabindex="0"></canvas>
+  <div class="vignette"></div>
+  <header>
+    <div class="identity">
+      <svg class="logomark" viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="21.1" stroke="currentColor" stroke-width=".9"/><circle cx="24" cy="24" r="17.5" stroke="currentColor" stroke-width=".4" stroke-dasharray="1 3.6"/><path d="m9 31 12-19 5.2 8.5-3.8 6.1-1.8-3.2-5.2 7.6zm15.1.1 9.4-15 3.3 5.4-6.2 9.6z" fill="currentColor"/></svg>
+      <div><div class="brand">Meridian</div><div class="brand-sub">INTERNATIONAL AIRPORT</div></div>
+    </div>
+    <div class="lighting-controls">
+      <button type="button" id="daylight" role="switch" aria-checked="false" title="Hold the airport at noon">
+        Daylight <span class="switch-track" aria-hidden="true"></span>
+      </button>
+      <button id="time" class="time" title="Change time of day" aria-label="Change time of day"><span id="sun-icon"></span><span><small>LOCAL TIME</small><strong id="clock">19:31</strong></span></button>
+    </div>
+  </header>
+  <div id="loading" role="status"><span class="spinner"></span><span>Preparing the airfield</span></div>
+  <section class="caption" aria-label="Active camera">
+    <div class="eyebrow"><span class="shortline"></span><span id="cam-index">CAM 01 / 06</span><span class="small-dot"></span><span id="live">LIVE</span></div>
+    <h1 id="shot-name">Airfield overview</h1>
+    <div id="shot-detail">Runway 09 / 27 <span>·</span> Terminal A</div>
+  </section>
+  <div class="panel-wrap">
+    <nav class="view-menu" id="view-menu" aria-label="Camera views" hidden></nav>
+    <div class="toolbar" aria-label="Viewer controls">
+      <button id="views" aria-label="Choose camera view" aria-expanded="false" aria-controls="view-menu" title="Choose camera view"><span class="icon"></span><span class="btn-text">Views</span><span class="caret">⌃</span></button>
+      <i></i><button id="director" aria-pressed="true" title="Toggle automatic camera (T)"><span class="auto-dot"></span><span>Auto tour</span></button>
+      <i></i><button id="play" class="icon-only" title="Pause simulation (Space)" aria-label="Pause simulation"></button>
+      <button id="full" class="icon-only" title="Full screen (F)" aria-label="Full screen"></button>
+    </div>
+  </div>
+  <div class="gesture"><span id="drag-icon"></span><span class="desktop-help">Drag to orbit <b>·</b> Scroll to zoom</span><span class="touch-help">Drag to orbit <b>·</b> Pinch to zoom</span></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1417"><meta name="description" content="An interactive cutaway of a motor works after dark. Follow a car from its first weld to the test track.">
+  <title>Nightshift — Motor Works</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23131b1e'/%3E%3Cpath d='M6 28l8-16h5l-8 16zm10 0l8-16h5l-8 16zm10 0l8-16h4l-8 16z' fill='%23edac60'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="factory" aria-label="Interactive night factory. Drag to orbit, scroll or pinch to zoom. Arrow keys rotate the camera, plus and minus zoom." tabindex="0"></canvas>
+  <header>
+    <div class="identity">
+      <div class="eyebrow"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>MOTOR WORKS</div>
+      <h1>Nightshift</h1>
+    </div>
+    <div class="tools">
+      <button id="play" class="transport" type="button" aria-label="Pause production" aria-pressed="false"><span class="status-led"></span><span id="live-label">Line running</span><span class="separator"></span><svg aria-hidden="true" viewBox="0 0 16 16"><path id="play-glyph" d="M5.5 4v8m5-8v8"/></svg></button>
+      <button id="fullscreen" class="square" type="button" title="Toggle full screen" aria-label="Toggle full screen"><svg viewBox="0 0 20 20"><path d="M3.5 8V3.5H8m4 0h4.5V8m0 4v4.5H12m-4 0H3.5V12"/></svg></button>
+    </div>
+  </header>
+  <div id="loading" role="status">Starting the line<span>…</span></div>
+  <footer>
+    <div class="foot-row">
+      <div class="section-label"><span></span> CAMERA VIEWS</div>
+      <div class="gestures"><span class="mouse-icon"></span><span class="desktop-hint">Drag to orbit <b>·</b> Scroll to zoom</span><span class="touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span></div>
+    </div>
+    <div class="foot-row nav-row">
+      <nav aria-label="Camera views">
+        <button type="button" data-view="overview" class="selected" aria-pressed="true">Overview</button>
+        <button type="button" data-view="weld" aria-pressed="false">Welding</button>
+        <button type="button" data-view="body" aria-pressed="false">Body fit</button>
+        <button type="button" data-view="paint" aria-pressed="false">Paint booth</button>
+        <button type="button" data-view="finish" aria-pressed="false">Final fit</button>
+        <button type="button" data-view="stores" aria-pressed="false">Parts store</button>
+        <button type="button" data-view="track" aria-pressed="false">Test track</button>
+      </nav>
+      <div class="cam-buttons">
+        <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M5 10h10"/></svg></button>
+        <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M5 10h10M10 5v10"/></svg></button>
+        <button type="button" id="orbit" aria-label="Toggle automatic orbit" title="Toggle automatic orbit" aria-pressed="true"><svg viewBox="0 0 22 22"><ellipse cx="11" cy="11" rx="9" ry="4.6" transform="rotate(-31 11 11)"/><circle cx="11" cy="11" r="1.4"/></svg></button>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
