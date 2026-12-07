@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111414"><meta name="description" content="A miniature frigate under storm sail, sealed in hand-blown glass on a captain’s desk. An interactive procedural 3D scene.">
+<title>The Tempest — Ship in a Bottle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161c20'/%3E%3Cpath fill='%23c9a976' d='m31 8 1 34H9zm4 8L53 41H35zM7 45h50l-9 9H16z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111619;color:#efe6d4}
+body{font-family:Georgia,'Times New Roman',serif}#view{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}#view.dragging{cursor:grabbing}
+footer{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:30px 3.5vw calc(29px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,rgba(10,12,12,.48));text-shadow:0 1px 8px #17140e}
+.title{margin:0;font-size:clamp(27px,2.8vw,48px);line-height:1.08;letter-spacing:-.045em;font-style:italic;font-weight:400}
+.subject,.hint{font:500 10px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.subject{display:flex;align-items:center;gap:9px;margin:0 0 7px 1px;letter-spacing:.18em;text-transform:uppercase;color:#d1b990}
+.subject:before{content:'';display:block;width:22px;height:1px;background:currentColor;opacity:.72}
+.hint{display:flex;align-items:center;gap:9px;color:#e9e1d1;font-weight:400;letter-spacing:.035em;font-size:11px;padding:0 1px 5px}.hint svg{width:16px;height:16px;stroke:#e1d1b5;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round}.sep{width:1px;height:10px;background:#b5a89366;margin:0 5px}
+.touch{display:none}#status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#101619;color:#d9ccaf;font:italic 20px Georgia,serif;z-index:3;transition:opacity .4s}#status.ready{opacity:0;pointer-events:none}
+@media(pointer:coarse){.mouse{display:none}.touch{display:inline}}@media(max-width:650px){footer{padding:22px 22px calc(20px + env(safe-area-inset-bottom));gap:6px}.hint{font-size:10px;gap:6px}.hint .sep{margin:0 1px}.subject{font-size:8px}.hint svg{width:13px}.title{font-size:31px}}
+@media(max-width:460px){footer{align-items:flex-start;flex-direction:column;gap:12px}.hint{opacity:.8}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Interactive three-dimensional ship in a bottle. Drag or use the arrow keys to orbit. Scroll, pinch, or use plus and minus to zoom."></canvas>
+<footer><div><div class="subject">Ship in a bottle</div><h1 class="title">The Tempest</h1></div>
+<div class="hint" aria-hidden="true"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10.1" rx="8" ry="4.1" transform="rotate(-23 10 10.1)"/><circle cx="10" cy="10" r="1.8"/><path d="m13.7 3.6 2.9.8-1.4 2.5"/></svg><span>Drag to orbit</span><i class="sep"></i><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.3"/><path d="m12.5 12.5 4.4 4.4m-10.6-8.4h4.4m-2.2-2.2v4.4"/></svg><span class="mouse">Scroll to zoom</span><span class="touch">Pinch to zoom</span></div></footer>
+<div id="status" role="status">Opening the captain’s cabin…</div>
+<script type="module" src="./main.js"></script></body></html>
