@@ -1,5 +1,7 @@
 # Cityform
 
+![Cityform showing a generated waterfront skyline and street grid](readme-preview.jpg)
+
 Run `python3 -m http.server 4173 --bind 127.0.0.1` in this directory and open [the explorer](http://127.0.0.1:4173). The project includes Three.js and works offline in a WebGL 2 browser.
 
 - Drag to orbit, right-drag to pan, and scroll to zoom. On a touchscreen, drag with one finger or pan and pinch with two.

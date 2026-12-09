@@ -1,5 +1,7 @@
 # Beach scene — interactive reconstruction
 
+![Early interactive beach reconstruction with dark water and a rocky shoreline](preview.png)
+
 Reconstruction of the sea shot at approximately 0:28–0:33 in [Two Minute Papers](https://www.youtube.com/watch?v=CWdTBLsbaQs&t=29s).
 
 The shot is credited to Fernández-Fernández et al. (2022), **Fast Octree Neighborhood Search for SPH Simulations**. The [original paper](https://animation.rwth-aachen.de/media/papers/79/2022-SA-NeighborhoodSearch.pdf), Figure 6, describes a nine-million-particle Beach Scene. [Research project and original video](https://www.animation.rwth-aachen.de/publication/0579/).

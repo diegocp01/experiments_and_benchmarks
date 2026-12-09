@@ -1,5 +1,7 @@
 # Coastal Ruins — Three.js r187
 
+![The r187 coastal ruins scene with spray above the rocks before the secondary-splash pass](readme-preview.jpg)
+
 The default scene keeps the transparent water, refraction, wet stone and redesigned ruins, now running on **Three.js r187**. Wave impacts throw visible 3D spray above the rocks and columns, with velocity-aligned droplets, a soft mist layer and flow-carried foam.
 
 Open [the scene](http://127.0.0.1:8012/?splash=5). Run `python3 -m http.server 8012 --bind 127.0.0.1` from this folder if the local server is stopped. Everything is local; there are no API calls or remote asset dependencies.

@@ -1,5 +1,7 @@
 # Night Shift
 
+![Night Shift hospital cutaway with lit wards and a helicopter on the rooftop](render.jpg)
+
 An interactive, procedural cross-section of a fictional city hospital at night.
 
 Run `npm start` from this directory and open the local URL printed in the terminal. Node.js serves the included Three.js build. The scene runs offline in a WebGL 2 browser.

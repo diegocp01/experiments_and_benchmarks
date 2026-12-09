@@ -1,5 +1,7 @@
 # Ember Park
 
+![Ember Park stadium illuminated for a night match](renders/night.jpg)
+
 A floating, interactive soccer stadium cutaway. Vermilion Athletic leads Port Azure 2–1 while a wave travels around the horseshoe stand. Beneath the touchline, concessions overlook changing rooms, a players’ tunnel and a working parking deck.
 
 ## Run

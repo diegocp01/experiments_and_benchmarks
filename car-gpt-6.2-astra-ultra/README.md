@@ -1,5 +1,7 @@
 # Nightshift Motor Works
 
+![Nightshift Motor Works car factory diorama at night](render.jpg)
+
 An interactive, procedurally modeled automotive factory at night. From this directory, run `npm start` and open the local address printed in the terminal. Node.js and a WebGL 2 browser are required. The viewer works offline with the bundled Three.js runtime and fonts.
 
 Drag to orbit through 360 degrees. Scroll or pinch to zoom. The camera eases back into its automatic orbit after five seconds without input. The camera views take you to individual workstations, the parts store, or the test track. The top-right control pauses production. The orbit button controls camera movement independently.

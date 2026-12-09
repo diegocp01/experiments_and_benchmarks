@@ -1,5 +1,7 @@
 # Second-review repair kit
 
+![The coastal ruins simulation shown in the second review evidence](readme-preview.jpg)
+
 Read `SECOND_REVIEW.md` for the audit and `CODEX_NEXT_MILESTONE.md` for execution priorities.
 
 ## Contents

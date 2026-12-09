@@ -1,10 +1,10 @@
 # Beach Scene
 
+![Reconstructed shoreline and ruins before the redesign](preview.png)
+
 Interactive reconstruction of the sea scene following the apple example in [Two Minute Papers](https://www.youtube.com/watch?v=CWdTBLsbaQs&t=26s). The reference is the Beach Scene section of Fernández-Fernández et al., **Fast Octree Neighborhood Search for SPH Simulations** ([authors' video and paper](https://www.animation.rwth-aachen.de/publication/0579/)).
 
 This remains a shallow-water heightfield, not the reference SPH simulation. The GPT-6 Pro review prompted repairs to the numerical solver, timing, collisions and rendering. A real overturning crest still requires the proposed 3D fluid surf zone; that part is **not implemented**.
-
-![Current scene](preview.png)
 
 ## Run
 
