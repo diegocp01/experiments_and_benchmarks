@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dirt bike curb contact test</title>
+  <style>body { font: 16px system-ui, sans-serif; margin: 2rem; } pre { line-height: 1.6; white-space: pre-wrap; }</style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three-r170/build/three.module.min.js", "three/addons/": "../vendor/three-r170/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <h1>Dirt bike curb contact</h1>
+  <button onclick="location.reload()">Run again</button>
+  <pre id="result" role="status">Testing…</pre>
+  <script type="module">
+    import * as THREE from 'three';
+    import { makeDirtBike } from '../src/dirtbike.js';
+    import { bikeDynamics, stepBike } from '../src/bike-physics.js';
+    import { indexBikePavement } from '../src/bike-shadow.js';
+
+    const edge = -6, height = .16, dt = 1 / 120, speed = 3.6;
+    const pavement = new THREE.Group();
+    const road = new THREE.Mesh(new THREE.BoxGeometry(24, .1, 20));
+    road.position.set(-6, -.05, -4);
+    const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(12, height, 20));
+    sidewalk.position.set(edge - 6, height / 2, -4);
+    pavement.add(road, sidewalk);
+    indexBikePavement(pavement);
+
+    function assert(test, message) {
+      if (!test) throw new Error(message);
+    }
+
+    // Check the real tread triangles independently of the solver. At the vertical
+    // curb face the deepest intrusion can lie on an edge between two vertices.
+    function treadClearance(tire) {
+      const { position } = tire.geometry.attributes, index = tire.geometry.index;
+      const vertex = (p, i) => p.fromBufferAttribute(position, index ? index.getX(i) : i).applyMatrix4(tire.matrixWorld);
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+      const clearance = p => p.y - (p.x <= edge ? height : 0);
+      const atLip = (p, q) => (p.x < edge) === (q.x < edge) ? Infinity
+        : p.y + (q.y - p.y) * (edge - p.x) / (q.x - p.x) - height;
+      let minimum = Infinity;
+      for (let i = 0; i < (index?.count ?? position.count); i += 3) {
+        vertex(a, i); vertex(b, i + 1); vertex(c, i + 2);
+        minimum = Math.min(minimum, clearance(a), clearance(b), clearance(c), atLip(a, b), atLip(b, c), atLip(c, a));
+      }
+      return minimum;
+    }
+
+    function cross(descending, bank) {
+      const root = makeDirtBike(), u = root.userData;
+      const bike = { root, roll: bank, dynamics: bikeDynamics(root) };
+      const direction = descending ? 1 : -1;
+      const yaw = (descending ? 0 : Math.PI) + (bank ? .37 : 0);
+      const startX = edge - direction * 3.2, path = new THREE.Vector3();
+      const wheels = ['rear', 'front'].map((name, i) => {
+        const spin = u.wheels[i], tire = spin.children[0];
+        tire.geometry.computeBoundingBox();
+        assert(Math.abs(tire.geometry.boundingBox.max.y - u.tyres[name].radius) < .001, name + ' tread mesh missing');
+        return { name, spin, tire, state: bike.dynamics[name], crossed: Infinity };
+      });
+      let deepest = 0;
+      for (let frame = 0; frame <= 3 * 120; frame++) {
+        const time = frame * dt;
+        path.set(startX + speed * time * Math.cos(yaw), 0, -4 - speed * time * Math.sin(yaw));
+        stepBike(bike, path, yaw, 0, speed, frame ? dt : 0, frame === 0);
+        for (const w of wheels) w.spin.rotation.z = w.state.spin;
+        root.updateMatrixWorld(true);
+        for (const w of wheels) {
+          const { name, state } = w;
+          const [low, high] = u.suspensionRange[name];
+          assert(state.travel >= low - 1e-6 && state.travel <= high + 1e-6, name + ' exceeded its stroke');
+          w.clearance = treadClearance(w.tire);
+          deepest = Math.min(deepest, w.clearance);
+          assert(w.clearance > -.001, name + ' penetrated ' + (-w.clearance * 1000).toFixed(2) + ' mm at ' + time.toFixed(3) + ' s');
+          if (frame === 0) w.initialY = state.y;
+          if (direction * (w.initialY - state.y) > .035) w.crossed = Math.min(w.crossed, time);
+        }
+      }
+      const [rear, front] = wheels;
+      assert(Number.isFinite(rear.crossed) && front.crossed + .18 < rear.crossed, 'axles did not cross front first');
+      for (const w of wheels) {
+        const travel = direction * (w.initialY - w.state.y);
+        assert(Math.abs(travel - height) < .001, w.name + ' missed the new pavement elevation');
+        assert(Math.abs(w.state.velocity) < .01 && Math.abs(w.state.travel) < .001 && w.clearance < .001, w.name + ' failed to settle');
+      }
+      return 'front ' + front.crossed.toFixed(3) + ' s, rear ' + rear.crossed.toFixed(3) + ' s, max intrusion ' + (-1000 * deepest).toFixed(3) + ' mm';
+    }
+
+    const output = document.querySelector('#result'), lines = [];
+    for (const [name, descending, bank] of [
+      ['Level descent', true, 0], ['Banked descent', true, .42],
+      ['Level ascent', false, 0], ['Banked ascent', false, -.42],
+    ]) {
+      try { lines.push('PASS  ' + name + '   ' + cross(descending, bank)); }
+      catch (e) { lines.push('FAIL  ' + name + '   ' + e.message); }
+    }
+    output.textContent = lines.join('\n');
+    output.dataset.status = lines.every(line => line.startsWith('PASS')) ? 'passed' : 'failed';
+  </script>
+</body>
+</html>

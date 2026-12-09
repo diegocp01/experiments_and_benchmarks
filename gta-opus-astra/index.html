@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the Overpass | Miami</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0e11; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  body > canvas { display: block; position: absolute; inset: 0; margin: auto; }
+  #sound-toggle { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 5;
+    min-height: 36px; padding: 0 12px; color: white; background: rgba(18,19,20,.72); border: 1px solid #ffffff40; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
+  #sound-toggle:hover { background: rgba(18,19,20,.9); }
+  #sound-toggle:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  #sound-toggle:disabled { cursor: wait; }
+  #loading { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: radial-gradient(120% 90% at 50% 110%, #2a1b2e 0%, #12131a 55%, #0b0c10 100%); color: #ece6da; transition: opacity .8s ease; }
+  #show-controls { display: none; }
+  @media (pointer: coarse) {
+    #sound-toggle { min-height: 44px; }
+    #show-controls:not([hidden]) { display: block; position: fixed; bottom: 12px; right: 12px; z-index: 5; padding: 8px 12px; color: #fff; background: rgba(18, 19, 20, .66); border: 1px solid #ffffff40; border-radius: 6px; }
+  }
+  #loading h1 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .42em; }
+  #loading h1 span { color: #ff5d8f; }
+  #track { width: min(420px, 70vw); height: 3px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+  #bar { width: 0; height: 100%; background: linear-gradient(90deg, #ff4d6d, #ffd166); transition: width .25s ease; }
+  #status { font-size: 12px; letter-spacing: .06em; opacity: .65; min-height: 1.2em; text-align: center; max-width: 80vw; }
+  #hud { position: fixed; left: 14px; bottom: 14px; z-index: 5; width: 250px; padding: 12px 14px; border-radius: 10px; color: #e8e4dc; font-size: 11.5px;
+    background: rgba(14,15,19,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.08); user-select: none; }
+  #hud .title { font-weight: 800; letter-spacing: .28em; font-size: 10.5px; margin-bottom: 8px; }
+  #hud label.s { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 6px; margin: 4px 0; opacity: .9; }
+  #hud input[type=range] { width: 100%; accent-color: #ff6b8b; }
+  #hud .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin: 8px 0 6px; }
+  #hud .toggles label { display: flex; align-items: center; gap: 5px; opacity: .9; cursor: pointer; }
+  #hud input[type=checkbox] { accent-color: #ff6b8b; margin: 0; }
+  #hud button { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.1); font-size: 11px; }
+  #hud button:hover { background: rgba(255,255,255,.18); }
+  #hud .row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  #hud .hint, #stats { opacity: .55; font-size: 10.5px; }
+  #stats { margin-top: 6px; font-variant-numeric: tabular-nums; }
+  #hud .credit { color: #d0cdc7; display: inline-block; margin-top: 6px; font-size: 10.5px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three-r170/build/three.module.min.js", "three/addons/": "./vendor/three-r170/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="loading">
+  <h1>UNDER THE <span>OVERPASS</span></h1>
+  <div id="track"><div id="bar"></div></div>
+  <div id="status">Loading modules…</div>
+</div>
+<button type="button" id="sound-toggle" aria-label="Scene sound" aria-pressed="false" hidden>Enable sound</button>
+<button type="button" id="show-controls" aria-controls="hud" aria-expanded="false" hidden>Controls</button>
+<div id="hud" hidden>
+  <div class="title">UNDER THE OVERPASS</div>
+  <label class="s">Sun height <input id="elev" type="range" min="4" max="75" step="1" value="46"></label>
+  <label class="s">Sun bearing <input id="azim" type="range" min="-180" max="180" step="1" value="50"></label>
+  <label class="s">Exposure <input id="expo" type="range" min="0.4" max="1.6" step="0.01" value="1.24"></label>
+  <div class="toggles">
+    <label><input type="checkbox" id="t-ao" checked> Ambient occl.</label>
+    <label><input type="checkbox" id="t-bloom" checked> Bloom</label>
+    <label><input type="checkbox" id="t-grade" checked> Lens + grade</label>
+    <label><input type="checkbox" id="t-fog" checked> Haze</label>
+    <label><input type="checkbox" id="t-refl" checked> Puddle refl.</label>
+    <label><input type="checkbox" id="t-drift" checked> Camera drift</label>
+  </div>
+  <div class="row"><span class="hint">Drag orbit · right-drag pan · scroll zoom · H toggles controls</span><button id="reset">Reset</button></div>
+  <div id="stats"></div>
+  <a class="credit" href="https://elevenlabs.io/sound-effects">Sound effects by ElevenLabs</a>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
