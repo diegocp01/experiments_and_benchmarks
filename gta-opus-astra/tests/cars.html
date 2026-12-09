@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>cars test</title>
+<style>html,body{margin:0;height:100%;background:#222;overflow:hidden}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three-r170/build/three.module.min.js", "three/addons/": "../vendor/three-r170/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { makeCar, makeUTV } from '../src/vehicles.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.8; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const sky = new Sky(); sky.scale.setScalar(1000); const u = sky.material.uniforms; u.turbidity.value = 3; u.rayleigh.value = 2; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.8;
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(50), THREE.MathUtils.degToRad(-60)); u.sunPosition.value.copy(sunDir); scene.add(sky);
+// env: sky + some boxes for reflections
+const envScene = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(100); for (const k in u) s2.material.uniforms[k].value = u[k].value; envScene.add(s2);
+const gnd = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: 0x3a3836 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -1; envScene.add(gnd);
+for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(8, 10 + i * 2, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(i / 10, 0.3, 0.55) })); b.position.set(Math.cos(i) * 30, 5, Math.sin(i) * 30); envScene.add(b); }
+scene.environment = new THREE.PMREMGenerator(r).fromScene(envScene, 0.0).texture;
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 2000); cam.position.set(6.5, 1.6, 6.5);
+const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, 0.7, 0);
+const sun = new THREE.DirectionalLight(0xfff0dd, 4); sun.position.copy(sunDir).multiplyScalar(20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x8a7a66, 0.4)); scene.environmentIntensity = 0.6;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x555352, roughness: 0.9 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const q = new URLSearchParams(location.search);
+const hero = makeCar({ type: 'sedan70', color: '#6fb7d8', rim: 'donk', tireR: 0.45, rimR: 0.34, tireW: 0.28, lift: 0.17, archTrim: true, seed: 3, plate: 'DNK 305', dualExhaust: true, caliper: true });
+scene.add(hero);
+const coupe = makeCar({ type: 'coupe', color: '#c0121c', rim: 'alloy', tireR: 0.34, rimR: 0.24, tireW: 0.26, seed: 5 }); coupe.position.set(0, 0, -3.2); scene.add(coupe);
+const modern = makeCar({ type: 'modern', color: '#d7d9db', rim: 'alloy', tireR: 0.33, rimR: 0.22, seed: 9 }); modern.position.set(0, 0, 3.2); scene.add(modern);
+const utv = makeUTV(); utv.position.set(-6, 0, 0); scene.add(utv);
+window.cam = cam; window.ctl = ctl; window.hero = hero;
+r.setAnimationLoop(() => { ctl.update(); r.render(scene, cam); });
+</script></body></html>

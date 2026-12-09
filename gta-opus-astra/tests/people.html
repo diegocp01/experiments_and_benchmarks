@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>people test</title>
+<style>html,body{margin:0;height:100%;background:#222;overflow:hidden}#log{position:fixed;left:8px;top:8px;color:#fff;font:12px monospace}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three-r170/build/three.module.min.js", "three/addons/": "../vendor/three-r170/examples/jsm/" } }</script>
+</head><body><div id="log">sculpting…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { sculpt, assemble, Person, personMaterials, pose, makeDog } from '../src/people.js';
+import { joints } from '../src/body.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8aa0b4);
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 100); cam.position.set(1.2, 1.4, 4.6);
+const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(1.2, 0.95, 0);
+const sun = new THREE.DirectionalLight(0xfff0dd, 3.2); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x8a7a66, 0.5));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x777777, roughness: 0.9 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const specs = [
+  { sex: 'm', H: 1.78, build: 1.0, skin: '#8a5a3c', top: { kind: 'tee', color: '#f2f0ea', print: 'sunset' }, bottom: { kind: 'jeans', color: '#3b5a85' }, shoes: { kind: 'sneaker', color: '#ffffff' }, hair: { kind: 'top', color: '#16110d' }, chain: true, shades: true },
+  { sex: 'f', H: 1.65, build: 0.95, skin: '#c99772', top: { kind: 'crop', color: '#e8457a' }, bottom: { kind: 'leggings', color: '#1a1a1e' }, shoes: { kind: 'slide', color: '#111' }, hair: { kind: 'long', color: '#2a1a10' } },
+  { sex: 'm', H: 1.8, build: 1.1, skin: '#5c3a26', top: { kind: 'jersey', color: '#1f6fd6', accent: '#ffffff', accent2: '#0c1b33', number: 17 }, bottom: { kind: 'moto', color: '#222a36' }, shoes: { kind: 'boot', color: '#e8e8e8', sole: '#222' }, hair: { kind: 'short' }, hat: { kind: 'helmet', color: '#f0f0f0' } },
+  { sex: 'm', H: 1.74, build: 1.22, skin: '#b07a52', top: { kind: 'tank', color: '#ffffff' }, bottom: { kind: 'shorts', color: '#7d8a5a' }, shoes: { kind: 'sneaker', color: '#c82a2a' }, hair: { kind: 'dreads', color: '#1a120c' } },
+];
+const t0 = performance.now();
+const datas = await Promise.all(specs.map(s => sculpt('person', s)));
+const dogData = await sculpt('dog', {});
+document.getElementById('log').textContent = 'sculpted in ' + (performance.now() - t0).toFixed(0) + 'ms';
+const people = datas.map((d, i) => { const p = new Person(assemble(d.regions), d.joints, personMaterials(specs[i], i + 1), specs[i]); p.root.position.x = i * 0.9; scene.add(p.root); return p; });
+const mode = new URLSearchParams(location.search).get('pose') || 'stand';
+people.forEach((p, i) => {
+  if (mode === 'stand') pose.stand(p, { weight: 0.3 + i * 0.15, phone: i === 1 });
+  if (mode === 'sit') pose.sit(p, { seat: [0, 0.4, 0], footY: 0.085, footZ: 0.5, hands: i === 0 ? 'drink' : 'knees' });
+});
+const dog = makeDog(dogData); dog.position.set(-0.8, 0, 0.2); dog.rotation.y = 0.4; scene.add(dog);
+window.people = people; window.scene = scene; window.cam = cam; window.ctl = ctl;
+const clock = new THREE.Clock();
+r.setAnimationLoop(() => { const t = clock.getElapsedTime(); if (mode === 'walk') people.forEach((p, i) => pose.walk(p, t * 5.5 + i)); dog.userData.tail.rotation.y = Math.sin(t * 9) * 0.5; ctl.update(); r.render(scene, cam); });
+</script></body></html>
