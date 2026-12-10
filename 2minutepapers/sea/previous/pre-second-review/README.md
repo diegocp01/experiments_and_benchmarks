@@ -1,10 +1,10 @@
 # Coastal Ruins
 
+![The coastal ruins and shallow waves submitted for the second review](preview.png)
+
 Interactive coastal ruins inspired by the sea scene following the apple example in [Two Minute Papers](https://www.youtube.com/watch?v=CWdTBLsbaQs&t=26s). The starting reference is the Beach Scene section of Fernández-Fernández et al., **Fast Octree Neighborhood Search for SPH Simulations** ([authors' video and paper](https://www.animation.rwth-aachen.de/publication/0579/)). At the user's request, the architecture now deliberately departs from that reference.
 
 This remains a shallow-water heightfield, not the reference SPH simulation. The GPT-6 Pro review prompted repairs to the numerical solver, timing, collisions and rendering. A real overturning crest still requires the proposed 3D fluid surf zone; that part is **not implemented**.
-
-![Current scene](preview.png)
 
 ## New ruins and water clarity
 

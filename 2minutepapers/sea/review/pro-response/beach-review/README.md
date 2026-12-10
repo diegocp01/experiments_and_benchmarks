@@ -1,5 +1,7 @@
 # Beach review kit
 
+![The beach reconstruction shown in the first review evidence](readme-preview.png)
+
 Read BEACH_SCENE_REVIEW.md, then CODEX_IMPLEMENTATION_BRIEF.md.
 
 first-aid.patch is a proposed interim repair against the original submitted project, not a completed rebuild. It passed JavaScript parsing and patch applicability checks. GPU shaders and rendered behavior were not executed here. Original source files were not changed.

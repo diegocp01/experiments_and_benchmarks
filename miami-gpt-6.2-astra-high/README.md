@@ -1,5 +1,7 @@
 # Ocean Drive — A Blue Hour Flight
 
+![Ocean Drive lined with palms and Art Deco hotels at blue hour](readme-preview.jpg)
+
 Open **ocean-drive.html** directly in a WebGL 2 browser. The 125-second northbound flight starts automatically and loops with a fade. Everything needed is embedded in that file; it works without a server or internet connection.
 
 - **Space:** pause / resume. **R:** restart. **H:** hide / show the interface. **F:** fullscreen.

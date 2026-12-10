@@ -1,5 +1,7 @@
 # After Hours — Tokyo, in the rain
 
+![Neon signs and wet pavement in the After Hours Tokyo alley scene](review/final-opening.jpg)
+
 Open **index.html** in a browser with WebGL 2. This one HTML file is the complete experience: no installation, internet connection, libraries, external fonts, images or models are required.
 
 The camera walks automatically along a 94-metre route, with a brief fade at the loop boundary. Drag to look. **Space** pauses/resumes; **H** hides the interface; **M** toggles synthesized rain audio; **F** requests fullscreen; **R** restarts. **W/S** move forward/backward and **A/D** turn. The quality control cycles High → Balanced → Low. Reduced-motion preferences start the scene paused. Sound starts muted.

@@ -1,5 +1,7 @@
 # Marina Bay Sands
 
+![Marina Bay Sands SkyPark infinity pool diorama at dusk](Marina%20Bay%20Sands.jpg)
+
 A procedural WebGL 2 diorama of the SkyPark infinity pool at dusk. The waterfront uses a compressed miniature scale to bring the three hotel towers, skyline, ArtScience Museum, Singapore Flyer, and Helix Bridge into one view.
 
 ## Run

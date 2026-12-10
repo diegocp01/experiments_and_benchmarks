@@ -1,5 +1,7 @@
 # Coastal Ruins
 
+![The restored WebGL coastal ruins baseline before the r187 splash pass](readme-preview.jpg)
+
 The previous WebGL scene is restored as the default after the 3D experiment visibly reduced realism. Open [the main scene](http://127.0.0.1:8012/). This restores the earlier r182 renderer and its water materials; it does not claim a successful 3D physics upgrade.
 
 ## Separate 3D experiment

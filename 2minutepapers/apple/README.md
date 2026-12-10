@@ -1,5 +1,7 @@
 # Light / Matter
 
+![Split view of the apple optics scene with rendered droplets and animated light paths](reference/preview.png)
+
 A local, interactive reconstruction of the apple-and-water rendering comparison in the supplied Two Minute Papers video. One side looks like a macro photograph; the other shows the same geometry the way modeling software does, with the apple's quad grid and selection outline.
 
 ## Run

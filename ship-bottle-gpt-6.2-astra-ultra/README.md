@@ -1,5 +1,7 @@
 # The Tempest
 
+![A frigate sailing through a storm inside a glass bottle](render.jpg)
+
 A three-masted frigate weathers a fourteen-second storm inside a corked glass bottle on a captain’s desk.
 
 Run `npm start` from this folder and open the local URL printed in the terminal. The project uses Node.js and a WebGL 2 browser. Three.js is included, so the scene runs offline without an install step.

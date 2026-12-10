@@ -1,5 +1,7 @@
 # Meridian International
 
+![Meridian International airport diorama with aircraft, terminal, runway, and control tower](readme-preview.jpg)
+
 An interactive WebGL 2 airport diorama. Three passenger flights share a four-minute turnaround schedule, staggered by 80 seconds. The airfield also has a dedicated cargo stand, an open passenger concourse and an underground baggage sorter. Geometry, surface maps, reflections and lighting are generated locally. The Three.js runtime is bundled.
 
 ## Run

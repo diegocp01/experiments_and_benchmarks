@@ -1,5 +1,7 @@
 # Coastal Ruins — Three.js r187
 
+![Coastal ruins with falling water and secondary spray before the dispersive-wave update](readme-preview.jpg)
+
 The default scene keeps the transparent water, refraction, wet stone and redesigned ruins, now running on **Three.js r187**. Wave impacts throw visible 3D spray above the rocks and columns, and that spray now lands: falling water makes rings on the sea, pushes the bulk water, throws up smaller droplets, adds foam and spots the stone wet.
 
 Open [the scene](http://127.0.0.1:8012/?splash=6). Run `python3 -m http.server 8012 --bind 127.0.0.1` from this folder if the local server is stopped. Everything is local; there are no API calls or remote asset dependencies.

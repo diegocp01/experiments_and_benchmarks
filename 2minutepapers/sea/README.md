@@ -1,5 +1,7 @@
 # Sea and Shore — Three.js r187
 
+![Waves break around the white house in the Sea and Shore simulation](readme-preview.jpg)
+
 A cutaway block of sea running on a real-time GPU wave solver, in two landscapes: a **modern white house** the sea has started to take, and **coastal ruins**. A toggle at the top flips between them. The water never restarts: both shores run from the same swell and the same clock the whole time.
 
 Open [the scene](http://127.0.0.1:8012/). Start the server from this folder if it is stopped:

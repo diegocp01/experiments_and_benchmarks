@@ -1,5 +1,7 @@
 # Beach Scene — real-time reconstruction
 
+![The beach reconstruction before the first review, with a wave approaching the rocky shore](preview.png)
+
 Real-time reconstruction of the sea shot that follows the apple example at about 0:26 in [Two Minute Papers](https://www.youtube.com/watch?v=CWdTBLsbaQs&t=26s). The shot comes from Fernández-Fernández et al. (2022), **Fast Octree Neighborhood Search for SPH Simulations**. This version was matched to the Beach Scene chapter (2:38–3:03) of the [authors' own video](https://www.animation.rwth-aachen.de/publication/0579/).
 
 ## Run

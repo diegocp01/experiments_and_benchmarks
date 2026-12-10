@@ -1,5 +1,7 @@
 # Under the Overpass — Miami
 
+![Cars and dirt bikes on a Miami street beneath mural-covered overpass columns](readme-preview.jpg)
+
 A procedural Three.js street scene: a Miami street under an elevated guideway with fat 4 m mural columns. A boxy
 late-70s donk rolls north on big polished chrome rims, lifted, with a laid-back rear glass over a short deck and
 satin-grey bumpers. Against the traffic, a dirt-bike crew rides south toward the camera with front wheels up, lapping a two-lane
