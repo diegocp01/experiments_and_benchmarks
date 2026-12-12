@@ -1,0 +1,207 @@
+import { launch } from './browser.mjs'
+import { strict as assert } from 'node:assert'
+import { mkdirSync } from 'node:fs'
+mkdirSync('out', { recursive: true })
+const b = await launch()
+try {
+  const errors = []
+  async function boot(options) {
+    const p = await b.newPage(options)
+    p.on('pageerror', (e) => errors.push(String(e)))
+    p.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text().slice(0, 400))
+    })
+    p.on('request', (r) => {
+      if (!r.url().startsWith('http://127.0.0.1:4173/')) errors.push('Foreign request ' + r.url())
+    })
+    await p.goto('http://127.0.0.1:4173/')
+    await p.waitForFunction(() => window.show)
+    return p
+  }
+  let page = await boot({ viewport: { width: 1440, height: 900 } })
+  const info = () => page.evaluate(() => window.show.info())
+  const shot = async (name) => {
+    await page.waitForTimeout(920)
+    await page.screenshot({ path: 'out/' + name + '.png' })
+    console.log(name, await info())
+  }
+  const key = (k) => page.keyboard.press(k)
+  let s = await info()
+  await page.click('button')
+  await page.waitForFunction(() => window.show.sound.status().level > 0.6, null, { timeout: 15000 })
+  console.log('Audio active', await page.evaluate(() => window.show.sound.status()))
+  await key('m')
+  await page.waitForFunction(() => window.show.sound.status().level < 0.001)
+  await key('p')
+  await page.waitForFunction(() => window.show.info().follow && window.show.sound.status().level > 0.51)
+  assert(await page.evaluate(() => window.show.sound.time() < 1.2))
+  await page.waitForTimeout(360)
+  const firstPose = (await info()).a
+  await key('m')
+  await page.waitForTimeout(440)
+  assert((await info()).follow)
+  assert.notEqual((await info()).a, firstPose)
+  await key('p')
+  assert(!(await info()).follow)
+  await key('t')
+  await page.waitForFunction(() => window.show.info().touring && window.show.info().follow)
+  await key('p')
+  await page.waitForFunction(() => window.show.info().follow && !window.show.info().touring)
+  await page.mouse.move(244, 332)
+  await page.mouse.wheel(0, -31)
+  assert(!(await info()).follow)
+  await key('m')
+  await key('Home')
+  await page.waitForTimeout(810)
+  await page.mouse.dblclick(677, 471)
+  await shot('double')
+  assert((await info()).d < 100)
+  await key('Home')
+  await page.waitForTimeout(945)
+  await page.mouse.move(406, 419)
+  for (let i = 0; i < 8; i++) {
+    await page.mouse.wheel(0, -206)
+    await page.waitForTimeout(48)
+  }
+  await shot('zoom')
+  assert((await info()).d < 60)
+  await key('Home')
+  await page.waitForTimeout(950)
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.move(1326, 365)
+    await page.mouse.down()
+    await page.mouse.move(288, 391, { steps: 21 })
+    await page.mouse.up()
+  }
+  await shot('orbit')
+  assert((await info()).a > s.a + Math.PI * 2)
+  await key('Home')
+  await page.waitForTimeout(892)
+  await page.mouse.move(550, 311)
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(592, 328, { steps: 5 })
+  await page.mouse.up({ button: 'right' })
+  await page.waitForTimeout(510)
+  assert(Math.abs((await info()).p[0]) > 1)
+  await key('0')
+  for (let i = 1; i <= 9; i++) {
+    await key(String(i))
+    await shot('key' + i)
+    if (i === 7) {
+      assert((await info()).section > 0.98)
+      await key('7')
+      await shot('pumpClose')
+      assert((await info()).d < 14)
+    }
+  }
+  await key('0')
+  await key('x')
+  await page.waitForTimeout(980)
+  assert((await info()).section > 0.98)
+  await key('x')
+  await page.waitForTimeout(960)
+  assert((await info()).section < 0.02)
+  await page.waitForFunction(() => window.show.info().auto > 0.4, null, { timeout: 9500 })
+  const a0 = (await info()).a
+  await page.waitForTimeout(642)
+  assert((await info()).a > a0)
+  console.log('Idle resume passed', await info())
+  await page.close()
+  page = await boot({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+  await shot('phone')
+  await page.touchscreen.tap(193, 436)
+  await page.touchscreen.tap(193, 436)
+  await page.waitForTimeout(860)
+  assert((await info()).d < 330)
+  await page.touchscreen.tap(193, 436)
+  await page.touchscreen.tap(193, 436)
+  await page.waitForTimeout(970)
+  assert((await info()).d > 450)
+  const session = await page.context().newCDPSession(page)
+  const send = (type, pts) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) })
+  const beforePan = await info()
+  const pair = (i) => [
+    [127 + 4 * i, 390 + 2 * i],
+    [241 + 4 * i, 398 + 2 * i]
+  ]
+  await send('touchStart', pair(0))
+  for (let i = 1; i <= 11; i++) await send('touchMove', pair(i))
+  await send('touchEnd', [])
+  await page.waitForTimeout(770)
+  const afterPan = await info()
+  assert(Math.abs(afterPan.d - beforePan.d) < 0.42, 'A parallel two-finger pan must not zoom')
+  assert(Math.abs(afterPan.p[0] - beforePan.p[0]) > 9)
+  console.log('Two-finger pan moved the target without changing zoom', afterPan.p, afterPan.d)
+  await key('0')
+  await page.waitForTimeout(780)
+  const d0 = (await info()).d
+  await send('touchStart', [
+    [168, 423],
+    [219, 423]
+  ])
+  for (let i = 1; i <= 15; i++) {
+    await send('touchMove', [
+      [168 - i * 8, 423],
+      [219 + i * 8, 423]
+    ])
+    await page.waitForTimeout(22)
+  }
+  await send('touchEnd', [])
+  await shot('pinch')
+  assert((await info()).d < d0 * 0.4)
+  await send('touchStart', [[285, 439]])
+  await send('touchMove', [[105, 469]])
+  await send('touchEnd', [])
+  await page.waitForTimeout(675)
+  assert((await info()).a > 0.33)
+  await page.touchscreen.tap(345, 798)
+  await page.waitForFunction(() => window.show.sound.status().level > 0.2, null, { timeout: 15000 })
+  await page.touchscreen.tap(345, 798)
+  await page.waitForFunction(() => window.show.sound.status().level < 0.01)
+  await send('touchStart', [[345, 798]])
+  await page.waitForTimeout(750)
+  assert.equal(await page.locator('button').getAttribute('data-hold'), 'show')
+  await send('touchEnd', [])
+  await page.waitForFunction(() => window.show.info().follow && window.show.sound.status().level > 0.3, null, {
+    timeout: 4000
+  })
+  await send('touchStart', [[275, 541]])
+  await send('touchMove', [[136, 487]])
+  await send('touchEnd', [])
+  await page.waitForTimeout(450)
+  assert(!(await info()).follow)
+  await send('touchStart', [[345, 798]])
+  await page.waitForTimeout(2190)
+  assert.equal(await page.locator('button').getAttribute('data-hold'), 'tour')
+  await send('touchEnd', [])
+  await page.waitForFunction(() => window.show.info().touring && window.show.info().follow)
+  assert.equal(await page.locator('button').getAttribute('data-hold'), null)
+  await key('t')
+  assert(!(await info()).follow)
+  await key('m')
+  await key('7')
+  await page.waitForTimeout(990)
+  const narrow = await info()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.waitForTimeout(780)
+  const wide = await info()
+  assert(wide.section > 0.99 && wide.d < 58 && wide.d > 54)
+  assert(Math.abs(wide.p[2] - narrow.p[2]) < 0.21)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(560)
+  const rotatedBack = await info()
+  assert(Math.abs(rotatedBack.d - narrow.d) < 0.39 && rotatedBack.section > 0.99)
+  await key('t')
+  await page.waitForFunction(() => window.show.info().touring)
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.waitForTimeout(720)
+  const watch = await info()
+  assert(watch.touring && watch.follow && watch.d < 160)
+  await key('m')
+  console.log('Portrait and landscape views preserved during exploration and playback')
+  assert.deepEqual(errors, [])
+  console.log('Mouse, keyboard, touch, pinch, sound and offline checks passed')
+} finally {
+  await b.close()
+}

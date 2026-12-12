@@ -1,0 +1,22 @@
+{
+  "name": "bellagio-notturno",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node qa/test.mjs",
+    "qa:webkit": "node qa/webkit.mjs",
+    "qa:browser": "node qa/interact.mjs",
+    "qa:live": "node qa/live.mjs",
+    "qa:seam": "node qa/seam.mjs",
+    "qa:bench": "node qa/bench.mjs",
+    "qa:audit": "node qa/audit.mjs",
+    "qa:gallery": "node qa/gallery.mjs",
+    "qa:film": "node qa/score.mjs && node qa/record.mjs",
+    "qa:tour": "node qa/score.mjs && node qa/record.mjs --tour"
+  },
+  "devDependencies": {
+    "three": "0.180.0",
+    "playwright": "1.65.0"
+  }
+}

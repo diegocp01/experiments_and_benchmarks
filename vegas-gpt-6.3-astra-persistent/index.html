@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bellagio · Notturno</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#040610" />
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #040610;
+        color: #f8e6c9;
+        overflow: hidden;
+        font: 14px system-ui;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      button {
+        position: fixed;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        right: max(22px, env(safe-area-inset-right));
+        display: grid;
+        place-items: center;
+        background: #080b14a6;
+        border: 1px solid #fff2d943;
+        color: #fff5df;
+        backdrop-filter: blur(12px);
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-touch-callout: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 100%;
+        transition:
+          background 0.3s,
+          opacity 0.3s;
+        opacity: 0.78;
+      }
+      button:hover,
+      button:focus-visible {
+        background: #292731;
+        opacity: 1;
+      }
+      button[aria-pressed='false'] .on,
+      button[aria-pressed='true'] .off,
+      button[data-hold] .speaker,
+      button:not([data-hold='show']) .note,
+      button:not([data-hold='tour']) .tour {
+        display: none;
+      }
+      button[data-hold] {
+        border-color: #f3d394aa;
+        color: #f3d394;
+        opacity: 1;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        background: #040610;
+        display: grid;
+        place-content: center;
+        font:
+          15px Georgia,
+          serif;
+        pointer-events: none;
+        transition: opacity 0.6s;
+        letter-spacing: 0.44em;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      aria-label="Bellagio, Las Vegas. Drag to orbit, scroll or pinch to zoom, double tap to explore, double tap again for the full view."
+    ></canvas>
+    <button
+      id="sound"
+      aria-label="Play score"
+      aria-pressed="false"
+      aria-description="Hold for the fountain show, or hold for two seconds for a tour of the resort."
+      aria-keyshortcuts="M P T"
+      title="Play score (M) · Hold for fountains (P) · Hold 2s for a tour (T)"
+    >
+      <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        fill="none"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <g class="speaker">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" />
+          <path class="off" d="m16 10 5 5m0-5-5 5" />
+          <path class="on" d="M16 9a4 4 0 0 1 0 6m2.8-9a8 8 0 0 1 0 12" />
+        </g>
+        <g class="note">
+          <path d="M9 17.5v-11l11-3v11M9 10l11-3" />
+          <ellipse cx="6" cy="17.5" rx="3" ry="2.5" />
+          <ellipse cx="17" cy="14.5" rx="3" ry="2.5" />
+        </g>
+        <g class="tour">
+          <rect x="2" y="6" width="13" height="12" rx="2" />
+          <path d="m15 10 7-4v12l-7-4z" />
+        </g>
+      </svg>
+    </button>
+    <div id="loading">BELLAGIO</div>
+    <script type="module">
+      const loading = document.querySelector('#loading')
+      const canvas = document.querySelector('canvas')
+      function notice(message) {
+        loading.style.opacity = '1'
+        loading.style.letterSpacing = 'normal'
+        loading.style.padding = '2rem'
+        loading.textContent = message
+      }
+      canvas.addEventListener('webglcontextlost', () => notice('Waiting for the graphics device…'))
+      canvas.addEventListener('webglcontextrestored', () => location.reload())
+      import('./src/main.js').catch((error) => {
+        console.error(error)
+        notice('Bellagio needs WebGL 2. Check hardware acceleration and open the address printed by npm start.')
+      })
+    </script>
+  </body>
+</html>
