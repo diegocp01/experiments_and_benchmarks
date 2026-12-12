@@ -1,0 +1,18 @@
+{
+  "name": "rushmore-6.3-astra-ultra-three",
+  "version": "1.0.0",
+  "description": "An offline procedural WebGL study of Mount Rushmore",
+  "scripts": {
+    "test": "npm run build && node tests/check.js",
+    "build": "node build.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.0"
+  },
+  "private": true
+}
