@@ -1,0 +1,18 @@
+{
+  "name": "rise-skyscraper",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node tools/start.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node tools/test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright": "1.58.2"
+  }
+}

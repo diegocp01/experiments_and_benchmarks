@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#080e16">
+  <title>Rise · A skyscraper in sixty seconds</title>
+  <link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;--accent:#ffc268;--pad:clamp(19px,3vw,44px);--line:#ffffff36;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+    body{margin:0;background:#080e16;color:#f6f7f7;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden;user-select:none}
+    canvas{display:block;touch-action:none;cursor:grab;position:fixed;inset:0;outline:none}
+    .dragging{cursor:grabbing}
+    header{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:var(--pad);pointer-events:none;display:flex;align-items:center;gap:14px;text-shadow:0 1px 8px #0008}
+    #celestial{width:20px;height:20px;color:var(--accent);display:grid;place-items:center}
+    svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+    #day{font:600 13px var(--mono);letter-spacing:1.35px;margin-left:-5px}
+    #stage{font-size:14px;font-weight:450;color:#c2c9cf;border-left:1px solid #ffffff38;padding-left:14px}
+    #actions{position:fixed;right:calc(var(--pad) - 9px);top:calc(max(var(--pad),env(safe-area-inset-top)) - 10px);display:flex;gap:6px}
+    button{display:grid;place-items:center;background:none;border:none;color:#d0d8df;width:40px;height:40px;cursor:pointer;outline-offset:3px;border-radius:50%;padding:10px;transition:background .15s,color .2s}
+    button:hover{background:#ffffff13;color:white}
+    button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+    .transport{position:fixed;bottom:max(4.4vh,env(safe-area-inset-bottom));width:min(640px,calc(100% - 2*var(--pad)));display:flex;left:50%;translate:-50% 0;align-items:center;gap:21px;filter:drop-shadow(0 1px 4px #0006)}
+    #play{flex:0 0 38px;width:38px;height:38px;padding:10px;border:1px solid #ffffff61;color:white}
+    #play svg{stroke:none;fill:currentColor}
+    .track{flex:1;height:42px;position:relative;--pos:0%}
+    .rail,.progress{height:2px;position:absolute;top:20px;left:0;right:0;background:#ffffff42;border-radius:2px}
+    .progress{background:var(--accent);width:var(--pos)}
+    .knob{position:absolute;top:16px;left:var(--pos);height:10px;width:10px;border-radius:50%;transform:translateX(-50%);background:var(--accent);box-shadow:0 0 14px #ffb25066;transition:scale .12s}
+    .track:hover .knob{scale:1.2}
+    #scrub::-webkit-slider-thumb{appearance:none;width:1px;height:42px}
+    #scrub::-moz-range-thumb{width:1px;height:42px}
+    #scrub{appearance:none;position:absolute;top:0;left:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:pointer;touch-action:none}
+    .track:focus-within .rail{box-shadow:0 0 5px #ffd686aa}
+    .notches{position:absolute;left:0;right:0;top:27px;display:flex;justify-content:space-between;align-items:start}
+    .notches i{display:block;width:1px;height:3px;background:#ffffff36}
+    .notches i:nth-child(5n+1){height:6px;background:#ffffff69}
+    time{color:#c1c9d1;white-space:nowrap;font:500 12px var(--mono);letter-spacing:.25px}
+    #elapsed{color:#fff}
+    #loader{position:fixed;inset:0;display:grid;place-items:center;background:#080e16;color:#d3d6da;font:12px var(--mono);letter-spacing:.15em}
+    #loader[hidden], [hidden]{display:none!important}
+    @media(max-width:620px){.transport{gap:15px;bottom:max(23px,env(safe-area-inset-bottom))}#stage{font-size:13px;padding-left:9px}header{gap:10px}#day{font-size:12px}time{font-size:11px}.duration{display:none}#actions{gap:0}}
+    @media(max-width:365px){#stage{border:0;position:absolute;left:0;top:28px;padding-left:0;white-space:nowrap}}
+    @media(max-height:515px){.transport{bottom:8px;width:min(54vw,530px)}header{top:17px}#actions{top:7px}#stage{display:none}}
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Skyscraper construction. Drag to orbit, scroll or pinch to zoom. Shift-drag to move vertically."></canvas>
+  <main id="hud">
+    <header>
+      <div id="celestial">
+        <svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        <svg id="moon" viewBox="0 0 24 24" hidden><path d="M21.2 14.2A9.5 9.5 0 019.8 2.8a9.5 9.5 0 1011.4 11.4Z"/></svg>
+      </div>
+      <span id="day">DAY 001</span><span id="stage">Site preparation</span>
+    </header>
+    <div id="actions">
+      <button id="home" title="Reset view (R)" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3.6 10a8.65 8.65 0 1 1 1.8 7.4M3.5 4v6H9"/></svg></button>
+      <button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3.5 9V3.5H9M15 3.5h5.5V9M20.5 15v5.5H15M9 20.5H3.5V15"/></svg></button>
+    </div>
+    <div class="transport">
+      <button id="play" title="Play or pause (Space)" aria-label="Pause">
+        <svg viewBox="0 0 20 20"><path id="playIcon" d="M4 2h4v16H4zm8 0h4v16h-4z"/></svg>
+      </button>
+      <div class="track">
+        <div class="notches"></div><div class="rail"></div><div class="progress"></div><div class="knob"></div>
+        <input id="scrub" type="range" min="0" max="60" step="0.01" value="0" aria-label="Construction timeline">
+      </div>
+      <time><span id="elapsed">00:00</span><span class="duration"> / 01:00</span></time>
+    </div>
+  </main>
+  <div id="loader">ASSEMBLING THE SITE</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
