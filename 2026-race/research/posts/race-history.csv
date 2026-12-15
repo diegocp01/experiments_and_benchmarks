@@ -1,0 +1,670 @@
+at,lab,score,model,index
+2026-01-02T03:01:17.000Z,Anthropic,1512.2,claude-opus-4-5-20251101-thinking-32k,0
+2026-01-02T03:01:17.000Z,OpenAI,1480,gpt-5.2-high,0
+2026-01-02T03:01:17.000Z,Google,1470.6,gemini-3-pro,0
+2026-01-02T03:01:17.000Z,SpaceXAI,1222.9,grok-4-1-fast-reasoning,0
+2026-01-14T01:00:50.148Z,Anthropic,1510.3,claude-opus-4-5-20251101-thinking-32k,2
+2026-01-14T01:00:50.148Z,OpenAI,1476.3,gpt-5.2-high,2
+2026-01-14T01:00:50.148Z,Google,1467.9,gemini-3-pro,2
+2026-01-14T01:00:50.148Z,SpaceXAI,1225.3,grok-4-1-fast-reasoning,2
+2026-01-14T18:06:25.662Z,Anthropic,1510.3,claude-opus-4-5-20251101-thinking-32k,3
+2026-01-14T18:06:25.662Z,OpenAI,1476.3,gpt-5.2-high,3
+2026-01-14T18:06:25.662Z,Google,1467.9,gemini-3-pro,3
+2026-01-14T18:06:25.662Z,SpaceXAI,1225.3,grok-4-1-fast-reasoning,3
+2026-01-14T23:18:39.653Z,Anthropic,1510.3,claude-opus-4-5-20251101-thinking-32k,4
+2026-01-14T23:18:39.653Z,OpenAI,1476.3,gpt-5.2-high,4
+2026-01-14T23:18:39.653Z,Google,1467.9,gemini-3-pro,4
+2026-01-14T23:18:39.653Z,SpaceXAI,1225.3,grok-4-1-fast-reasoning,4
+2026-01-14T23:38:09.270Z,Anthropic,1510.3,claude-opus-4-5-20251101-thinking-32k,5
+2026-01-14T23:38:09.270Z,OpenAI,1476.3,gpt-5.2-high,5
+2026-01-14T23:38:09.270Z,Google,1467.9,gemini-3-pro,5
+2026-01-14T23:38:09.270Z,SpaceXAI,1225.3,grok-4-1-fast-reasoning,5
+2026-01-16T22:26:04.391Z,Anthropic,1509.7,claude-opus-4-5-20251101-thinking-32k,6
+2026-01-16T22:26:04.391Z,OpenAI,1477.1,gpt-5.2-high,6
+2026-01-16T22:26:04.391Z,Google,1466.7,gemini-3-pro,6
+2026-01-16T22:26:04.391Z,SpaceXAI,1234.9,grok-4-1-fast-reasoning,6
+2026-01-24T00:31:15.648Z,Anthropic,1504.3,claude-opus-4-5-20251101-thinking-32k,7
+2026-01-24T00:31:15.648Z,OpenAI,1475.2,gpt-5.2-high,7
+2026-01-24T00:31:15.648Z,Google,1462.2,gemini-3-pro,7
+2026-01-24T00:31:15.648Z,SpaceXAI,1240.3,grok-4-1-fast-reasoning,7
+2026-01-24T19:49:50.144Z,Anthropic,1504.3,claude-opus-4-5-20251101-thinking-32k,8
+2026-01-24T19:49:50.144Z,OpenAI,1475.2,gpt-5.2-high,8
+2026-01-24T19:49:50.144Z,Google,1462.2,gemini-3-pro,8
+2026-01-24T19:49:50.144Z,SpaceXAI,1240.3,grok-4-1-fast-reasoning,8
+2026-01-29T22:21:19.310Z,Anthropic,1497,claude-opus-4-5-20251101-thinking-32k,9
+2026-01-29T22:21:19.310Z,OpenAI,1470.5,gpt-5.2-high,9
+2026-01-29T22:21:19.310Z,Google,1454.2,gemini-3-pro,9
+2026-01-29T22:21:19.310Z,SpaceXAI,1235.6,grok-4-1-fast-reasoning,9
+2026-02-01T18:36:26.814Z,Anthropic,1499.9,claude-opus-4-5-20251101-thinking-32k,10
+2026-02-01T18:36:26.814Z,OpenAI,1471.8,gpt-5.2-high,10
+2026-02-01T18:36:26.814Z,Google,1452.9,gemini-3-pro,10
+2026-02-01T18:36:26.814Z,SpaceXAI,1237.7,grok-4-1-fast-reasoning,10
+2026-02-06T18:29:39.929Z,Anthropic,1575.7,claude-opus-4-6,11
+2026-02-06T18:29:39.929Z,OpenAI,1471.9,gpt-5.2-high,11
+2026-02-06T18:29:39.929Z,Google,1452.1,gemini-3-pro,11
+2026-02-06T18:29:39.929Z,SpaceXAI,1235,grok-4-1-fast-reasoning,11
+2026-02-06T22:14:51.710Z,Anthropic,1575.7,claude-opus-4-6,12
+2026-02-06T22:14:51.710Z,OpenAI,1471.9,gpt-5.2-high,12
+2026-02-06T22:14:51.710Z,Google,1452.1,gemini-3-pro,12
+2026-02-06T22:14:51.710Z,SpaceXAI,1235,grok-4-1-fast-reasoning,12
+2026-02-09T19:44:00.963Z,Anthropic,1575.7,claude-opus-4-6-thinking,13
+2026-02-09T19:44:00.963Z,OpenAI,1471.8,gpt-5.2-high,13
+2026-02-09T19:44:00.963Z,Google,1448.9,gemini-3-pro,13
+2026-02-09T19:44:00.963Z,SpaceXAI,1233.5,grok-4-1-fast-reasoning,13
+2026-02-12T17:09:39.822Z,Anthropic,1567.4,claude-opus-4-6-thinking,14
+2026-02-12T17:09:39.822Z,OpenAI,1473.1,gpt-5.2-high,14
+2026-02-12T17:09:39.822Z,Google,1448.8,gemini-3-pro,14
+2026-02-12T17:09:39.822Z,SpaceXAI,1237.1,grok-4-1-fast-reasoning,14
+2026-02-17T02:54:50.146Z,Anthropic,1560.5,claude-opus-4-6,15
+2026-02-17T02:54:50.146Z,OpenAI,1470.9,gpt-5.2-high,15
+2026-02-17T02:54:50.146Z,Google,1443.6,gemini-3-pro,15
+2026-02-17T02:54:50.146Z,SpaceXAI,1235.8,grok-4-1-fast-reasoning,15
+2026-02-19T16:14:55.479Z,Anthropic,1560,claude-opus-4-6,16
+2026-02-19T16:14:55.479Z,OpenAI,1470.9,gpt-5.2-high,16
+2026-02-19T16:14:55.479Z,Google,1460.9,gemini-3.1-pro-preview,16
+2026-02-19T16:14:55.479Z,SpaceXAI,1235.3,grok-4-1-fast-reasoning,16
+2026-02-19T22:43:11.216Z,Anthropic,1561.1,claude-opus-4-6,17
+2026-02-19T22:43:11.216Z,OpenAI,1470.9,gpt-5.2-high,17
+2026-02-19T22:43:11.216Z,Google,1460.7,gemini-3.1-pro-preview,17
+2026-02-19T22:43:11.216Z,SpaceXAI,1235.3,grok-4-1-fast-reasoning,17
+2026-02-20T16:10:51.168Z,Anthropic,1561.4,claude-opus-4-6,18
+2026-02-20T16:10:51.168Z,OpenAI,1471.3,gpt-5.2-high,18
+2026-02-20T16:10:51.168Z,Google,1460.9,gemini-3.1-pro-preview,18
+2026-02-20T16:10:51.168Z,SpaceXAI,1235.7,grok-4-1-fast-reasoning,18
+2026-02-24T16:40:20.900Z,Anthropic,1560.5,claude-opus-4-6,19
+2026-02-24T16:40:20.900Z,OpenAI,1470.9,gpt-5.2-high,19
+2026-02-24T16:40:20.900Z,Google,1460.8,gemini-3.1-pro-preview,19
+2026-02-24T16:40:20.900Z,SpaceXAI,1235,grok-4-1-fast-reasoning,19
+2026-02-26T19:12:32.312Z,Anthropic,1560.5,claude-opus-4-6,20
+2026-02-26T19:12:32.312Z,OpenAI,1470.8,gpt-5.2-high,20
+2026-02-26T19:12:32.312Z,Google,1460.6,gemini-3.1-pro-preview,20
+2026-02-26T19:12:32.312Z,SpaceXAI,1234.8,grok-4-1-fast-reasoning,20
+2026-03-03T16:44:12.881Z,Anthropic,1556.9,claude-opus-4-6,21
+2026-03-03T16:44:12.881Z,OpenAI,1471.7,gpt-5.2-high,21
+2026-03-03T16:44:12.881Z,Google,1461.4,gemini-3.1-pro-preview,21
+2026-03-03T16:44:12.881Z,SpaceXAI,1236,grok-4-1-fast-reasoning,21
+2026-03-03T19:56:40.825Z,Anthropic,1556.6,claude-opus-4-6,22
+2026-03-03T19:56:40.825Z,OpenAI,1471.8,gpt-5.2-high,22
+2026-03-03T19:56:40.825Z,Google,1461.3,gemini-3.1-pro-preview,22
+2026-03-03T19:56:40.825Z,SpaceXAI,1236,grok-4-1-fast-reasoning,22
+2026-03-04T21:23:22.327Z,Anthropic,1556.3,claude-opus-4-6-thinking,23
+2026-03-04T21:23:22.327Z,OpenAI,1472.2,gpt-5.2-high,23
+2026-03-04T21:23:22.327Z,Google,1461.5,gemini-3.1-pro-preview,23
+2026-03-04T21:23:22.327Z,SpaceXAI,1236.5,grok-4-1-fast-reasoning,23
+2026-03-12T16:00:12.140Z,Anthropic,1552,claude-opus-4-6-thinking,24
+2026-03-12T16:00:12.140Z,OpenAI,1459.6,gpt-5.4-high (codex-harness),24
+2026-03-12T16:00:12.140Z,Google,1457.1,gemini-3.1-pro-preview,24
+2026-03-12T16:00:12.140Z,SpaceXAI,1236.3,grok-4-1-fast-reasoning,24
+2026-03-16T20:58:10.591Z,Anthropic,1549.3,claude-opus-4-6,25
+2026-03-16T20:58:10.591Z,OpenAI,1455.5,gpt-5.4-high (codex-harness),25
+2026-03-16T20:58:10.591Z,Google,1451.1,gemini-3.1-pro-preview,25
+2026-03-16T20:58:10.591Z,SpaceXAI,1369.2,grok-4.20-beta-0309-reasoning,25
+2026-03-18T21:36:24.033Z,Anthropic,1547.4,claude-opus-4-6,26
+2026-03-18T21:36:24.033Z,OpenAI,1457.6,gpt-5.4-high (codex-harness),26
+2026-03-18T21:36:24.033Z,Google,1456.2,gemini-3.1-pro-preview,26
+2026-03-18T21:36:24.033Z,SpaceXAI,1372,grok-4.20-beta-0309-reasoning,26
+2026-03-20T18:37:53.109Z,Anthropic,1548.3,claude-opus-4-6,27
+2026-03-20T18:37:53.109Z,OpenAI,1457.4,gpt-5.4-high (codex-harness),27
+2026-03-20T18:37:53.109Z,Google,1454.3,gemini-3.1-pro-preview,27
+2026-03-20T18:37:53.109Z,SpaceXAI,1372.7,grok-4.20-beta-0309-reasoning,27
+2026-03-26T18:53:30.521Z,Anthropic,1549.1,claude-opus-4-6,28
+2026-03-26T18:53:30.521Z,OpenAI,1456.7,gpt-5.4-high (codex-harness),28
+2026-03-26T18:53:30.521Z,Google,1455,gemini-3.1-pro-preview,28
+2026-03-26T18:53:30.521Z,SpaceXAI,1377.6,grok-4.20-beta-0309-reasoning,28
+2026-04-02T15:09:46.149Z,Anthropic,1546.2,claude-opus-4-6-thinking,29
+2026-04-02T15:09:46.149Z,OpenAI,1456.6,gpt-5.4-high (codex-harness),29
+2026-04-02T15:09:46.149Z,Google,1455.7,gemini-3.1-pro-preview,29
+2026-04-02T15:09:46.149Z,SpaceXAI,1385.7,grok-4.20-beta-0309-reasoning,29
+2026-04-10T03:12:07.653Z,Anthropic,1548.4,claude-opus-4-6-thinking,30
+2026-04-10T03:12:07.653Z,OpenAI,1456.6,gpt-5.4-high (codex-harness),30
+2026-04-10T03:12:07.653Z,Google,1456.3,gemini-3.1-pro-preview,30
+2026-04-10T03:12:07.653Z,SpaceXAI,1393,grok-4.20-beta-0309-reasoning,30
+2026-04-14T20:43:05.128Z,Anthropic,1547.9,claude-opus-4-6-thinking,31
+2026-04-14T20:43:05.128Z,OpenAI,1456.9,gpt-5.4-high (codex-harness),31
+2026-04-14T20:43:05.128Z,Google,1453.7,gemini-3.1-pro-preview,31
+2026-04-14T20:43:05.128Z,SpaceXAI,1396.4,grok-4.20-beta-0309-reasoning,31
+2026-04-17T15:48:58.655Z,Anthropic,1548.7,claude-opus-4-6-thinking,32
+2026-04-17T15:48:58.655Z,OpenAI,1456.7,gpt-5.4-high (codex-harness),32
+2026-04-17T15:48:58.655Z,Google,1454.9,gemini-3.1-pro-preview,32
+2026-04-17T15:48:58.655Z,SpaceXAI,1401.5,grok-4.20-beta-0309-reasoning,32
+2026-04-17T16:10:28.873Z,Anthropic,1582.9,claude-opus-4-7,33
+2026-04-17T16:10:28.873Z,OpenAI,1456.7,gpt-5.4-high (codex-harness),33
+2026-04-17T16:10:28.873Z,Google,1454.9,gemini-3.1-pro-preview,33
+2026-04-17T16:10:28.873Z,SpaceXAI,1401.5,grok-4.20-beta-0309-reasoning,33
+2026-04-20T15:51:28.250Z,Anthropic,1567.3,claude-opus-4-7,34
+2026-04-20T15:51:28.250Z,OpenAI,1456.8,gpt-5.4-high (codex-harness),34
+2026-04-20T15:51:28.250Z,Google,1456.2,gemini-3.1-pro-preview,34
+2026-04-20T15:51:28.250Z,SpaceXAI,1402.5,grok-4.20-beta-0309-reasoning,34
+2026-04-21T00:20:09.370Z,Anthropic,1575.8,claude-opus-4-7-thinking,35
+2026-04-21T00:20:09.370Z,OpenAI,1456.7,gpt-5.4-high (codex-harness),35
+2026-04-21T00:20:09.370Z,Google,1456.1,gemini-3.1-pro-preview,35
+2026-04-21T00:20:09.370Z,SpaceXAI,1402.7,grok-4.20-beta-0309-reasoning,35
+2026-04-21T16:05:25.373Z,Anthropic,1575.8,claude-opus-4-7-thinking,36
+2026-04-21T16:05:25.373Z,OpenAI,1456.7,gpt-5.4-high (codex-harness),36
+2026-04-21T16:05:25.373Z,Google,1456.1,gemini-3.1-pro-preview,36
+2026-04-21T16:05:25.373Z,SpaceXAI,1402.7,grok-4.20-beta-0309-reasoning,36
+2026-04-22T16:53:58.409Z,Anthropic,1575.8,claude-opus-4-7-thinking,37
+2026-04-22T16:53:58.409Z,OpenAI,1456.7,gpt-5.4-high (codex-harness),37
+2026-04-22T16:53:58.409Z,Google,1456.1,gemini-3.1-pro-preview,37
+2026-04-22T16:53:58.409Z,Meta,1514.6,muse-spark,37
+2026-04-22T16:53:58.409Z,SpaceXAI,1402.7,grok-4.20-beta-0309-reasoning,37
+2026-04-22T21:39:04.580Z,Anthropic,1575.5,claude-opus-4-7-thinking,38
+2026-04-22T21:39:04.580Z,OpenAI,1456.6,gpt-5.4-high (codex-harness),38
+2026-04-22T21:39:04.580Z,Google,1455.9,gemini-3.1-pro-preview,38
+2026-04-22T21:39:04.580Z,Meta,1512.5,muse-spark,38
+2026-04-22T21:39:04.580Z,SpaceXAI,1402.8,grok-4.20-beta-0309-reasoning,38
+2026-04-24T03:05:08.533Z,Anthropic,1572.4,claude-opus-4-7-thinking,39
+2026-04-24T03:05:08.533Z,OpenAI,1456.8,gpt-5.4-high (codex-harness),39
+2026-04-24T03:05:08.533Z,Google,1456.9,gemini-3.1-pro-preview,39
+2026-04-24T03:05:08.533Z,Meta,1512.2,muse-spark,39
+2026-04-24T03:05:08.533Z,SpaceXAI,1403.4,grok-4.20-beta-0309-reasoning,39
+2026-04-27T15:40:24.458Z,Anthropic,1571.3,claude-opus-4-7-thinking,40
+2026-04-27T15:40:24.458Z,OpenAI,1500.5,gpt-5.5-high (codex-harness),40
+2026-04-27T15:40:24.458Z,Google,1455.8,gemini-3.1-pro-preview,40
+2026-04-27T15:40:24.458Z,Meta,1510.5,muse-spark,40
+2026-04-27T15:40:24.458Z,SpaceXAI,1401.8,grok-4.20-beta-0309-reasoning,40
+2026-04-28T16:25:30.210Z,Anthropic,1571.3,claude-opus-4-7-thinking,41
+2026-04-28T16:25:30.210Z,OpenAI,1500.5,gpt-5.5-high (codex-harness),41
+2026-04-28T16:25:30.210Z,Google,1455.8,gemini-3.1-pro-preview,41
+2026-04-28T16:25:30.210Z,Meta,1510.5,muse-spark,41
+2026-04-28T16:25:30.210Z,SpaceXAI,1401.8,grok-4.20-beta-0309-reasoning,41
+2026-05-01T21:24:57.094Z,Anthropic,1571.2,claude-opus-4-7-thinking,42
+2026-05-01T21:24:57.094Z,OpenAI,1491.6,gpt-5.5-high (codex-harness),42
+2026-05-01T21:24:57.094Z,Google,1452.9,gemini-3.1-pro-preview,42
+2026-05-01T21:24:57.094Z,Meta,1509.5,muse-spark,42
+2026-05-01T21:24:57.094Z,SpaceXAI,1408.5,grok-4.3,42
+2026-05-04T21:39:54.851Z,Anthropic,1567.9,claude-opus-4-7-thinking,43
+2026-05-04T21:39:54.851Z,OpenAI,1490.3,gpt-5.5-high (codex-harness),43
+2026-05-04T21:39:54.851Z,Google,1454.7,gemini-3.1-pro-preview,43
+2026-05-04T21:39:54.851Z,Meta,1509.4,muse-spark,43
+2026-05-04T21:39:54.851Z,SpaceXAI,1405,grok-4.3,43
+2026-05-05T23:47:39.748Z,Anthropic,1570,claude-opus-4-7-thinking,44
+2026-05-05T23:47:39.748Z,OpenAI,1489.5,gpt-5.5-high (codex-harness),44
+2026-05-05T23:47:39.748Z,Google,1453.8,gemini-3.1-pro-preview,44
+2026-05-05T23:47:39.748Z,Meta,1509.4,muse-spark,44
+2026-05-05T23:47:39.748Z,SpaceXAI,1403,grok-4.3,44
+2026-05-07T19:47:36.837Z,Anthropic,1570.4,claude-opus-4-7-thinking,45
+2026-05-07T19:47:36.837Z,OpenAI,1490.9,gpt-5.5-high (codex-harness),45
+2026-05-07T19:47:36.837Z,Google,1452.5,gemini-3.1-pro-preview,45
+2026-05-07T19:47:36.837Z,Meta,1509.2,muse-spark,45
+2026-05-07T19:47:36.837Z,SpaceXAI,1397,grok-4.3,45
+2026-05-07T20:00:12.404Z,Anthropic,1570.4,claude-opus-4-7-thinking,46
+2026-05-07T20:00:12.404Z,OpenAI,1490.9,gpt-5.5-high (codex-harness),46
+2026-05-07T20:00:12.404Z,Google,1452.5,gemini-3.1-pro-preview,46
+2026-05-07T20:00:12.404Z,Meta,1509.2,muse-spark,46
+2026-05-07T20:00:12.404Z,SpaceXAI,1397,grok-4.3,46
+2026-05-12T23:17:21.934Z,Anthropic,1566.3,claude-opus-4-7-thinking,47
+2026-05-12T23:17:21.934Z,OpenAI,1483.4,gpt-5.5-high (codex-harness),47
+2026-05-12T23:17:21.934Z,Google,1449.7,gemini-3.1-pro-preview,47
+2026-05-12T23:17:21.934Z,Meta,1508.9,muse-spark,47
+2026-05-12T23:17:21.934Z,SpaceXAI,1399.2,grok-4.20-beta-0309-reasoning,47
+2026-05-14T17:04:34.818Z,Anthropic,1567.4,claude-opus-4-7-thinking,48
+2026-05-14T17:04:34.818Z,OpenAI,1481.7,gpt-5.5-high (codex-harness),48
+2026-05-14T17:04:34.818Z,Google,1450.1,gemini-3.1-pro-preview,48
+2026-05-14T17:04:34.818Z,Meta,1508.8,muse-spark,48
+2026-05-14T17:04:34.818Z,SpaceXAI,1397.7,grok-4.20-beta-0309-reasoning,48
+2026-05-14T23:46:32.718Z,Anthropic,1567.4,claude-opus-4-7-thinking,49
+2026-05-14T23:46:32.718Z,OpenAI,1500.6,gpt-5.5-xhigh (codex-harness),49
+2026-05-14T23:46:32.718Z,Google,1449.5,gemini-3.1-pro-preview,49
+2026-05-14T23:46:32.718Z,Meta,1508.7,muse-spark,49
+2026-05-14T23:46:32.718Z,SpaceXAI,1396.8,grok-4.20-beta-0309-reasoning,49
+2026-05-19T17:32:05.417Z,Anthropic,1567.4,claude-opus-4-7-thinking,50
+2026-05-19T17:32:05.417Z,OpenAI,1502.8,gpt-5.5-xhigh (codex-harness),50
+2026-05-19T17:32:05.417Z,Google,1507.1,gemini-3.5-flash,50
+2026-05-19T17:32:05.417Z,Meta,1508.7,muse-spark,50
+2026-05-19T17:32:05.417Z,SpaceXAI,1395.5,grok-4.20-beta-0309-reasoning,50
+2026-05-25T15:37:56.093Z,Anthropic,1566.9,claude-opus-4-7-thinking,51
+2026-05-25T15:37:56.093Z,OpenAI,1504.7,gpt-5.5-xhigh (codex-harness),51
+2026-05-25T15:37:56.093Z,Google,1506.4,gemini-3.5-flash,51
+2026-05-25T15:37:56.093Z,Meta,1508.2,muse-spark,51
+2026-05-25T15:37:56.093Z,SpaceXAI,1395.2,grok-4.20-beta-0309-reasoning,51
+2026-06-04T02:37:11.263Z,Anthropic,1566.2,claude-opus-4-7-thinking,52
+2026-06-04T02:37:11.263Z,OpenAI,1502.4,gpt-5.5-xhigh (codex-harness),52
+2026-06-04T02:37:11.263Z,Google,1506.1,gemini-3.5-flash,52
+2026-06-04T02:37:11.263Z,Meta,1507.7,muse-spark,52
+2026-06-04T02:37:11.263Z,SpaceXAI,1394,grok-4.20-beta-0309-reasoning,52
+2026-06-05T16:37:50.573Z,Anthropic,1566.6,claude-opus-4-7-thinking,53
+2026-06-05T16:37:50.573Z,OpenAI,1501.8,gpt-5.5-xhigh (codex-harness),53
+2026-06-05T16:37:50.573Z,Google,1505.8,gemini-3.5-flash,53
+2026-06-05T16:37:50.573Z,Meta,1507.6,muse-spark,53
+2026-06-05T16:37:50.573Z,SpaceXAI,1393,grok-4.20-beta-0309-reasoning,53
+2026-06-06T06:56:42.587Z,Anthropic,1566.6,claude-opus-4-7-thinking,54
+2026-06-06T06:56:42.587Z,OpenAI,1501.8,gpt-5.5-xhigh (codex-harness),54
+2026-06-06T06:56:42.587Z,Google,1505.8,gemini-3.5-flash,54
+2026-06-06T06:56:42.587Z,Meta,1507.6,muse-spark,54
+2026-06-06T06:56:42.587Z,SpaceXAI,1393,grok-4.20-beta-0309-reasoning,54
+2026-06-10T22:55:06.913Z,Anthropic,1566.4,claude-opus-4-7-thinking,55
+2026-06-10T22:55:06.913Z,OpenAI,1500.9,gpt-5.5-xhigh (codex-harness),55
+2026-06-10T22:55:06.913Z,Google,1505.6,gemini-3.5-flash,55
+2026-06-10T22:55:06.913Z,Meta,1507.6,muse-spark,55
+2026-06-10T22:55:06.913Z,SpaceXAI,1390,grok-4.20-beta-0309-reasoning,55
+2026-06-10T23:32:57.366Z,Anthropic,1665,claude-fable-5,56
+2026-06-10T23:32:57.366Z,OpenAI,1500.9,gpt-5.5-xhigh (codex-harness),56
+2026-06-10T23:32:57.366Z,Google,1505.6,gemini-3.5-flash,56
+2026-06-10T23:32:57.366Z,Meta,1507.6,muse-spark,56
+2026-06-10T23:32:57.366Z,SpaceXAI,1390,grok-4.20-beta-0309-reasoning,56
+2026-06-15T17:56:18.199Z,Anthropic,1654.3,claude-fable-5,57
+2026-06-15T17:56:18.199Z,OpenAI,1501.2,gpt-5.5-xhigh (codex-harness),57
+2026-06-15T17:56:18.199Z,Google,1505.4,gemini-3.5-flash,57
+2026-06-15T17:56:18.199Z,Meta,1507.1,muse-spark,57
+2026-06-15T17:56:18.199Z,SpaceXAI,1387,grok-4.20-beta-0309-reasoning,57
+2026-06-15T18:35:48.760Z,Anthropic,1654.3,claude-fable-5,58
+2026-06-15T18:35:48.760Z,OpenAI,1501.2,gpt-5.5-xhigh (codex-harness),58
+2026-06-15T18:35:48.760Z,Google,1505.4,gemini-3.5-flash,58
+2026-06-15T18:35:48.760Z,Meta,1507.1,muse-spark,58
+2026-06-15T18:35:48.760Z,SpaceXAI,1387,grok-4.20-beta-0309-reasoning,58
+2026-06-16T17:56:55.027Z,Anthropic,1654.5,claude-fable-5,59
+2026-06-16T17:56:55.027Z,OpenAI,1502,gpt-5.5-xhigh (codex-harness),59
+2026-06-16T17:56:55.027Z,Google,1505.7,gemini-3.5-flash,59
+2026-06-16T17:56:55.027Z,Meta,1507.3,muse-spark,59
+2026-06-16T17:56:55.027Z,SpaceXAI,1386.7,grok-4.20-beta-0309-reasoning,59
+2026-06-18T16:02:15.758Z,Anthropic,1654.5,claude-fable-5,60
+2026-06-18T16:02:15.758Z,OpenAI,1502,gpt-5.5-xhigh (codex-harness),60
+2026-06-18T16:02:15.758Z,Google,1505.7,gemini-3.5-flash,60
+2026-06-18T16:02:15.758Z,Meta,1507.3,muse-spark,60
+2026-06-18T16:02:15.758Z,SpaceXAI,1386.7,grok-4.20-beta-0309-reasoning,60
+2026-06-22T01:07:34.884Z,Anthropic,1653.9,claude-fable-5,61
+2026-06-22T01:07:34.884Z,OpenAI,1502.4,gpt-5.5-xhigh (codex-harness),61
+2026-06-22T01:07:34.884Z,Google,1505.5,gemini-3.5-flash,61
+2026-06-22T01:07:34.884Z,Meta,1507.3,muse-spark,61
+2026-06-22T01:07:34.884Z,SpaceXAI,1384.6,grok-4.20-beta-0309-reasoning,61
+2026-07-02T15:02:36.758Z,Anthropic,1652.7,claude-fable-5,62
+2026-07-02T15:02:36.758Z,OpenAI,1501,gpt-5.5-xhigh (codex-harness),62
+2026-07-02T15:02:36.758Z,Google,1509.5,gemini-3.5-flash,62
+2026-07-02T15:02:36.758Z,Meta,1507.3,muse-spark,62
+2026-07-02T15:02:36.758Z,SpaceXAI,1382.9,grok-4.20-beta-0309-reasoning,62
+2026-07-09T18:05:30.807Z,Anthropic,1649.7,claude-fable-5,63
+2026-07-09T18:05:30.807Z,OpenAI,1501.7,gpt-5.5-xhigh (codex-harness),63
+2026-07-09T18:05:30.807Z,Google,1500.6,gemini-3.5-flash-medium,63
+2026-07-09T18:05:30.807Z,Meta,1507.3,muse-spark,63
+2026-07-09T18:05:30.807Z,SpaceXAI,1572.5,grok-4.5,63
+2026-07-10T16:40:46.407Z,Anthropic,1649.9,claude-fable-5,64
+2026-07-10T16:40:46.407Z,OpenAI,1501.8,gpt-5.5-xhigh (codex-harness),64
+2026-07-10T16:40:46.407Z,Google,1500.2,gemini-3.5-flash-medium,64
+2026-07-10T16:40:46.407Z,Meta,1540.6,muse-spark-1.1,64
+2026-07-10T16:40:46.407Z,SpaceXAI,1569.6,grok-4.5,64
+2026-07-10T18:55:35.363Z,Anthropic,1649.3,claude-fable-5,65
+2026-07-10T18:55:35.363Z,OpenAI,1636,gpt-5.6-sol-xhigh (codex-harness),65
+2026-07-10T18:55:35.363Z,Google,1499.7,gemini-3.5-flash-medium,65
+2026-07-10T18:55:35.363Z,Meta,1540,muse-spark-1.1,65
+2026-07-10T18:55:35.363Z,SpaceXAI,1565.9,grok-4.5,65
+2026-07-13T05:41:55.751Z,Anthropic,1630,claude-fable-5,66
+2026-07-13T05:41:55.751Z,OpenAI,1631,gpt-5.6-sol-xhigh (codex-harness),66
+2026-07-13T05:41:55.751Z,Google,1497.3,gemini-3.5-flash-medium,66
+2026-07-13T05:41:55.751Z,Meta,1535.8,muse-spark-1.1,66
+2026-07-13T05:41:55.751Z,SpaceXAI,1557,grok-4.5,66
+2026-07-16T15:15:01.903Z,Anthropic,1631.2,claude-fable-5,67
+2026-07-16T15:15:01.903Z,OpenAI,1617.8,gpt-5.6-sol-xhigh (codex-harness),67
+2026-07-16T15:15:01.903Z,Google,1492.7,gemini-3.5-flash-medium,67
+2026-07-16T15:15:01.903Z,Meta,1538.1,muse-spark-1.1,67
+2026-07-16T15:15:01.903Z,SpaceXAI,1558.2,grok-4.5,67
+2026-07-16T15:30:52.238Z,Anthropic,1631.2,claude-fable-5,68
+2026-07-16T15:30:52.238Z,OpenAI,1617.8,gpt-5.6-sol-xhigh (codex-harness),68
+2026-07-16T15:30:52.238Z,Google,1492.7,gemini-3.5-flash-medium,68
+2026-07-16T15:30:52.238Z,Meta,1538.1,muse-spark-1.1,68
+2026-07-16T15:30:52.238Z,SpaceXAI,1558.2,grok-4.5,68
+2026-07-16T18:27:33.303Z,Anthropic,1631.2,claude-fable-5,69
+2026-07-16T18:27:33.303Z,OpenAI,1617.8,gpt-5.6-sol-xhigh (codex-harness),69
+2026-07-16T18:27:33.303Z,Google,1492.7,gemini-3.5-flash-medium,69
+2026-07-16T18:27:33.303Z,Meta,1538.1,muse-spark-1.1,69
+2026-07-16T18:27:33.303Z,SpaceXAI,1558.2,grok-4.5,69
+2026-07-21T02:21:09.889Z,Anthropic,1635.8,claude-fable-5,70
+2026-07-21T02:21:09.889Z,OpenAI,1632.7,gpt-5.6-sol-xhigh (codex-harness),70
+2026-07-21T02:21:09.889Z,Google,1488.4,gemini-3.5-flash-medium,70
+2026-07-21T02:21:09.889Z,Meta,1539.9,muse-spark-1.1,70
+2026-07-21T02:21:09.889Z,SpaceXAI,1556.5,grok-4.5,70
+2026-07-21T15:14:23.824Z,Anthropic,1635.8,claude-fable-5,71
+2026-07-21T15:14:23.824Z,OpenAI,1632.7,gpt-5.6-sol-xhigh (codex-harness),71
+2026-07-21T15:14:23.824Z,Google,1537.1,gemini-3.6-flash,71
+2026-07-21T15:14:23.824Z,Meta,1539.9,muse-spark-1.1,71
+2026-07-21T15:14:23.824Z,SpaceXAI,1556.5,grok-4.5,71
+2026-07-21T22:27:43.118Z,Anthropic,1633.7,claude-fable-5,72
+2026-07-21T22:27:43.118Z,OpenAI,1629.7,gpt-5.6-sol-xhigh (codex-harness),72
+2026-07-21T22:27:43.118Z,Google,1537.3,gemini-3.6-flash,72
+2026-07-21T22:27:43.118Z,Meta,1538.8,muse-spark-1.1,72
+2026-07-21T22:27:43.118Z,SpaceXAI,1557,grok-4.5,72
+2026-07-24T22:15:49.794Z,Anthropic,1629.6,claude-fable-5,73
+2026-07-24T22:15:49.794Z,OpenAI,1625,gpt-5.6-sol-xhigh (codex-harness),73
+2026-07-24T22:15:49.794Z,Google,1525.8,gemini-3.6-flash,73
+2026-07-24T22:15:49.794Z,Meta,1536.3,muse-spark-1.1,73
+2026-07-24T22:15:49.794Z,SpaceXAI,1550.2,grok-4.5,73
+2026-07-27T04:23:56.621Z,Anthropic,1673.4,claude-opus-5-high,74
+2026-07-27T04:23:56.621Z,OpenAI,1625,gpt-5.6-sol-xhigh (codex-harness),74
+2026-07-27T04:23:56.621Z,Google,1524.5,gemini-3.6-flash,74
+2026-07-27T04:23:56.621Z,Meta,1536.3,muse-spark-1.1,74
+2026-07-27T04:23:56.621Z,SpaceXAI,1548.9,grok-4.5,74
+2026-07-27T16:52:20.364Z,Anthropic,1673.4,claude-opus-5-high,75
+2026-07-27T16:52:20.364Z,OpenAI,1625,gpt-5.6-sol-xhigh (codex-harness),75
+2026-07-27T16:52:20.364Z,Google,1524.5,gemini-3.6-flash,75
+2026-07-27T16:52:20.364Z,Meta,1536.3,muse-spark-1.1,75
+2026-07-27T16:52:20.364Z,SpaceXAI,1548.9,grok-4.5,75
+2026-07-27T17:54:51.935Z,Anthropic,1725.3,claude-opus-5-max,76
+2026-07-27T17:54:51.935Z,OpenAI,1623.1,gpt-5.6-sol-xhigh (codex-harness),76
+2026-07-27T17:54:51.935Z,Google,1526.7,gemini-3.6-flash,76
+2026-07-27T17:54:51.935Z,Meta,1537.3,muse-spark-1.1,76
+2026-07-27T17:54:51.935Z,SpaceXAI,1550.4,grok-4.5,76
+2026-07-27T18:10:24.089Z,Anthropic,1725.3,claude-opus-5-max,77
+2026-07-27T18:10:24.089Z,OpenAI,1623.1,gpt-5.6-sol-xhigh (codex-harness),77
+2026-07-27T18:10:24.089Z,Google,1526.7,gemini-3.6-flash,77
+2026-07-27T18:10:24.089Z,Meta,1537.3,muse-spark-1.1,77
+2026-07-27T18:10:24.089Z,SpaceXAI,1550.4,grok-4.5,77
+2026-07-28T18:39:03.669Z,Anthropic,1711.9,claude-opus-5-max,78
+2026-07-28T18:39:03.669Z,OpenAI,1623.3,gpt-5.6-sol-xhigh (codex-harness),78
+2026-07-28T18:39:03.669Z,Google,1527.8,gemini-3.6-flash,78
+2026-07-28T18:39:03.669Z,Meta,1536.4,muse-spark-1.1,78
+2026-07-28T18:39:03.669Z,SpaceXAI,1550.5,grok-4.5,78
+2026-07-31T00:18:25.501Z,Anthropic,1711.9,claude-opus-5-max,79
+2026-07-31T00:18:25.501Z,OpenAI,1623.3,gpt-5.6-sol-xhigh (codex-harness),79
+2026-07-31T00:18:25.501Z,Google,1527.8,gemini-3.6-flash,79
+2026-07-31T00:18:25.501Z,Meta,1536.4,muse-spark-1.1,79
+2026-07-31T00:18:25.501Z,SpaceXAI,1550.5,grok-4.5,79
+2026-07-31T22:30:37.554Z,Anthropic,1703.7,claude-opus-5-max,80
+2026-07-31T22:30:37.554Z,OpenAI,1620.7,gpt-5.6-sol-xhigh (codex-harness),80
+2026-07-31T22:30:37.554Z,Google,1531.5,gemini-3.6-flash,80
+2026-07-31T22:30:37.554Z,Meta,1535.3,muse-spark-1.1,80
+2026-07-31T22:30:37.554Z,SpaceXAI,1550.4,grok-4.5,80
+2026-08-01T22:38:29.717Z,Anthropic,1702.9,claude-opus-5-max,81
+2026-08-01T22:38:29.717Z,OpenAI,1621.1,gpt-5.6-sol-xhigh (codex-harness),81
+2026-08-01T22:38:29.717Z,Google,1532.2,gemini-3.6-flash,81
+2026-08-01T22:38:29.717Z,Meta,1535.9,muse-spark-1.1,81
+2026-08-01T22:38:29.717Z,SpaceXAI,1549.8,grok-4.5,81
+2026-08-01T22:40:10.545Z,Anthropic,1704.7,claude-opus-5-max,82
+2026-08-01T22:40:10.545Z,OpenAI,1620.3,gpt-5.6-sol-xhigh (codex-harness),82
+2026-08-01T22:40:10.545Z,Google,1532.5,gemini-3.6-flash,82
+2026-08-01T22:40:10.545Z,Meta,1535.9,muse-spark-1.1,82
+2026-08-01T22:40:10.545Z,SpaceXAI,1549.2,grok-4.5,82
+2026-08-03T02:18:48.225Z,Anthropic,1704.7,claude-opus-5-max,83
+2026-08-03T02:18:48.225Z,OpenAI,1620.3,gpt-5.6-sol-xhigh (codex-harness),83
+2026-08-03T02:18:48.225Z,Google,1532.5,gemini-3.6-flash,83
+2026-08-03T02:18:48.225Z,Meta,1535.9,muse-spark-1.1,83
+2026-08-03T02:18:48.225Z,SpaceXAI,1549.2,grok-4.5,83
+2026-08-07T00:25:31.666Z,Anthropic,1685.9,claude-opus-5-max,84
+2026-08-07T00:25:31.666Z,OpenAI,1620,gpt-5.6-sol-xhigh (codex-harness),84
+2026-08-07T00:25:31.666Z,Google,1536.2,gemini-3.6-flash,84
+2026-08-07T00:25:31.666Z,Meta,1544.1,muse-spark-1.2 (xHigh),84
+2026-08-07T00:25:31.666Z,SpaceXAI,1552.4,grok-4.5,84
+2026-08-10T23:29:39.656Z,Anthropic,1691.8,claude-opus-5-max,85
+2026-08-10T23:29:39.656Z,OpenAI,1622.9,gpt-5.6-sol-xhigh (codex-harness),85
+2026-08-10T23:29:39.656Z,Google,1536.2,gemini-3.6-flash,85
+2026-08-10T23:29:39.656Z,Meta,1537.5,muse-spark-1.1,85
+2026-08-10T23:29:39.656Z,SpaceXAI,1553.8,grok-4.5,85
+2026-08-11T22:24:19.868Z,Anthropic,1692,claude-opus-5-max,86
+2026-08-11T22:24:19.868Z,OpenAI,1622.9,gpt-5.6-sol-xhigh (codex-harness),86
+2026-08-11T22:24:19.868Z,Google,1537,gemini-3.6-flash,86
+2026-08-11T22:24:19.868Z,Meta,1537.3,muse-spark-1.1,86
+2026-08-11T22:24:19.868Z,SpaceXAI,1553.6,grok-4.5,86
+2026-08-12T15:37:06.679Z,Anthropic,1691.3,claude-opus-5-max,87
+2026-08-12T15:37:06.679Z,OpenAI,1622.2,gpt-5.6-sol-xhigh (codex-harness),87
+2026-08-12T15:37:06.679Z,Google,1537.5,gemini-3.6-flash,87
+2026-08-12T15:37:06.679Z,Meta,1538.6,muse-spark-1.1,87
+2026-08-12T15:37:06.679Z,SpaceXAI,1617.9,grok-4.6-high,87
+2026-08-13T04:04:00.530Z,Anthropic,1691.3,claude-opus-5-max,88
+2026-08-13T04:04:00.530Z,OpenAI,1622.4,gpt-5.6-sol-xhigh (codex-harness),88
+2026-08-13T04:04:00.530Z,Google,1537.7,gemini-3.6-flash-high,88
+2026-08-13T04:04:00.530Z,Meta,1538.4,muse-spark-1.1,88
+2026-08-13T04:04:00.530Z,SpaceXAI,1630.3,grok-4.6-high,88
+2026-08-15T03:00:45.246Z,Anthropic,1691.5,claude-opus-5-max,89
+2026-08-15T03:00:45.246Z,OpenAI,1621.6,gpt-5.6-sol-xhigh (codex-harness),89
+2026-08-15T03:00:45.246Z,Google,1587.5,gemini-3.7-flash-high,89
+2026-08-15T03:00:45.246Z,Meta,1537.7,muse-spark-1.1,89
+2026-08-15T03:00:45.246Z,SpaceXAI,1631.1,grok-4.6-high,89
+2026-08-19T19:47:59.730Z,Anthropic,1690.9,claude-opus-5-max,90
+2026-08-19T19:47:59.730Z,OpenAI,1619.1,gpt-5.6-sol-xhigh (codex-harness),90
+2026-08-19T19:47:59.730Z,Google,1587.9,gemini-3.7-flash-high,90
+2026-08-19T19:47:59.730Z,Meta,1538.7,muse-spark-1.1,90
+2026-08-19T19:47:59.730Z,SpaceXAI,1629.1,grok-4.6-high,90
+2026-08-22T01:12:38.677Z,Anthropic,1690.5,claude-opus-5-max,91
+2026-08-22T01:12:38.677Z,OpenAI,1618.8,gpt-5.6-sol-xhigh (codex-harness),91
+2026-08-22T01:12:38.677Z,Google,1587.7,gemini-3.7-flash-high,91
+2026-08-22T01:12:38.677Z,Meta,1539,muse-spark-1.1,91
+2026-08-22T01:12:38.677Z,SpaceXAI,1628.9,grok-4.6-high,91
+2026-08-22T01:35:13.029Z,Anthropic,1690.6,claude-opus-5-max,92
+2026-08-22T01:35:13.029Z,OpenAI,1618.7,gpt-5.6-sol-xhigh (codex-harness),92
+2026-08-22T01:35:13.029Z,Google,1587,gemini-3.7-flash-high,92
+2026-08-22T01:35:13.029Z,Meta,1539,muse-spark-1.1,92
+2026-08-22T01:35:13.029Z,SpaceXAI,1628.8,grok-4.6-high,92
+2026-08-31T01:42:50.310Z,Anthropic,1688.3,claude-opus-5-max,93
+2026-08-31T01:42:50.310Z,OpenAI,1616.2,gpt-5.6-sol-xhigh (codex-harness),93
+2026-08-31T01:42:50.310Z,Google,1586.5,gemini-3.7-flash-high,93
+2026-08-31T01:42:50.310Z,Meta,1539.6,muse-spark-1.1,93
+2026-08-31T01:42:50.310Z,SpaceXAI,1629,grok-4.6-high,93
+2026-09-02T02:21:42.238Z,Anthropic,1687.9,claude-opus-5-max,94
+2026-09-02T02:21:42.238Z,OpenAI,1616.5,gpt-5.6-sol-xhigh (codex-harness),94
+2026-09-02T02:21:42.238Z,Google,1586.6,gemini-3.7-flash-high,94
+2026-09-02T02:21:42.238Z,Meta,1539.7,muse-spark-1.1,94
+2026-09-02T02:21:42.238Z,SpaceXAI,1629,grok-4.6-high,94
+2026-09-02T04:09:37.315Z,Anthropic,1686.9,claude-opus-5-max,95
+2026-09-02T04:09:37.315Z,OpenAI,1616.5,gpt-5.6-sol-xhigh (codex-harness),95
+2026-09-02T04:09:37.315Z,Google,1586.5,gemini-3.7-flash-high,95
+2026-09-02T04:09:37.315Z,Meta,1539.7,muse-spark-1.1,95
+2026-09-02T04:09:37.315Z,SpaceXAI,1628.9,grok-4.6-high,95
+2026-09-02T16:50:17.943Z,Anthropic,1765.4,claude-fable-5.1-max,96
+2026-09-02T16:50:17.943Z,OpenAI,1616.4,gpt-5.6-sol-xhigh (codex-harness),96
+2026-09-02T16:50:17.943Z,Google,1586.6,gemini-3.7-flash-high,96
+2026-09-02T16:50:17.943Z,Meta,1539.8,muse-spark-1.1,96
+2026-09-02T16:50:17.943Z,SpaceXAI,1629.1,grok-4.6-high,96
+2026-09-02T16:55:13.106Z,Anthropic,1765.4,claude-fable-5.1-max,97
+2026-09-02T16:55:13.106Z,OpenAI,1616.4,gpt-5.6-sol-xhigh (codex-harness),97
+2026-09-02T16:55:13.106Z,Google,1586.6,gemini-3.7-flash-high,97
+2026-09-02T16:55:13.106Z,Meta,1539.8,muse-spark-1.1,97
+2026-09-02T16:55:13.106Z,SpaceXAI,1629.1,grok-4.6-high,97
+2026-09-04T20:24:01.345Z,Anthropic,1762.6,claude-fable-5.1-max,98
+2026-09-04T20:24:01.345Z,OpenAI,1617.7,gpt-5.6-sol-xhigh (codex-harness),98
+2026-09-04T20:24:01.345Z,Google,1587,gemini-3.7-flash-high,98
+2026-09-04T20:24:01.345Z,Meta,1618.4,muse-spark-1.3 (xHigh),98
+2026-09-04T20:24:01.345Z,SpaceXAI,1625,grok-4.6-high,98
+2026-09-05T17:01:36.924Z,Anthropic,1762.2,claude-fable-5.1-max,99
+2026-09-05T17:01:36.924Z,OpenAI,1797,gpt-6-astra-max,99
+2026-09-05T17:01:36.924Z,Google,1586.9,gemini-3.7-flash-high,99
+2026-09-05T17:01:36.924Z,Meta,1622.5,muse-spark-1.3 (xHigh),99
+2026-09-05T17:01:36.924Z,SpaceXAI,1624.9,grok-4.6-high,99
+2026-09-08T22:32:25.863Z,Anthropic,1764,claude-fable-5.1-max,100
+2026-09-08T22:32:25.863Z,OpenAI,1796.2,gpt-6-astra-max,100
+2026-09-08T22:32:25.863Z,Google,1587,gemini-3.7-flash-high,100
+2026-09-08T22:32:25.863Z,Meta,1625.1,muse-spark-1.3 (xHigh),100
+2026-09-08T22:32:25.863Z,SpaceXAI,1623.5,grok-4.6-high,100
+2026-09-08T22:47:59.397Z,Anthropic,1764,claude-fable-5.1-max,101
+2026-09-08T22:47:59.397Z,OpenAI,1796.2,gpt-6-astra-max,101
+2026-09-08T22:47:59.397Z,Google,1587,gemini-3.7-flash-high,101
+2026-09-08T22:47:59.397Z,Meta,1650,muse-spark-1.3-max,101
+2026-09-08T22:47:59.397Z,SpaceXAI,1623.5,grok-4.6-high,101
+2026-09-11T21:48:08.784Z,Anthropic,1758,claude-fable-5.1-max,102
+2026-09-11T21:48:08.784Z,OpenAI,1800.3,gpt-6-astra-max,102
+2026-09-11T21:48:08.784Z,Google,1587.3,gemini-3.7-flash-high,102
+2026-09-11T21:48:08.784Z,Meta,1651.9,muse-spark-1.3-max,102
+2026-09-11T21:48:08.784Z,SpaceXAI,1617.6,grok-4.6-high,102
+2026-09-22T18:46:32.823Z,Anthropic,1754.9,claude-fable-5.1-max,103
+2026-09-22T18:46:32.823Z,OpenAI,1793.2,gpt-6-astra-max,103
+2026-09-22T18:46:32.823Z,Google,1595,gemini-3.7-flash-high,103
+2026-09-22T18:46:32.823Z,Meta,1656.7,muse-spark-1.3-max,103
+2026-09-22T18:46:32.823Z,SpaceXAI,1632.5,grok-4.7-xhigh,103
+2026-09-23T16:43:58.772Z,Anthropic,1752.8,claude-fable-5.1-max,104
+2026-09-23T16:43:58.772Z,OpenAI,1793.1,gpt-6-astra-max,104
+2026-09-23T16:43:58.772Z,Google,1595.7,gemini-3.7-flash-high,104
+2026-09-23T16:43:58.772Z,Meta,1657.2,muse-spark-1.3-max,104
+2026-09-23T16:43:58.772Z,SpaceXAI,1625.6,grok-4.7-xhigh,104
+2026-09-24T02:24:24.281Z,Anthropic,1818.4,claude-opus-5.5-max,105
+2026-09-24T02:24:24.281Z,OpenAI,1792.2,gpt-6-astra-max,105
+2026-09-24T02:24:24.281Z,Google,1594.6,gemini-3.7-flash-high,105
+2026-09-24T02:24:24.281Z,Meta,1658.2,muse-spark-1.3-max,105
+2026-09-24T02:24:24.281Z,SpaceXAI,1632.3,grok-4.7-xhigh,105
+2026-09-24T17:11:42.326Z,Anthropic,1818.4,claude-opus-5.5-max,106
+2026-09-24T17:11:42.326Z,OpenAI,1792.2,gpt-6-astra-max,106
+2026-09-24T17:11:42.326Z,Google,1594.6,gemini-3.7-flash-high,106
+2026-09-24T17:11:42.326Z,Meta,1658.2,muse-spark-1.3-max,106
+2026-09-24T17:11:42.326Z,SpaceXAI,1632.3,grok-4.7-xhigh,106
+2026-09-24T18:13:34.543Z,Anthropic,1818.4,claude-opus-5.5-max,107
+2026-09-24T18:13:34.543Z,OpenAI,1792.2,gpt-6-astra-max,107
+2026-09-24T18:13:34.543Z,Google,1594.6,gemini-3.7-flash-high,107
+2026-09-24T18:13:34.543Z,Meta,1658.2,muse-spark-1.3-max,107
+2026-09-24T18:13:34.543Z,SpaceXAI,1632.3,grok-4.7-xhigh,107
+2026-09-24T18:28:42.085Z,Anthropic,1818.4,claude-opus-5.5-max,108
+2026-09-24T18:28:42.085Z,OpenAI,1792.2,gpt-6-astra-max,108
+2026-09-24T18:28:42.085Z,Google,1594.6,gemini-3.7-flash-high,108
+2026-09-24T18:28:42.085Z,Meta,1658.2,muse-spark-1.3-max,108
+2026-09-24T18:28:42.085Z,SpaceXAI,1632.3,grok-4.7-xhigh,108
+2026-09-25T19:40:35.285Z,Anthropic,1826.7,claude-opus-5.5-max,109
+2026-09-25T19:40:35.285Z,OpenAI,1791.7,gpt-6-astra-max,109
+2026-09-25T19:40:35.285Z,Google,1593.3,gemini-3.7-flash-high,109
+2026-09-25T19:40:35.285Z,Meta,1655.5,muse-spark-1.3-max,109
+2026-09-25T19:40:35.285Z,SpaceXAI,1629.3,grok-4.7-xhigh,109
+2026-09-29T17:03:43.550Z,Anthropic,1820.3,claude-opus-5.5-max,110
+2026-09-29T17:03:43.550Z,OpenAI,1792,gpt-6-astra-max,110
+2026-09-29T17:03:43.550Z,Google,1593,gemini-3.7-flash-high,110
+2026-09-29T17:03:43.550Z,Meta,1654.7,muse-spark-1.3-max,110
+2026-09-29T17:03:43.550Z,SpaceXAI,1636.3,grok-4.7-xhigh,110
+2026-09-30T16:13:39.196Z,Anthropic,1817.8,claude-opus-5.5-max,111
+2026-09-30T16:13:39.196Z,OpenAI,1789.1,gpt-6-astra-max,111
+2026-09-30T16:13:39.196Z,Google,1592.2,gemini-3.7-flash-high,111
+2026-09-30T16:13:39.196Z,Meta,1655.4,muse-spark-1.3-max,111
+2026-09-30T16:13:39.196Z,SpaceXAI,1636.3,grok-4.7-xhigh,111
+2026-09-30T19:40:17.475Z,Anthropic,1817.8,claude-opus-5.5-max,112
+2026-09-30T19:40:17.475Z,OpenAI,1789.1,gpt-6-astra-max,112
+2026-09-30T19:40:17.475Z,Google,1592.2,gemini-3.7-flash-high,112
+2026-09-30T19:40:17.475Z,Meta,1655.4,muse-spark-1.3-max,112
+2026-09-30T19:40:17.475Z,SpaceXAI,1636.3,grok-4.7-xhigh,112
+2026-09-30T20:14:32.716Z,Anthropic,1817.8,claude-opus-5.5-max,113
+2026-09-30T20:14:32.716Z,OpenAI,1789.1,gpt-6-astra-max,113
+2026-09-30T20:14:32.716Z,Google,1679,gemini-4-argon-high,113
+2026-09-30T20:14:32.716Z,Meta,1655.4,muse-spark-1.3-max,113
+2026-09-30T20:14:32.716Z,SpaceXAI,1636.3,grok-4.7-xhigh,113
+2026-10-01T15:40:12.783Z,Anthropic,1815.4,claude-opus-5.5-max,114
+2026-10-01T15:40:12.783Z,OpenAI,1787.7,gpt-6-astra-max,114
+2026-10-01T15:40:12.783Z,Google,1679.5,gemini-4-argon-high,114
+2026-10-01T15:40:12.783Z,Meta,1656.6,muse-spark-1.3-max,114
+2026-10-01T15:40:12.783Z,SpaceXAI,1637.5,grok-4.7-xhigh,114
+2026-10-07T05:23:26.724Z,Anthropic,1813.6,claude-opus-5.5-max,115
+2026-10-07T05:23:26.724Z,OpenAI,1787.6,gpt-6-astra-max,115
+2026-10-07T05:23:26.724Z,Google,1678.4,gemini-4-argon-high,115
+2026-10-07T05:23:26.724Z,Meta,1656.1,muse-spark-1.3-max,115
+2026-10-07T05:23:26.724Z,SpaceXAI,1638,grok-4.7-xhigh,115
+2026-10-08T15:42:51.664Z,Anthropic,1813,claude-opus-5.5-max,116
+2026-10-08T15:42:51.664Z,OpenAI,1786.1,gpt-6-astra-max,116
+2026-10-08T15:42:51.664Z,Google,1677.8,gemini-4-argon-high,116
+2026-10-08T15:42:51.664Z,Meta,1656.9,muse-spark-1.3-max,116
+2026-10-08T15:42:51.664Z,SpaceXAI,1639.1,grok-4.7-xhigh,116
+2026-10-13T18:35:25.537Z,Anthropic,1811.1,claude-opus-5.5-max,117
+2026-10-13T18:35:25.537Z,OpenAI,1780.2,gpt-6-astra-max,117
+2026-10-13T18:35:25.537Z,Google,1678,gemini-4-argon-high,117
+2026-10-13T18:35:25.537Z,Meta,1658.5,muse-spark-1.3-max,117
+2026-10-13T18:35:25.537Z,SpaceXAI,1640.1,grok-4.7-xhigh,117
+2026-10-16T13:07:30.786Z,Anthropic,1807.5,claude-opus-5.5-max,118
+2026-10-16T13:07:30.786Z,OpenAI,1778,gpt-6-astra-max,118
+2026-10-16T13:07:30.786Z,Google,1678.3,Gemini 4 Argon (High),118
+2026-10-16T13:07:30.786Z,Meta,1658.1,Muse Spark 1.3 (Max),118
+2026-10-16T13:07:30.786Z,SpaceXAI,1639.1,grok-4.7-xhigh,118
+2026-10-16T21:28:13.356Z,Anthropic,1807.3,Claude Opus 5.5 (Max),119
+2026-10-16T21:28:13.356Z,OpenAI,1777.2,GPT-6 Astra (Max),119
+2026-10-16T21:28:13.356Z,Google,1678.2,Gemini 4 Argon (High),119
+2026-10-16T21:28:13.356Z,Meta,1658.4,Muse Spark 1.3 (Max),119
+2026-10-16T21:28:13.356Z,SpaceXAI,1638.7,Grok 4.7 (xHigh),119
+2026-10-18T17:44:52.056Z,Anthropic,1806.2,Claude Opus 5.5 (Max),120
+2026-10-18T17:44:52.056Z,OpenAI,1775.7,GPT-6 Astra (Max),120
+2026-10-18T17:44:52.056Z,Google,1678.1,Gemini 4 Argon (High),120
+2026-10-18T17:44:52.056Z,Meta,1659,Muse Spark 1.3 (Max),120
+2026-10-18T17:44:52.056Z,SpaceXAI,1638.2,Grok 4.7 (xHigh),120
+2026-10-19T05:51:25.627Z,Anthropic,1806.2,Claude Opus 5.5 (Max),121
+2026-10-19T05:51:25.627Z,OpenAI,1775.2,GPT-6 Astra (Max),121
+2026-10-19T05:51:25.627Z,Google,1677.9,Gemini 4 Argon (High),121
+2026-10-19T05:51:25.627Z,Meta,1659,Muse Spark 1.3 (Max),121
+2026-10-19T05:51:25.627Z,SpaceXAI,1638.3,Grok 4.7 (xHigh),121
+2026-10-19T17:32:19.874Z,Anthropic,1807.3,Claude Opus 5.5 (Max),122
+2026-10-19T17:32:19.874Z,OpenAI,1773.8,GPT-6 Astra (Max),122
+2026-10-19T17:32:19.874Z,Google,1678.3,Gemini 4 Argon (High),122
+2026-10-19T17:32:19.874Z,Meta,1726,Muse Wonder Full (Max),122
+2026-10-19T17:32:19.874Z,SpaceXAI,1637,Grok 4.7 (xHigh),122
+2026-10-22T13:36:52.893Z,Anthropic,1806.9,Claude Opus 5.5 (Max),123
+2026-10-22T13:36:52.893Z,OpenAI,1774.7,GPT-6 Astra (Max),123
+2026-10-22T13:36:52.893Z,Google,1672.7,Gemini 4 Argon (High),123
+2026-10-22T13:36:52.893Z,Meta,1725.9,Muse Wonder Full (Max),123
+2026-10-22T13:36:52.893Z,SpaceXAI,1636.6,Grok 4.7 (xHigh),123
+2026-10-23T16:38:07.836Z,Anthropic,1806.9,Claude Opus 5.5 (Max),124
+2026-10-23T16:38:07.836Z,OpenAI,1774.3,GPT-6 Astra (Max),124
+2026-10-23T16:38:07.836Z,Google,1674.2,Gemini 4 Argon (High),124
+2026-10-23T16:38:07.836Z,Meta,1725.9,Muse Wonder Full (Max),124
+2026-10-23T16:38:07.836Z,SpaceXAI,1637.9,Grok 4.7 (xHigh),124
+2026-10-27T15:04:02.727Z,Anthropic,1808.7,Claude Opus 5.5 (Max),125
+2026-10-27T15:04:02.727Z,OpenAI,1773.5,GPT-6 Astra (Max),125
+2026-10-27T15:04:02.727Z,Google,1679.9,Gemini 4 Argon (High),125
+2026-10-27T15:04:02.727Z,Meta,1726.1,Muse Wonder Full (Max),125
+2026-10-27T15:04:02.727Z,SpaceXAI,1637.2,Grok 4.7 (xHigh),125
+2026-10-28T16:29:45.085Z,Anthropic,1809.8,Claude Opus 5.5 (Max),126
+2026-10-28T16:29:45.085Z,OpenAI,1773.4,GPT-6 Astra (Max),126
+2026-10-28T16:29:45.085Z,Google,1768.2,Gemini 4 Carbon (High),126
+2026-10-28T16:29:45.085Z,Meta,1725.3,Muse Wonder Full (Max),126
+2026-10-28T16:29:45.085Z,SpaceXAI,1637.5,Grok 4.7 (xHigh),126
+2026-11-06T18:38:05.121Z,Anthropic,1814.3,Claude Opus 5.5 (Max),127
+2026-11-06T18:38:05.121Z,OpenAI,1769.8,GPT-6 Astra (Max),127
+2026-11-06T18:38:05.121Z,Google,1767.2,Gemini 4 Carbon (High),127
+2026-11-06T18:38:05.121Z,Meta,1726,Muse Wonder Full (Max),127
+2026-11-06T18:38:05.121Z,SpaceXAI,1638.3,Grok 4.7 (xHigh),127
+2026-11-08T17:59:29.787Z,Anthropic,1818.2,Claude Opus 5.5 (Max),128
+2026-11-08T17:59:29.787Z,OpenAI,1766.9,GPT-6 Astra (Max),128
+2026-11-08T17:59:29.787Z,Google,1768.1,Gemini 4 Carbon (High),128
+2026-11-08T17:59:29.787Z,Meta,1723.7,Muse Wonder Full (Max),128
+2026-11-08T17:59:29.787Z,SpaceXAI,1639.7,Grok 4.7 (xHigh),128
+2026-11-09T18:16:15.246Z,Anthropic,1817.7,Claude Opus 5.5 (Max),129
+2026-11-09T18:16:15.246Z,OpenAI,1766.8,GPT-6 Astra (Max),129
+2026-11-09T18:16:15.246Z,Google,1768,Gemini 4 Carbon (High),129
+2026-11-09T18:16:15.246Z,Meta,1723.9,Muse Wonder Full (Max),129
+2026-11-09T18:16:15.246Z,SpaceXAI,1639.4,Grok 4.7 (xHigh),129
+2026-11-11T01:09:35.878Z,Anthropic,1835.8,Claude Fable 5.2 (xHigh),130
+2026-11-11T01:09:35.878Z,OpenAI,1764.4,GPT-6 Astra (Max),130
+2026-11-11T01:09:35.878Z,Google,1768.2,Gemini 4 Carbon (High),130
+2026-11-11T01:09:35.878Z,Meta,1723.4,Muse Wonder Full (Max),130
+2026-11-11T01:09:35.878Z,SpaceXAI,1641,Grok 4.7 (xHigh),130
+2026-11-12T05:54:08.746Z,Anthropic,1837.8,Claude Fable 5.2 (xHigh),131
+2026-11-12T05:54:08.746Z,OpenAI,1763.8,GPT-6 Astra (Max),131
+2026-11-12T05:54:08.746Z,Google,1768.2,Gemini 4 Carbon (High),131
+2026-11-12T05:54:08.746Z,Meta,1723.5,Muse Wonder Full (Max),131
+2026-11-12T05:54:08.746Z,SpaceXAI,1640.7,Grok 4.7 (xHigh),131
+2026-11-16T02:07:15.916Z,Anthropic,1826,Claude Fable 5.2 (xHigh),132
+2026-11-16T02:07:15.916Z,OpenAI,1762.9,GPT-6 Astra (Max),132
+2026-11-16T02:07:15.916Z,Google,1768.3,Gemini 4 Carbon (High),132
+2026-11-16T02:07:15.916Z,Meta,1723.9,Muse Wonder Full (Max),132
+2026-11-16T02:07:15.916Z,SpaceXAI,1640.1,Grok 4.7 (xHigh),132
+2026-11-18T16:09:00.707Z,Anthropic,1823.8,Claude Fable 5.2 (xHigh),133
+2026-11-18T16:09:00.707Z,OpenAI,1780.6,GPT-6.2 Astra (Max),133
+2026-11-18T16:09:00.707Z,Google,1768.5,Gemini 4 Carbon (High),133
+2026-11-18T16:09:00.707Z,Meta,1723.2,Muse Wonder Full (Max),133
+2026-11-18T16:09:00.707Z,SpaceXAI,1639,Grok 4.7 (xHigh),133
+2026-11-20T02:36:51.165Z,Anthropic,1823.4,Claude Fable 5.2 (xHigh),134
+2026-11-20T02:36:51.165Z,OpenAI,1763.1,GPT-6 Astra (Max),134
+2026-11-20T02:36:51.165Z,Google,1768.8,Gemini 4 Carbon (High),134
+2026-11-20T02:36:51.165Z,Meta,1723.2,Muse Wonder Full (Max),134
+2026-11-20T02:36:51.165Z,SpaceXAI,1638,Grok 4.7 (xHigh),134
+2026-11-20T23:09:32.307Z,Anthropic,1823.6,Claude Fable 5.2 (xHigh),135
+2026-11-20T23:09:32.307Z,OpenAI,1766.2,GPT-6.2 Astra (Max),135
+2026-11-20T23:09:32.307Z,Google,1768.7,Gemini 4 Carbon (High),135
+2026-11-20T23:09:32.307Z,Meta,1722.6,Muse Wonder Full (Max),135
+2026-11-20T23:09:32.307Z,SpaceXAI,1638.9,Grok 4.7 (xHigh),135
+2026-11-22T19:42:16.410Z,Anthropic,1822.1,Claude Fable 5.2 (xHigh),136
+2026-11-22T19:42:16.410Z,OpenAI,1764.3,GPT-6 Astra (Max),136
+2026-11-22T19:42:16.410Z,Google,1768.9,Gemini 4 Carbon (High),136
+2026-11-22T19:42:16.410Z,Meta,1723.1,Muse Wonder Full (Max),136
+2026-11-22T19:42:16.410Z,SpaceXAI,1639.5,Grok 4.7 (xHigh),136
+2026-11-23T18:56:09.725Z,Anthropic,1821.7,Claude Fable 5.2 (xHigh),137
+2026-11-23T18:56:09.725Z,OpenAI,1763.6,GPT-6 Astra (Max),137
+2026-11-23T18:56:09.725Z,Google,1769,Gemini 4 Carbon (High),137
+2026-11-23T18:56:09.725Z,Meta,1723.5,Muse Wonder Full (Max),137
+2026-11-23T18:56:09.725Z,SpaceXAI,1639,Grok 4.7 (xHigh),137
+2026-12-02T16:07:52.483Z,Anthropic,1819.2,Claude Fable 5.2 (xHigh),138
+2026-12-02T16:07:52.483Z,OpenAI,1768.6,GPT-6.2 Astra (Max),138
+2026-12-02T16:07:52.483Z,Google,1760.9,Gemini 4 Carbon (High),138
+2026-12-02T16:07:52.483Z,Meta,1723.8,Muse Wonder Full (Max),138
+2026-12-02T16:07:52.483Z,SpaceXAI,1641,Grok 4.7 (xHigh),138
+2026-12-03T02:06:57.013Z,Anthropic,1817.4,Claude Opus 5.5 (Max),139
+2026-12-03T02:06:57.013Z,OpenAI,1769.8,GPT-6.2 Astra (Max),139
+2026-12-03T02:06:57.013Z,Google,1759.7,Gemini 4 Carbon (High),139
+2026-12-03T02:06:57.013Z,Meta,1724.8,Muse Wonder Full (Max),139
+2026-12-03T02:06:57.013Z,SpaceXAI,1640.4,Grok 4.7 (xHigh),139
+2026-12-04T17:34:33.457Z,Anthropic,1817.9,Claude Opus 5.5 (Max),140
+2026-12-04T17:34:33.457Z,OpenAI,1771.3,GPT-6.2 Astra (Max),140
+2026-12-04T17:34:33.457Z,Google,1759.2,Gemini 4 Carbon (High),140
+2026-12-04T17:34:33.457Z,Meta,1723.5,Muse Wonder Full (Max),140
+2026-12-04T17:34:33.457Z,SpaceXAI,1640.7,Grok 4.7 (xHigh),140
+2026-12-07T08:00:00.000Z,Anthropic,1817.9,Claude Opus 5.5 (Max),141
+2026-12-07T08:00:00.000Z,OpenAI,1771.3,GPT-6.2 Astra (Max),141
+2026-12-07T08:00:00.000Z,Google,1759.2,Gemini 4 Carbon (High),141
+2026-12-07T08:00:00.000Z,Meta,1723.5,Muse Wonder Full (Max),141
+2026-12-07T08:00:00.000Z,SpaceXAI,1640.7,Grok 4.7 (xHigh),141

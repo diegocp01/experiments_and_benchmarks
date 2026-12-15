@@ -1,0 +1,726 @@
+date_utc,lab,rank_in_race,model,display_score,arena_rating,source,original_model_name
+2026-01-02T03:01:17.000Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1512,1512.2,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-02T03:01:17.000Z,OpenAI,2,GPT-5.2 (High),1480,1480,arena-race,gpt-5.2-high
+2026-01-02T03:01:17.000Z,Google DeepMind,3,Gemini 3 Pro,1471,1470.6,arena-race,gemini-3-pro
+2026-01-02T03:01:17.000Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1223,1222.9,arena-race,grok-4-1-fast-reasoning
+2026-01-02T03:01:17.000Z,Meta,,,,,arena-race,
+2026-01-14T01:00:50.148Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1510,1510.3,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-14T01:00:50.148Z,OpenAI,2,GPT-5.2 (High),1476,1476.3,arena-race,gpt-5.2-high
+2026-01-14T01:00:50.148Z,Google DeepMind,3,Gemini 3 Pro,1468,1467.9,arena-race,gemini-3-pro
+2026-01-14T01:00:50.148Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1225,1225.3,arena-race,grok-4-1-fast-reasoning
+2026-01-14T01:00:50.148Z,Meta,,,,,arena-race,
+2026-01-14T18:06:25.662Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1510,1510.3,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-14T18:06:25.662Z,OpenAI,2,GPT-5.2 (High),1476,1476.3,arena-race,gpt-5.2-high
+2026-01-14T18:06:25.662Z,Google DeepMind,3,Gemini 3 Pro,1468,1467.9,arena-race,gemini-3-pro
+2026-01-14T18:06:25.662Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1225,1225.3,arena-race,grok-4-1-fast-reasoning
+2026-01-14T18:06:25.662Z,Meta,,,,,arena-race,
+2026-01-14T23:18:39.653Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1510,1510.3,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-14T23:18:39.653Z,OpenAI,2,GPT-5.2 (High),1476,1476.3,arena-race,gpt-5.2-high
+2026-01-14T23:18:39.653Z,Google DeepMind,3,Gemini 3 Pro,1468,1467.9,arena-race,gemini-3-pro
+2026-01-14T23:18:39.653Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1225,1225.3,arena-race,grok-4-1-fast-reasoning
+2026-01-14T23:18:39.653Z,Meta,,,,,arena-race,
+2026-01-14T23:38:09.270Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1510,1510.3,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-14T23:38:09.270Z,OpenAI,2,GPT-5.2 (High),1476,1476.3,arena-race,gpt-5.2-high
+2026-01-14T23:38:09.270Z,Google DeepMind,3,Gemini 3 Pro,1468,1467.9,arena-race,gemini-3-pro
+2026-01-14T23:38:09.270Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1225,1225.3,arena-race,grok-4-1-fast-reasoning
+2026-01-14T23:38:09.270Z,Meta,,,,,arena-race,
+2026-01-16T22:26:04.391Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1510,1509.7,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-16T22:26:04.391Z,OpenAI,2,GPT-5.2 (High),1477,1477.1,arena-race,gpt-5.2-high
+2026-01-16T22:26:04.391Z,Google DeepMind,3,Gemini 3 Pro,1467,1466.7,arena-race,gemini-3-pro
+2026-01-16T22:26:04.391Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1234.9,arena-race,grok-4-1-fast-reasoning
+2026-01-16T22:26:04.391Z,Meta,,,,,arena-race,
+2026-01-24T00:31:15.648Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1504,1504.3,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-24T00:31:15.648Z,OpenAI,2,GPT-5.2 (High),1475,1475.2,arena-race,gpt-5.2-high
+2026-01-24T00:31:15.648Z,Google DeepMind,3,Gemini 3 Pro,1462,1462.2,arena-race,gemini-3-pro
+2026-01-24T00:31:15.648Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1240,1240.3,arena-race,grok-4-1-fast-reasoning
+2026-01-24T00:31:15.648Z,Meta,,,,,arena-race,
+2026-01-24T19:49:50.144Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1504,1504.3,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-24T19:49:50.144Z,OpenAI,2,GPT-5.2 (High),1475,1475.2,arena-race,gpt-5.2-high
+2026-01-24T19:49:50.144Z,Google DeepMind,3,Gemini 3 Pro,1462,1462.2,arena-race,gemini-3-pro
+2026-01-24T19:49:50.144Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1240,1240.3,arena-race,grok-4-1-fast-reasoning
+2026-01-24T19:49:50.144Z,Meta,,,,,arena-race,
+2026-01-29T22:21:19.310Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1497,1497,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-01-29T22:21:19.310Z,OpenAI,2,GPT-5.2 (High),1471,1470.5,arena-race,gpt-5.2-high
+2026-01-29T22:21:19.310Z,Google DeepMind,3,Gemini 3 Pro,1454,1454.2,arena-race,gemini-3-pro
+2026-01-29T22:21:19.310Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1236,1235.6,arena-race,grok-4-1-fast-reasoning
+2026-01-29T22:21:19.310Z,Meta,,,,,arena-race,
+2026-02-01T18:36:26.814Z,Anthropic,1,Claude Opus 4.5 (Thinking 32K),1500,1499.9,arena-race,claude-opus-4-5-20251101-thinking-32k
+2026-02-01T18:36:26.814Z,OpenAI,2,GPT-5.2 (High),1472,1471.8,arena-race,gpt-5.2-high
+2026-02-01T18:36:26.814Z,Google DeepMind,3,Gemini 3 Pro,1453,1452.9,arena-race,gemini-3-pro
+2026-02-01T18:36:26.814Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1238,1237.7,arena-race,grok-4-1-fast-reasoning
+2026-02-01T18:36:26.814Z,Meta,,,,,arena-race,
+2026-02-06T18:29:39.929Z,Anthropic,1,Claude Opus 4.6,1576,1575.7,arena-race,claude-opus-4-6
+2026-02-06T18:29:39.929Z,OpenAI,2,GPT-5.2 (High),1472,1471.9,arena-race,gpt-5.2-high
+2026-02-06T18:29:39.929Z,Google DeepMind,3,Gemini 3 Pro,1452,1452.1,arena-race,gemini-3-pro
+2026-02-06T18:29:39.929Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1235,arena-race,grok-4-1-fast-reasoning
+2026-02-06T18:29:39.929Z,Meta,,,,,arena-race,
+2026-02-06T22:14:51.710Z,Anthropic,1,Claude Opus 4.6,1576,1575.7,arena-race,claude-opus-4-6
+2026-02-06T22:14:51.710Z,OpenAI,2,GPT-5.2 (High),1472,1471.9,arena-race,gpt-5.2-high
+2026-02-06T22:14:51.710Z,Google DeepMind,3,Gemini 3 Pro,1452,1452.1,arena-race,gemini-3-pro
+2026-02-06T22:14:51.710Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1235,arena-race,grok-4-1-fast-reasoning
+2026-02-06T22:14:51.710Z,Meta,,,,,arena-race,
+2026-02-09T19:44:00.963Z,Anthropic,1,Claude Opus 4.6 (Thinking),1576,1575.7,arena-race,claude-opus-4-6-thinking
+2026-02-09T19:44:00.963Z,OpenAI,2,GPT-5.2 (High),1472,1471.8,arena-race,gpt-5.2-high
+2026-02-09T19:44:00.963Z,Google DeepMind,3,Gemini 3 Pro,1449,1448.9,arena-race,gemini-3-pro
+2026-02-09T19:44:00.963Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1234,1233.5,arena-race,grok-4-1-fast-reasoning
+2026-02-09T19:44:00.963Z,Meta,,,,,arena-race,
+2026-02-12T17:09:39.822Z,Anthropic,1,Claude Opus 4.6 (Thinking),1567,1567.4,arena-race,claude-opus-4-6-thinking
+2026-02-12T17:09:39.822Z,OpenAI,2,GPT-5.2 (High),1473,1473.1,arena-race,gpt-5.2-high
+2026-02-12T17:09:39.822Z,Google DeepMind,3,Gemini 3 Pro,1449,1448.8,arena-race,gemini-3-pro
+2026-02-12T17:09:39.822Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1237,1237.1,arena-race,grok-4-1-fast-reasoning
+2026-02-12T17:09:39.822Z,Meta,,,,,arena-race,
+2026-02-17T02:54:50.146Z,Anthropic,1,Claude Opus 4.6,1561,1560.5,arena-race,claude-opus-4-6
+2026-02-17T02:54:50.146Z,OpenAI,2,GPT-5.2 (High),1471,1470.9,arena-race,gpt-5.2-high
+2026-02-17T02:54:50.146Z,Google DeepMind,3,Gemini 3 Pro,1444,1443.6,arena-race,gemini-3-pro
+2026-02-17T02:54:50.146Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1236,1235.8,arena-race,grok-4-1-fast-reasoning
+2026-02-17T02:54:50.146Z,Meta,,,,,arena-race,
+2026-02-19T16:14:55.479Z,Anthropic,1,Claude Opus 4.6,1560,1560,arena-race,claude-opus-4-6
+2026-02-19T16:14:55.479Z,OpenAI,2,GPT-5.2 (High),1471,1470.9,arena-race,gpt-5.2-high
+2026-02-19T16:14:55.479Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1460.9,arena-race,gemini-3.1-pro-preview
+2026-02-19T16:14:55.479Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1235.3,arena-race,grok-4-1-fast-reasoning
+2026-02-19T16:14:55.479Z,Meta,,,,,arena-race,
+2026-02-19T22:43:11.216Z,Anthropic,1,Claude Opus 4.6,1561,1561.1,arena-race,claude-opus-4-6
+2026-02-19T22:43:11.216Z,OpenAI,2,GPT-5.2 (High),1471,1470.9,arena-race,gpt-5.2-high
+2026-02-19T22:43:11.216Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1460.7,arena-race,gemini-3.1-pro-preview
+2026-02-19T22:43:11.216Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1235.3,arena-race,grok-4-1-fast-reasoning
+2026-02-19T22:43:11.216Z,Meta,,,,,arena-race,
+2026-02-20T16:10:51.168Z,Anthropic,1,Claude Opus 4.6,1561,1561.4,arena-race,claude-opus-4-6
+2026-02-20T16:10:51.168Z,OpenAI,2,GPT-5.2 (High),1471,1471.3,arena-race,gpt-5.2-high
+2026-02-20T16:10:51.168Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1460.9,arena-race,gemini-3.1-pro-preview
+2026-02-20T16:10:51.168Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1236,1235.7,arena-race,grok-4-1-fast-reasoning
+2026-02-20T16:10:51.168Z,Meta,,,,,arena-race,
+2026-02-24T16:40:20.900Z,Anthropic,1,Claude Opus 4.6,1561,1560.5,arena-race,claude-opus-4-6
+2026-02-24T16:40:20.900Z,OpenAI,2,GPT-5.2 (High),1471,1470.9,arena-race,gpt-5.2-high
+2026-02-24T16:40:20.900Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1460.8,arena-race,gemini-3.1-pro-preview
+2026-02-24T16:40:20.900Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1235,arena-race,grok-4-1-fast-reasoning
+2026-02-24T16:40:20.900Z,Meta,,,,,arena-race,
+2026-02-26T19:12:32.312Z,Anthropic,1,Claude Opus 4.6,1561,1560.5,arena-race,claude-opus-4-6
+2026-02-26T19:12:32.312Z,OpenAI,2,GPT-5.2 (High),1471,1470.8,arena-race,gpt-5.2-high
+2026-02-26T19:12:32.312Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1460.6,arena-race,gemini-3.1-pro-preview
+2026-02-26T19:12:32.312Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1235,1234.8,arena-race,grok-4-1-fast-reasoning
+2026-02-26T19:12:32.312Z,Meta,,,,,arena-race,
+2026-03-03T16:44:12.881Z,Anthropic,1,Claude Opus 4.6,1557,1556.9,arena-race,claude-opus-4-6
+2026-03-03T16:44:12.881Z,OpenAI,2,GPT-5.2 (High),1472,1471.7,arena-race,gpt-5.2-high
+2026-03-03T16:44:12.881Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1461.4,arena-race,gemini-3.1-pro-preview
+2026-03-03T16:44:12.881Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1236,1236,arena-race,grok-4-1-fast-reasoning
+2026-03-03T16:44:12.881Z,Meta,,,,,arena-race,
+2026-03-03T19:56:40.825Z,Anthropic,1,Claude Opus 4.6,1557,1556.6,arena-race,claude-opus-4-6
+2026-03-03T19:56:40.825Z,OpenAI,2,GPT-5.2 (High),1472,1471.8,arena-race,gpt-5.2-high
+2026-03-03T19:56:40.825Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1461,1461.3,arena-race,gemini-3.1-pro-preview
+2026-03-03T19:56:40.825Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1236,1236,arena-race,grok-4-1-fast-reasoning
+2026-03-03T19:56:40.825Z,Meta,,,,,arena-race,
+2026-03-04T21:23:22.327Z,Anthropic,1,Claude Opus 4.6 (Thinking),1556,1556.3,arena-race,claude-opus-4-6-thinking
+2026-03-04T21:23:22.327Z,OpenAI,2,GPT-5.2 (High),1472,1472.2,arena-race,gpt-5.2-high
+2026-03-04T21:23:22.327Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1462,1461.5,arena-race,gemini-3.1-pro-preview
+2026-03-04T21:23:22.327Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1237,1236.5,arena-race,grok-4-1-fast-reasoning
+2026-03-04T21:23:22.327Z,Meta,,,,,arena-race,
+2026-03-12T16:00:12.140Z,Anthropic,1,Claude Opus 4.6 (Thinking),1552,1552,arena-race,claude-opus-4-6-thinking
+2026-03-12T16:00:12.140Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1460,1459.6,arena-race,gpt-5.4-high (codex-harness)
+2026-03-12T16:00:12.140Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1457,1457.1,arena-race,gemini-3.1-pro-preview
+2026-03-12T16:00:12.140Z,SpaceXAI,4,Grok 4.1 Fast Reasoning,1236,1236.3,arena-race,grok-4-1-fast-reasoning
+2026-03-12T16:00:12.140Z,Meta,,,,,arena-race,
+2026-03-16T20:58:10.591Z,Anthropic,1,Claude Opus 4.6,1549,1549.3,arena-race,claude-opus-4-6
+2026-03-16T20:58:10.591Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1456,1455.5,arena-race,gpt-5.4-high (codex-harness)
+2026-03-16T20:58:10.591Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1451,1451.1,arena-race,gemini-3.1-pro-preview
+2026-03-16T20:58:10.591Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1369,1369.2,arena-race,grok-4.20-beta-0309-reasoning
+2026-03-16T20:58:10.591Z,Meta,,,,,arena-race,
+2026-03-18T21:36:24.033Z,Anthropic,1,Claude Opus 4.6,1547,1547.4,arena-race,claude-opus-4-6
+2026-03-18T21:36:24.033Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1458,1457.6,arena-race,gpt-5.4-high (codex-harness)
+2026-03-18T21:36:24.033Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1456,1456.2,arena-race,gemini-3.1-pro-preview
+2026-03-18T21:36:24.033Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1372,1372,arena-race,grok-4.20-beta-0309-reasoning
+2026-03-18T21:36:24.033Z,Meta,,,,,arena-race,
+2026-03-20T18:37:53.109Z,Anthropic,1,Claude Opus 4.6,1548,1548.3,arena-race,claude-opus-4-6
+2026-03-20T18:37:53.109Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1457.4,arena-race,gpt-5.4-high (codex-harness)
+2026-03-20T18:37:53.109Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1454,1454.3,arena-race,gemini-3.1-pro-preview
+2026-03-20T18:37:53.109Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1373,1372.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-03-20T18:37:53.109Z,Meta,,,,,arena-race,
+2026-03-26T18:53:30.521Z,Anthropic,1,Claude Opus 4.6,1549,1549.1,arena-race,claude-opus-4-6
+2026-03-26T18:53:30.521Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.7,arena-race,gpt-5.4-high (codex-harness)
+2026-03-26T18:53:30.521Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1455,1455,arena-race,gemini-3.1-pro-preview
+2026-03-26T18:53:30.521Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1378,1377.6,arena-race,grok-4.20-beta-0309-reasoning
+2026-03-26T18:53:30.521Z,Meta,,,,,arena-race,
+2026-04-02T15:09:46.149Z,Anthropic,1,Claude Opus 4.6 (Thinking),1546,1546.2,arena-race,claude-opus-4-6-thinking
+2026-04-02T15:09:46.149Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.6,arena-race,gpt-5.4-high (codex-harness)
+2026-04-02T15:09:46.149Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1456,1455.7,arena-race,gemini-3.1-pro-preview
+2026-04-02T15:09:46.149Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1386,1385.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-02T15:09:46.149Z,Meta,,,,,arena-race,
+2026-04-10T03:12:07.653Z,Anthropic,1,Claude Opus 4.6 (Thinking),1548,1548.4,arena-race,claude-opus-4-6-thinking
+2026-04-10T03:12:07.653Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.6,arena-race,gpt-5.4-high (codex-harness)
+2026-04-10T03:12:07.653Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1456,1456.3,arena-race,gemini-3.1-pro-preview
+2026-04-10T03:12:07.653Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1393,1393,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-10T03:12:07.653Z,Meta,,,,,arena-race,
+2026-04-14T20:43:05.128Z,Anthropic,1,Claude Opus 4.6 (Thinking),1548,1547.9,arena-race,claude-opus-4-6-thinking
+2026-04-14T20:43:05.128Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.9,arena-race,gpt-5.4-high (codex-harness)
+2026-04-14T20:43:05.128Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1454,1453.7,arena-race,gemini-3.1-pro-preview
+2026-04-14T20:43:05.128Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1396,1396.4,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-14T20:43:05.128Z,Meta,,,,,arena-race,
+2026-04-17T15:48:58.655Z,Anthropic,1,Claude Opus 4.6 (Thinking),1549,1548.7,arena-race,claude-opus-4-6-thinking
+2026-04-17T15:48:58.655Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.7,arena-race,gpt-5.4-high (codex-harness)
+2026-04-17T15:48:58.655Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1455,1454.9,arena-race,gemini-3.1-pro-preview
+2026-04-17T15:48:58.655Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1402,1401.5,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-17T15:48:58.655Z,Meta,,,,,arena-race,
+2026-04-17T16:10:28.873Z,Anthropic,1,Claude Opus 4.7,1583,1582.9,arena-race,claude-opus-4-7
+2026-04-17T16:10:28.873Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.7,arena-race,gpt-5.4-high (codex-harness)
+2026-04-17T16:10:28.873Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1455,1454.9,arena-race,gemini-3.1-pro-preview
+2026-04-17T16:10:28.873Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1402,1401.5,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-17T16:10:28.873Z,Meta,,,,,arena-race,
+2026-04-20T15:51:28.250Z,Anthropic,1,Claude Opus 4.7,1567,1567.3,arena-race,claude-opus-4-7
+2026-04-20T15:51:28.250Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.8,arena-race,gpt-5.4-high (codex-harness)
+2026-04-20T15:51:28.250Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1456,1456.2,arena-race,gemini-3.1-pro-preview
+2026-04-20T15:51:28.250Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1403,1402.5,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-20T15:51:28.250Z,Meta,,,,,arena-race,
+2026-04-21T00:20:09.370Z,Anthropic,1,Claude Opus 4.7 (Thinking),1576,1575.8,arena-race,claude-opus-4-7-thinking
+2026-04-21T00:20:09.370Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.7,arena-race,gpt-5.4-high (codex-harness)
+2026-04-21T00:20:09.370Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1456,1456.1,arena-race,gemini-3.1-pro-preview
+2026-04-21T00:20:09.370Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1403,1402.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-21T00:20:09.370Z,Meta,,,,,arena-race,
+2026-04-21T16:05:25.373Z,Anthropic,1,Claude Opus 4.7 (Thinking),1576,1575.8,arena-race,claude-opus-4-7-thinking
+2026-04-21T16:05:25.373Z,OpenAI,2,"GPT-5.4 (High, Codex Harness)",1457,1456.7,arena-race,gpt-5.4-high (codex-harness)
+2026-04-21T16:05:25.373Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1456,1456.1,arena-race,gemini-3.1-pro-preview
+2026-04-21T16:05:25.373Z,SpaceXAI,4,Grok 4.20 Beta 0309 Reasoning,1403,1402.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-21T16:05:25.373Z,Meta,,,,,arena-race,
+2026-04-22T16:53:58.409Z,Anthropic,1,Claude Opus 4.7 (Thinking),1576,1575.8,arena-race,claude-opus-4-7-thinking
+2026-04-22T16:53:58.409Z,Meta,2,Muse Spark,1515,1514.6,arena-race,muse-spark
+2026-04-22T16:53:58.409Z,OpenAI,3,"GPT-5.4 (High, Codex Harness)",1457,1456.7,arena-race,gpt-5.4-high (codex-harness)
+2026-04-22T16:53:58.409Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1456,1456.1,arena-race,gemini-3.1-pro-preview
+2026-04-22T16:53:58.409Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1403,1402.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-22T21:39:04.580Z,Anthropic,1,Claude Opus 4.7 (Thinking),1576,1575.5,arena-race,claude-opus-4-7-thinking
+2026-04-22T21:39:04.580Z,Meta,2,Muse Spark,1513,1512.5,arena-race,muse-spark
+2026-04-22T21:39:04.580Z,OpenAI,3,"GPT-5.4 (High, Codex Harness)",1457,1456.6,arena-race,gpt-5.4-high (codex-harness)
+2026-04-22T21:39:04.580Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1456,1455.9,arena-race,gemini-3.1-pro-preview
+2026-04-22T21:39:04.580Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1403,1402.8,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-24T03:05:08.533Z,Anthropic,1,Claude Opus 4.7 (Thinking),1572,1572.4,arena-race,claude-opus-4-7-thinking
+2026-04-24T03:05:08.533Z,Meta,2,Muse Spark,1512,1512.2,arena-race,muse-spark
+2026-04-24T03:05:08.533Z,Google DeepMind,3,Gemini 3.1 Pro Preview,1457,1456.9,arena-race,gemini-3.1-pro-preview
+2026-04-24T03:05:08.533Z,OpenAI,4,"GPT-5.4 (High, Codex Harness)",1457,1456.8,arena-race,gpt-5.4-high (codex-harness)
+2026-04-24T03:05:08.533Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1403,1403.4,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-27T15:40:24.458Z,Anthropic,1,Claude Opus 4.7 (Thinking),1571,1571.3,arena-race,claude-opus-4-7-thinking
+2026-04-27T15:40:24.458Z,Meta,2,Muse Spark,1511,1510.5,arena-race,muse-spark
+2026-04-27T15:40:24.458Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1501,1500.5,arena-race,gpt-5.5-high (codex-harness)
+2026-04-27T15:40:24.458Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1456,1455.8,arena-race,gemini-3.1-pro-preview
+2026-04-27T15:40:24.458Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1402,1401.8,arena-race,grok-4.20-beta-0309-reasoning
+2026-04-28T16:25:30.210Z,Anthropic,1,Claude Opus 4.7 (Thinking),1571,1571.3,arena-race,claude-opus-4-7-thinking
+2026-04-28T16:25:30.210Z,Meta,2,Muse Spark,1511,1510.5,arena-race,muse-spark
+2026-04-28T16:25:30.210Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1501,1500.5,arena-race,gpt-5.5-high (codex-harness)
+2026-04-28T16:25:30.210Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1456,1455.8,arena-race,gemini-3.1-pro-preview
+2026-04-28T16:25:30.210Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1402,1401.8,arena-race,grok-4.20-beta-0309-reasoning
+2026-05-01T21:24:57.094Z,Anthropic,1,Claude Opus 4.7 (Thinking),1571,1571.2,arena-race,claude-opus-4-7-thinking
+2026-05-01T21:24:57.094Z,Meta,2,Muse Spark,1510,1509.5,arena-race,muse-spark
+2026-05-01T21:24:57.094Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1492,1491.6,arena-race,gpt-5.5-high (codex-harness)
+2026-05-01T21:24:57.094Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1453,1452.9,arena-race,gemini-3.1-pro-preview
+2026-05-01T21:24:57.094Z,SpaceXAI,5,Grok 4.3,1409,1408.5,arena-race,grok-4.3
+2026-05-04T21:39:54.851Z,Anthropic,1,Claude Opus 4.7 (Thinking),1568,1567.9,arena-race,claude-opus-4-7-thinking
+2026-05-04T21:39:54.851Z,Meta,2,Muse Spark,1509,1509.4,arena-race,muse-spark
+2026-05-04T21:39:54.851Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1490,1490.3,arena-race,gpt-5.5-high (codex-harness)
+2026-05-04T21:39:54.851Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1455,1454.7,arena-race,gemini-3.1-pro-preview
+2026-05-04T21:39:54.851Z,SpaceXAI,5,Grok 4.3,1405,1405,arena-race,grok-4.3
+2026-05-05T23:47:39.748Z,Anthropic,1,Claude Opus 4.7 (Thinking),1570,1570,arena-race,claude-opus-4-7-thinking
+2026-05-05T23:47:39.748Z,Meta,2,Muse Spark,1509,1509.4,arena-race,muse-spark
+2026-05-05T23:47:39.748Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1490,1489.5,arena-race,gpt-5.5-high (codex-harness)
+2026-05-05T23:47:39.748Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1454,1453.8,arena-race,gemini-3.1-pro-preview
+2026-05-05T23:47:39.748Z,SpaceXAI,5,Grok 4.3,1403,1403,arena-race,grok-4.3
+2026-05-07T19:47:36.837Z,Anthropic,1,Claude Opus 4.7 (Thinking),1570,1570.4,arena-race,claude-opus-4-7-thinking
+2026-05-07T19:47:36.837Z,Meta,2,Muse Spark,1509,1509.2,arena-race,muse-spark
+2026-05-07T19:47:36.837Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1491,1490.9,arena-race,gpt-5.5-high (codex-harness)
+2026-05-07T19:47:36.837Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1453,1452.5,arena-race,gemini-3.1-pro-preview
+2026-05-07T19:47:36.837Z,SpaceXAI,5,Grok 4.3,1397,1397,arena-race,grok-4.3
+2026-05-07T20:00:12.404Z,Anthropic,1,Claude Opus 4.7 (Thinking),1570,1570.4,arena-race,claude-opus-4-7-thinking
+2026-05-07T20:00:12.404Z,Meta,2,Muse Spark,1509,1509.2,arena-race,muse-spark
+2026-05-07T20:00:12.404Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1491,1490.9,arena-race,gpt-5.5-high (codex-harness)
+2026-05-07T20:00:12.404Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1453,1452.5,arena-race,gemini-3.1-pro-preview
+2026-05-07T20:00:12.404Z,SpaceXAI,5,Grok 4.3,1397,1397,arena-race,grok-4.3
+2026-05-12T23:17:21.934Z,Anthropic,1,Claude Opus 4.7 (Thinking),1566,1566.3,arena-race,claude-opus-4-7-thinking
+2026-05-12T23:17:21.934Z,Meta,2,Muse Spark,1509,1508.9,arena-race,muse-spark
+2026-05-12T23:17:21.934Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1483,1483.4,arena-race,gpt-5.5-high (codex-harness)
+2026-05-12T23:17:21.934Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1450,1449.7,arena-race,gemini-3.1-pro-preview
+2026-05-12T23:17:21.934Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1399,1399.2,arena-race,grok-4.20-beta-0309-reasoning
+2026-05-14T17:04:34.818Z,Anthropic,1,Claude Opus 4.7 (Thinking),1567,1567.4,arena-race,claude-opus-4-7-thinking
+2026-05-14T17:04:34.818Z,Meta,2,Muse Spark,1509,1508.8,arena-race,muse-spark
+2026-05-14T17:04:34.818Z,OpenAI,3,"GPT-5.5 (High, Codex Harness)",1482,1481.7,arena-race,gpt-5.5-high (codex-harness)
+2026-05-14T17:04:34.818Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1450,1450.1,arena-race,gemini-3.1-pro-preview
+2026-05-14T17:04:34.818Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1398,1397.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-05-14T23:46:32.718Z,Anthropic,1,Claude Opus 4.7 (Thinking),1567,1567.4,arena-race,claude-opus-4-7-thinking
+2026-05-14T23:46:32.718Z,Meta,2,Muse Spark,1509,1508.7,arena-race,muse-spark
+2026-05-14T23:46:32.718Z,OpenAI,3,"GPT-5.5 (xHigh, Codex Harness)",1501,1500.6,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-05-14T23:46:32.718Z,Google DeepMind,4,Gemini 3.1 Pro Preview,1450,1449.5,arena-race,gemini-3.1-pro-preview
+2026-05-14T23:46:32.718Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1397,1396.8,arena-race,grok-4.20-beta-0309-reasoning
+2026-05-19T17:32:05.417Z,Anthropic,1,Claude Opus 4.7 (Thinking),1567,1567.4,arena-race,claude-opus-4-7-thinking
+2026-05-19T17:32:05.417Z,Meta,2,Muse Spark,1509,1508.7,arena-race,muse-spark
+2026-05-19T17:32:05.417Z,Google DeepMind,3,Gemini 3.5 Flash,1507,1507.1,arena-race,gemini-3.5-flash
+2026-05-19T17:32:05.417Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1503,1502.8,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-05-19T17:32:05.417Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1396,1395.5,arena-race,grok-4.20-beta-0309-reasoning
+2026-05-25T15:37:56.093Z,Anthropic,1,Claude Opus 4.7 (Thinking),1567,1566.9,arena-race,claude-opus-4-7-thinking
+2026-05-25T15:37:56.093Z,Meta,2,Muse Spark,1508,1508.2,arena-race,muse-spark
+2026-05-25T15:37:56.093Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1506.4,arena-race,gemini-3.5-flash
+2026-05-25T15:37:56.093Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1505,1504.7,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-05-25T15:37:56.093Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1395,1395.2,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-04T02:37:11.263Z,Anthropic,1,Claude Opus 4.7 (Thinking),1566,1566.2,arena-race,claude-opus-4-7-thinking
+2026-06-04T02:37:11.263Z,Meta,2,Muse Spark,1508,1507.7,arena-race,muse-spark
+2026-06-04T02:37:11.263Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1506.1,arena-race,gemini-3.5-flash
+2026-06-04T02:37:11.263Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1502.4,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-04T02:37:11.263Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1394,1394,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-05T16:37:50.573Z,Anthropic,1,Claude Opus 4.7 (Thinking),1567,1566.6,arena-race,claude-opus-4-7-thinking
+2026-06-05T16:37:50.573Z,Meta,2,Muse Spark,1508,1507.6,arena-race,muse-spark
+2026-06-05T16:37:50.573Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.8,arena-race,gemini-3.5-flash
+2026-06-05T16:37:50.573Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1501.8,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-05T16:37:50.573Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1393,1393,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-06T06:56:42.587Z,Anthropic,1,Claude Opus 4.7 (Thinking),1567,1566.6,arena-race,claude-opus-4-7-thinking
+2026-06-06T06:56:42.587Z,Meta,2,Muse Spark,1508,1507.6,arena-race,muse-spark
+2026-06-06T06:56:42.587Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.8,arena-race,gemini-3.5-flash
+2026-06-06T06:56:42.587Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1501.8,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-06T06:56:42.587Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1393,1393,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-10T22:55:06.913Z,Anthropic,1,Claude Opus 4.7 (Thinking),1566,1566.4,arena-race,claude-opus-4-7-thinking
+2026-06-10T22:55:06.913Z,Meta,2,Muse Spark,1508,1507.6,arena-race,muse-spark
+2026-06-10T22:55:06.913Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.6,arena-race,gemini-3.5-flash
+2026-06-10T22:55:06.913Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1501,1500.9,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-10T22:55:06.913Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1390,1390,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-10T23:32:57.366Z,Anthropic,1,Claude Fable 5,1665,1665,arena-race,claude-fable-5
+2026-06-10T23:32:57.366Z,Meta,2,Muse Spark,1508,1507.6,arena-race,muse-spark
+2026-06-10T23:32:57.366Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.6,arena-race,gemini-3.5-flash
+2026-06-10T23:32:57.366Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1501,1500.9,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-10T23:32:57.366Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1390,1390,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-15T17:56:18.199Z,Anthropic,1,Claude Fable 5,1654,1654.3,arena-race,claude-fable-5
+2026-06-15T17:56:18.199Z,Meta,2,Muse Spark,1507,1507.1,arena-race,muse-spark
+2026-06-15T17:56:18.199Z,Google DeepMind,3,Gemini 3.5 Flash,1505,1505.4,arena-race,gemini-3.5-flash
+2026-06-15T17:56:18.199Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1501,1501.2,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-15T17:56:18.199Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1387,1387,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-15T18:35:48.760Z,Anthropic,1,Claude Fable 5,1654,1654.3,arena-race,claude-fable-5
+2026-06-15T18:35:48.760Z,Meta,2,Muse Spark,1507,1507.1,arena-race,muse-spark
+2026-06-15T18:35:48.760Z,Google DeepMind,3,Gemini 3.5 Flash,1505,1505.4,arena-race,gemini-3.5-flash
+2026-06-15T18:35:48.760Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1501,1501.2,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-15T18:35:48.760Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1387,1387,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-16T17:56:55.027Z,Anthropic,1,Claude Fable 5,1655,1654.5,arena-race,claude-fable-5
+2026-06-16T17:56:55.027Z,Meta,2,Muse Spark,1507,1507.3,arena-race,muse-spark
+2026-06-16T17:56:55.027Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.7,arena-race,gemini-3.5-flash
+2026-06-16T17:56:55.027Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1502,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-16T17:56:55.027Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1387,1386.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-18T16:02:15.758Z,Anthropic,1,Claude Fable 5,1655,1654.5,arena-race,claude-fable-5
+2026-06-18T16:02:15.758Z,Meta,2,Muse Spark,1507,1507.3,arena-race,muse-spark
+2026-06-18T16:02:15.758Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.7,arena-race,gemini-3.5-flash
+2026-06-18T16:02:15.758Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1502,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-18T16:02:15.758Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1387,1386.7,arena-race,grok-4.20-beta-0309-reasoning
+2026-06-22T01:07:34.884Z,Anthropic,1,Claude Fable 5,1654,1653.9,arena-race,claude-fable-5
+2026-06-22T01:07:34.884Z,Meta,2,Muse Spark,1507,1507.3,arena-race,muse-spark
+2026-06-22T01:07:34.884Z,Google DeepMind,3,Gemini 3.5 Flash,1506,1505.5,arena-race,gemini-3.5-flash
+2026-06-22T01:07:34.884Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1502.4,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-06-22T01:07:34.884Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1385,1384.6,arena-race,grok-4.20-beta-0309-reasoning
+2026-07-02T15:02:36.758Z,Anthropic,1,Claude Fable 5,1653,1652.7,arena-race,claude-fable-5
+2026-07-02T15:02:36.758Z,Google DeepMind,2,Gemini 3.5 Flash,1510,1509.5,arena-race,gemini-3.5-flash
+2026-07-02T15:02:36.758Z,Meta,3,Muse Spark,1507,1507.3,arena-race,muse-spark
+2026-07-02T15:02:36.758Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1501,1501,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-07-02T15:02:36.758Z,SpaceXAI,5,Grok 4.20 Beta 0309 Reasoning,1383,1382.9,arena-race,grok-4.20-beta-0309-reasoning
+2026-07-09T18:05:30.807Z,Anthropic,1,Claude Fable 5,1650,1649.7,arena-race,claude-fable-5
+2026-07-09T18:05:30.807Z,SpaceXAI,2,Grok 4.5,1573,1572.5,arena-race,grok-4.5
+2026-07-09T18:05:30.807Z,Meta,3,Muse Spark,1507,1507.3,arena-race,muse-spark
+2026-07-09T18:05:30.807Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1501.7,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-07-09T18:05:30.807Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1501,1500.6,arena-race,gemini-3.5-flash-medium
+2026-07-10T16:40:46.407Z,Anthropic,1,Claude Fable 5,1650,1649.9,arena-race,claude-fable-5
+2026-07-10T16:40:46.407Z,SpaceXAI,2,Grok 4.5,1570,1569.6,arena-race,grok-4.5
+2026-07-10T16:40:46.407Z,Meta,3,Muse Spark 1.1,1541,1540.6,arena-race,muse-spark-1.1
+2026-07-10T16:40:46.407Z,OpenAI,4,"GPT-5.5 (xHigh, Codex Harness)",1502,1501.8,arena-race,gpt-5.5-xhigh (codex-harness)
+2026-07-10T16:40:46.407Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1500,1500.2,arena-race,gemini-3.5-flash-medium
+2026-07-10T18:55:35.363Z,Anthropic,1,Claude Fable 5,1649,1649.3,arena-race,claude-fable-5
+2026-07-10T18:55:35.363Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1636,1636,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-10T18:55:35.363Z,SpaceXAI,3,Grok 4.5,1566,1565.9,arena-race,grok-4.5
+2026-07-10T18:55:35.363Z,Meta,4,Muse Spark 1.1,1540,1540,arena-race,muse-spark-1.1
+2026-07-10T18:55:35.363Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1500,1499.7,arena-race,gemini-3.5-flash-medium
+2026-07-13T05:41:55.751Z,OpenAI,1,"GPT-5.6 Sol (xHigh, Codex Harness)",1631,1631,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-13T05:41:55.751Z,Anthropic,2,Claude Fable 5,1630,1630,arena-race,claude-fable-5
+2026-07-13T05:41:55.751Z,SpaceXAI,3,Grok 4.5,1557,1557,arena-race,grok-4.5
+2026-07-13T05:41:55.751Z,Meta,4,Muse Spark 1.1,1536,1535.8,arena-race,muse-spark-1.1
+2026-07-13T05:41:55.751Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1497,1497.3,arena-race,gemini-3.5-flash-medium
+2026-07-16T15:15:01.903Z,Anthropic,1,Claude Fable 5,1631,1631.2,arena-race,claude-fable-5
+2026-07-16T15:15:01.903Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1618,1617.8,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-16T15:15:01.903Z,SpaceXAI,3,Grok 4.5,1558,1558.2,arena-race,grok-4.5
+2026-07-16T15:15:01.903Z,Meta,4,Muse Spark 1.1,1538,1538.1,arena-race,muse-spark-1.1
+2026-07-16T15:15:01.903Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1493,1492.7,arena-race,gemini-3.5-flash-medium
+2026-07-16T15:30:52.238Z,Anthropic,1,Claude Fable 5,1631,1631.2,arena-race,claude-fable-5
+2026-07-16T15:30:52.238Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1618,1617.8,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-16T15:30:52.238Z,SpaceXAI,3,Grok 4.5,1558,1558.2,arena-race,grok-4.5
+2026-07-16T15:30:52.238Z,Meta,4,Muse Spark 1.1,1538,1538.1,arena-race,muse-spark-1.1
+2026-07-16T15:30:52.238Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1493,1492.7,arena-race,gemini-3.5-flash-medium
+2026-07-16T18:27:33.303Z,Anthropic,1,Claude Fable 5,1631,1631.2,arena-race,claude-fable-5
+2026-07-16T18:27:33.303Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1618,1617.8,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-16T18:27:33.303Z,SpaceXAI,3,Grok 4.5,1558,1558.2,arena-race,grok-4.5
+2026-07-16T18:27:33.303Z,Meta,4,Muse Spark 1.1,1538,1538.1,arena-race,muse-spark-1.1
+2026-07-16T18:27:33.303Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1493,1492.7,arena-race,gemini-3.5-flash-medium
+2026-07-21T02:21:09.889Z,Anthropic,1,Claude Fable 5,1636,1635.8,arena-race,claude-fable-5
+2026-07-21T02:21:09.889Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1633,1632.7,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-21T02:21:09.889Z,SpaceXAI,3,Grok 4.5,1557,1556.5,arena-race,grok-4.5
+2026-07-21T02:21:09.889Z,Meta,4,Muse Spark 1.1,1540,1539.9,arena-race,muse-spark-1.1
+2026-07-21T02:21:09.889Z,Google DeepMind,5,Gemini 3.5 Flash (Medium),1488,1488.4,arena-race,gemini-3.5-flash-medium
+2026-07-21T15:14:23.824Z,Anthropic,1,Claude Fable 5,1636,1635.8,arena-race,claude-fable-5
+2026-07-21T15:14:23.824Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1633,1632.7,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-21T15:14:23.824Z,SpaceXAI,3,Grok 4.5,1557,1556.5,arena-race,grok-4.5
+2026-07-21T15:14:23.824Z,Meta,4,Muse Spark 1.1,1540,1539.9,arena-race,muse-spark-1.1
+2026-07-21T15:14:23.824Z,Google DeepMind,5,Gemini 3.6 Flash,1537,1537.1,arena-race,gemini-3.6-flash
+2026-07-21T22:27:43.118Z,Anthropic,1,Claude Fable 5,1634,1633.7,arena-race,claude-fable-5
+2026-07-21T22:27:43.118Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1630,1629.7,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-21T22:27:43.118Z,SpaceXAI,3,Grok 4.5,1557,1557,arena-race,grok-4.5
+2026-07-21T22:27:43.118Z,Meta,4,Muse Spark 1.1,1539,1538.8,arena-race,muse-spark-1.1
+2026-07-21T22:27:43.118Z,Google DeepMind,5,Gemini 3.6 Flash,1537,1537.3,arena-race,gemini-3.6-flash
+2026-07-24T22:15:49.794Z,Anthropic,1,Claude Fable 5,1630,1629.6,arena-race,claude-fable-5
+2026-07-24T22:15:49.794Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1625,1625,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-24T22:15:49.794Z,SpaceXAI,3,Grok 4.5,1550,1550.2,arena-race,grok-4.5
+2026-07-24T22:15:49.794Z,Meta,4,Muse Spark 1.1,1536,1536.3,arena-race,muse-spark-1.1
+2026-07-24T22:15:49.794Z,Google DeepMind,5,Gemini 3.6 Flash,1526,1525.8,arena-race,gemini-3.6-flash
+2026-07-27T04:23:56.621Z,Anthropic,1,Claude Opus 5 (High),1673,1673.4,arena-race,claude-opus-5-high
+2026-07-27T04:23:56.621Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1625,1625,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-27T04:23:56.621Z,SpaceXAI,3,Grok 4.5,1549,1548.9,arena-race,grok-4.5
+2026-07-27T04:23:56.621Z,Meta,4,Muse Spark 1.1,1536,1536.3,arena-race,muse-spark-1.1
+2026-07-27T04:23:56.621Z,Google DeepMind,5,Gemini 3.6 Flash,1525,1524.5,arena-race,gemini-3.6-flash
+2026-07-27T16:52:20.364Z,Anthropic,1,Claude Opus 5 (High),1673,1673.4,arena-race,claude-opus-5-high
+2026-07-27T16:52:20.364Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1625,1625,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-27T16:52:20.364Z,SpaceXAI,3,Grok 4.5,1549,1548.9,arena-race,grok-4.5
+2026-07-27T16:52:20.364Z,Meta,4,Muse Spark 1.1,1536,1536.3,arena-race,muse-spark-1.1
+2026-07-27T16:52:20.364Z,Google DeepMind,5,Gemini 3.6 Flash,1525,1524.5,arena-race,gemini-3.6-flash
+2026-07-27T17:54:51.935Z,Anthropic,1,Claude Opus 5 (Max),1725,1725.3,arena-race,claude-opus-5-max
+2026-07-27T17:54:51.935Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1623,1623.1,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-27T17:54:51.935Z,SpaceXAI,3,Grok 4.5,1550,1550.4,arena-race,grok-4.5
+2026-07-27T17:54:51.935Z,Meta,4,Muse Spark 1.1,1537,1537.3,arena-race,muse-spark-1.1
+2026-07-27T17:54:51.935Z,Google DeepMind,5,Gemini 3.6 Flash,1527,1526.7,arena-race,gemini-3.6-flash
+2026-07-27T18:10:24.089Z,Anthropic,1,Claude Opus 5 (Max),1725,1725.3,arena-race,claude-opus-5-max
+2026-07-27T18:10:24.089Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1623,1623.1,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-27T18:10:24.089Z,SpaceXAI,3,Grok 4.5,1550,1550.4,arena-race,grok-4.5
+2026-07-27T18:10:24.089Z,Meta,4,Muse Spark 1.1,1537,1537.3,arena-race,muse-spark-1.1
+2026-07-27T18:10:24.089Z,Google DeepMind,5,Gemini 3.6 Flash,1527,1526.7,arena-race,gemini-3.6-flash
+2026-07-28T18:39:03.669Z,Anthropic,1,Claude Opus 5 (Max),1712,1711.9,arena-race,claude-opus-5-max
+2026-07-28T18:39:03.669Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1623,1623.3,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-28T18:39:03.669Z,SpaceXAI,3,Grok 4.5,1551,1550.5,arena-race,grok-4.5
+2026-07-28T18:39:03.669Z,Meta,4,Muse Spark 1.1,1536,1536.4,arena-race,muse-spark-1.1
+2026-07-28T18:39:03.669Z,Google DeepMind,5,Gemini 3.6 Flash,1528,1527.8,arena-race,gemini-3.6-flash
+2026-07-31T00:18:25.501Z,Anthropic,1,Claude Opus 5 (Max),1712,1711.9,arena-race,claude-opus-5-max
+2026-07-31T00:18:25.501Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1623,1623.3,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-31T00:18:25.501Z,SpaceXAI,3,Grok 4.5,1551,1550.5,arena-race,grok-4.5
+2026-07-31T00:18:25.501Z,Meta,4,Muse Spark 1.1,1536,1536.4,arena-race,muse-spark-1.1
+2026-07-31T00:18:25.501Z,Google DeepMind,5,Gemini 3.6 Flash,1528,1527.8,arena-race,gemini-3.6-flash
+2026-07-31T22:30:37.554Z,Anthropic,1,Claude Opus 5 (Max),1704,1703.7,arena-race,claude-opus-5-max
+2026-07-31T22:30:37.554Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1621,1620.7,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-07-31T22:30:37.554Z,SpaceXAI,3,Grok 4.5,1550,1550.4,arena-race,grok-4.5
+2026-07-31T22:30:37.554Z,Meta,4,Muse Spark 1.1,1535,1535.3,arena-race,muse-spark-1.1
+2026-07-31T22:30:37.554Z,Google DeepMind,5,Gemini 3.6 Flash,1532,1531.5,arena-race,gemini-3.6-flash
+2026-08-01T22:38:29.717Z,Anthropic,1,Claude Opus 5 (Max),1703,1702.9,arena-race,claude-opus-5-max
+2026-08-01T22:38:29.717Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1621,1621.1,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-01T22:38:29.717Z,SpaceXAI,3,Grok 4.5,1550,1549.8,arena-race,grok-4.5
+2026-08-01T22:38:29.717Z,Meta,4,Muse Spark 1.1,1536,1535.9,arena-race,muse-spark-1.1
+2026-08-01T22:38:29.717Z,Google DeepMind,5,Gemini 3.6 Flash,1532,1532.2,arena-race,gemini-3.6-flash
+2026-08-01T22:40:10.545Z,Anthropic,1,Claude Opus 5 (Max),1705,1704.7,arena-race,claude-opus-5-max
+2026-08-01T22:40:10.545Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1620,1620.3,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-01T22:40:10.545Z,SpaceXAI,3,Grok 4.5,1549,1549.2,arena-race,grok-4.5
+2026-08-01T22:40:10.545Z,Meta,4,Muse Spark 1.1,1536,1535.9,arena-race,muse-spark-1.1
+2026-08-01T22:40:10.545Z,Google DeepMind,5,Gemini 3.6 Flash,1533,1532.5,arena-race,gemini-3.6-flash
+2026-08-03T02:18:48.225Z,Anthropic,1,Claude Opus 5 (Max),1705,1704.7,arena-race,claude-opus-5-max
+2026-08-03T02:18:48.225Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1620,1620.3,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-03T02:18:48.225Z,SpaceXAI,3,Grok 4.5,1549,1549.2,arena-race,grok-4.5
+2026-08-03T02:18:48.225Z,Meta,4,Muse Spark 1.1,1536,1535.9,arena-race,muse-spark-1.1
+2026-08-03T02:18:48.225Z,Google DeepMind,5,Gemini 3.6 Flash,1533,1532.5,arena-race,gemini-3.6-flash
+2026-08-07T00:25:31.666Z,Anthropic,1,Claude Opus 5 (Max),1686,1685.9,arena-race,claude-opus-5-max
+2026-08-07T00:25:31.666Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1620,1620,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-07T00:25:31.666Z,SpaceXAI,3,Grok 4.5,1552,1552.4,arena-race,grok-4.5
+2026-08-07T00:25:31.666Z,Meta,4,Muse Spark 1.2 (xHigh),1544,1544.1,arena-race,muse-spark-1.2 (xHigh)
+2026-08-07T00:25:31.666Z,Google DeepMind,5,Gemini 3.6 Flash,1536,1536.2,arena-race,gemini-3.6-flash
+2026-08-10T23:29:39.656Z,Anthropic,1,Claude Opus 5 (Max),1692,1691.8,arena-race,claude-opus-5-max
+2026-08-10T23:29:39.656Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1623,1622.9,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-10T23:29:39.656Z,SpaceXAI,3,Grok 4.5,1554,1553.8,arena-race,grok-4.5
+2026-08-10T23:29:39.656Z,Meta,4,Muse Spark 1.1,1538,1537.5,arena-race,muse-spark-1.1
+2026-08-10T23:29:39.656Z,Google DeepMind,5,Gemini 3.6 Flash,1536,1536.2,arena-race,gemini-3.6-flash
+2026-08-11T22:24:19.868Z,Anthropic,1,Claude Opus 5 (Max),1692,1692,arena-race,claude-opus-5-max
+2026-08-11T22:24:19.868Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1623,1622.9,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-11T22:24:19.868Z,SpaceXAI,3,Grok 4.5,1554,1553.6,arena-race,grok-4.5
+2026-08-11T22:24:19.868Z,Meta,4,Muse Spark 1.1,1537,1537.3,arena-race,muse-spark-1.1
+2026-08-11T22:24:19.868Z,Google DeepMind,5,Gemini 3.6 Flash,1537,1537,arena-race,gemini-3.6-flash
+2026-08-12T15:37:06.679Z,Anthropic,1,Claude Opus 5 (Max),1691,1691.3,arena-race,claude-opus-5-max
+2026-08-12T15:37:06.679Z,OpenAI,2,"GPT-5.6 Sol (xHigh, Codex Harness)",1622,1622.2,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-12T15:37:06.679Z,SpaceXAI,3,Grok 4.6 (High),1618,1617.9,arena-race,grok-4.6-high
+2026-08-12T15:37:06.679Z,Meta,4,Muse Spark 1.1,1539,1538.6,arena-race,muse-spark-1.1
+2026-08-12T15:37:06.679Z,Google DeepMind,5,Gemini 3.6 Flash,1538,1537.5,arena-race,gemini-3.6-flash
+2026-08-13T04:04:00.530Z,Anthropic,1,Claude Opus 5 (Max),1691,1691.3,arena-race,claude-opus-5-max
+2026-08-13T04:04:00.530Z,SpaceXAI,2,Grok 4.6 (High),1630,1630.3,arena-race,grok-4.6-high
+2026-08-13T04:04:00.530Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1622,1622.4,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-13T04:04:00.530Z,Meta,4,Muse Spark 1.1,1538,1538.4,arena-race,muse-spark-1.1
+2026-08-13T04:04:00.530Z,Google DeepMind,5,Gemini 3.6 Flash (High),1538,1537.7,arena-race,gemini-3.6-flash-high
+2026-08-15T03:00:45.246Z,Anthropic,1,Claude Opus 5 (Max),1692,1691.5,arena-race,claude-opus-5-max
+2026-08-15T03:00:45.246Z,SpaceXAI,2,Grok 4.6 (High),1631,1631.1,arena-race,grok-4.6-high
+2026-08-15T03:00:45.246Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1622,1621.6,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-15T03:00:45.246Z,Google DeepMind,4,Gemini 3.7 Flash (High),1588,1587.5,arena-race,gemini-3.7-flash-high
+2026-08-15T03:00:45.246Z,Meta,5,Muse Spark 1.1,1538,1537.7,arena-race,muse-spark-1.1
+2026-08-19T19:47:59.730Z,Anthropic,1,Claude Opus 5 (Max),1691,1690.9,arena-race,claude-opus-5-max
+2026-08-19T19:47:59.730Z,SpaceXAI,2,Grok 4.6 (High),1629,1629.1,arena-race,grok-4.6-high
+2026-08-19T19:47:59.730Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1619,1619.1,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-19T19:47:59.730Z,Google DeepMind,4,Gemini 3.7 Flash (High),1588,1587.9,arena-race,gemini-3.7-flash-high
+2026-08-19T19:47:59.730Z,Meta,5,Muse Spark 1.1,1539,1538.7,arena-race,muse-spark-1.1
+2026-08-22T01:12:38.677Z,Anthropic,1,Claude Opus 5 (Max),1691,1690.5,arena-race,claude-opus-5-max
+2026-08-22T01:12:38.677Z,SpaceXAI,2,Grok 4.6 (High),1629,1628.9,arena-race,grok-4.6-high
+2026-08-22T01:12:38.677Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1619,1618.8,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-22T01:12:38.677Z,Google DeepMind,4,Gemini 3.7 Flash (High),1588,1587.7,arena-race,gemini-3.7-flash-high
+2026-08-22T01:12:38.677Z,Meta,5,Muse Spark 1.1,1539,1539,arena-race,muse-spark-1.1
+2026-08-22T01:35:13.029Z,Anthropic,1,Claude Opus 5 (Max),1691,1690.6,arena-race,claude-opus-5-max
+2026-08-22T01:35:13.029Z,SpaceXAI,2,Grok 4.6 (High),1629,1628.8,arena-race,grok-4.6-high
+2026-08-22T01:35:13.029Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1619,1618.7,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-22T01:35:13.029Z,Google DeepMind,4,Gemini 3.7 Flash (High),1587,1587,arena-race,gemini-3.7-flash-high
+2026-08-22T01:35:13.029Z,Meta,5,Muse Spark 1.1,1539,1539,arena-race,muse-spark-1.1
+2026-08-31T01:42:50.310Z,Anthropic,1,Claude Opus 5 (Max),1688,1688.3,arena-race,claude-opus-5-max
+2026-08-31T01:42:50.310Z,SpaceXAI,2,Grok 4.6 (High),1629,1629,arena-race,grok-4.6-high
+2026-08-31T01:42:50.310Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1616,1616.2,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-08-31T01:42:50.310Z,Google DeepMind,4,Gemini 3.7 Flash (High),1587,1586.5,arena-race,gemini-3.7-flash-high
+2026-08-31T01:42:50.310Z,Meta,5,Muse Spark 1.1,1540,1539.6,arena-race,muse-spark-1.1
+2026-09-02T02:21:42.238Z,Anthropic,1,Claude Opus 5 (Max),1688,1687.9,arena-race,claude-opus-5-max
+2026-09-02T02:21:42.238Z,SpaceXAI,2,Grok 4.6 (High),1629,1629,arena-race,grok-4.6-high
+2026-09-02T02:21:42.238Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1617,1616.5,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-09-02T02:21:42.238Z,Google DeepMind,4,Gemini 3.7 Flash (High),1587,1586.6,arena-race,gemini-3.7-flash-high
+2026-09-02T02:21:42.238Z,Meta,5,Muse Spark 1.1,1540,1539.7,arena-race,muse-spark-1.1
+2026-09-02T04:09:37.315Z,Anthropic,1,Claude Opus 5 (Max),1687,1686.9,arena-race,claude-opus-5-max
+2026-09-02T04:09:37.315Z,SpaceXAI,2,Grok 4.6 (High),1629,1628.9,arena-race,grok-4.6-high
+2026-09-02T04:09:37.315Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1617,1616.5,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-09-02T04:09:37.315Z,Google DeepMind,4,Gemini 3.7 Flash (High),1587,1586.5,arena-race,gemini-3.7-flash-high
+2026-09-02T04:09:37.315Z,Meta,5,Muse Spark 1.1,1540,1539.7,arena-race,muse-spark-1.1
+2026-09-02T16:50:17.943Z,Anthropic,1,Claude Fable 5.1 (Max),1765,1765.4,arena-race,claude-fable-5.1-max
+2026-09-02T16:50:17.943Z,SpaceXAI,2,Grok 4.6 (High),1629,1629.1,arena-race,grok-4.6-high
+2026-09-02T16:50:17.943Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1616,1616.4,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-09-02T16:50:17.943Z,Google DeepMind,4,Gemini 3.7 Flash (High),1587,1586.6,arena-race,gemini-3.7-flash-high
+2026-09-02T16:50:17.943Z,Meta,5,Muse Spark 1.1,1540,1539.8,arena-race,muse-spark-1.1
+2026-09-02T16:55:13.106Z,Anthropic,1,Claude Fable 5.1 (Max),1765,1765.4,arena-race,claude-fable-5.1-max
+2026-09-02T16:55:13.106Z,SpaceXAI,2,Grok 4.6 (High),1629,1629.1,arena-race,grok-4.6-high
+2026-09-02T16:55:13.106Z,OpenAI,3,"GPT-5.6 Sol (xHigh, Codex Harness)",1616,1616.4,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-09-02T16:55:13.106Z,Google DeepMind,4,Gemini 3.7 Flash (High),1587,1586.6,arena-race,gemini-3.7-flash-high
+2026-09-02T16:55:13.106Z,Meta,5,Muse Spark 1.1,1540,1539.8,arena-race,muse-spark-1.1
+2026-09-04T20:24:01.345Z,Anthropic,1,Claude Fable 5.1 (Max),1763,1762.6,arena-race,claude-fable-5.1-max
+2026-09-04T20:24:01.345Z,SpaceXAI,2,Grok 4.6 (High),1625,1625,arena-race,grok-4.6-high
+2026-09-04T20:24:01.345Z,Meta,3,Muse Spark 1.3 (xHigh),1618,1618.4,arena-race,muse-spark-1.3 (xHigh)
+2026-09-04T20:24:01.345Z,OpenAI,4,"GPT-5.6 Sol (xHigh, Codex Harness)",1618,1617.7,arena-race,gpt-5.6-sol-xhigh (codex-harness)
+2026-09-04T20:24:01.345Z,Google DeepMind,5,Gemini 3.7 Flash (High),1587,1587,arena-race,gemini-3.7-flash-high
+2026-09-05T17:01:36.924Z,OpenAI,1,GPT-6 Astra (Max),1797,1797,arena-race,gpt-6-astra-max
+2026-09-05T17:01:36.924Z,Anthropic,2,Claude Fable 5.1 (Max),1762,1762.2,arena-race,claude-fable-5.1-max
+2026-09-05T17:01:36.924Z,SpaceXAI,3,Grok 4.6 (High),1625,1624.9,arena-race,grok-4.6-high
+2026-09-05T17:01:36.924Z,Meta,4,Muse Spark 1.3 (xHigh),1623,1622.5,arena-race,muse-spark-1.3 (xHigh)
+2026-09-05T17:01:36.924Z,Google DeepMind,5,Gemini 3.7 Flash (High),1587,1586.9,arena-race,gemini-3.7-flash-high
+2026-09-08T22:32:25.863Z,OpenAI,1,GPT-6 Astra (Max),1796,1796.2,arena-race,gpt-6-astra-max
+2026-09-08T22:32:25.863Z,Anthropic,2,Claude Fable 5.1 (Max),1764,1764,arena-race,claude-fable-5.1-max
+2026-09-08T22:32:25.863Z,Meta,3,Muse Spark 1.3 (xHigh),1625,1625.1,arena-race,muse-spark-1.3 (xHigh)
+2026-09-08T22:32:25.863Z,SpaceXAI,4,Grok 4.6 (High),1624,1623.5,arena-race,grok-4.6-high
+2026-09-08T22:32:25.863Z,Google DeepMind,5,Gemini 3.7 Flash (High),1587,1587,arena-race,gemini-3.7-flash-high
+2026-09-08T22:47:59.397Z,OpenAI,1,GPT-6 Astra (Max),1796,1796.2,arena-race,gpt-6-astra-max
+2026-09-08T22:47:59.397Z,Anthropic,2,Claude Fable 5.1 (Max),1764,1764,arena-race,claude-fable-5.1-max
+2026-09-08T22:47:59.397Z,Meta,3,Muse Spark 1.3 (Max),1650,1650,arena-race,muse-spark-1.3-max
+2026-09-08T22:47:59.397Z,SpaceXAI,4,Grok 4.6 (High),1624,1623.5,arena-race,grok-4.6-high
+2026-09-08T22:47:59.397Z,Google DeepMind,5,Gemini 3.7 Flash (High),1587,1587,arena-race,gemini-3.7-flash-high
+2026-09-11T21:48:08.784Z,OpenAI,1,GPT-6 Astra (Max),1800,1800.3,arena-race,gpt-6-astra-max
+2026-09-11T21:48:08.784Z,Anthropic,2,Claude Fable 5.1 (Max),1758,1758,arena-race,claude-fable-5.1-max
+2026-09-11T21:48:08.784Z,Meta,3,Muse Spark 1.3 (Max),1652,1651.9,arena-race,muse-spark-1.3-max
+2026-09-11T21:48:08.784Z,SpaceXAI,4,Grok 4.6 (High),1618,1617.6,arena-race,grok-4.6-high
+2026-09-11T21:48:08.784Z,Google DeepMind,5,Gemini 3.7 Flash (High),1587,1587.3,arena-race,gemini-3.7-flash-high
+2026-09-22T18:46:32.823Z,OpenAI,1,GPT-6 Astra (Max),1793,1793.2,arena-race,gpt-6-astra-max
+2026-09-22T18:46:32.823Z,Anthropic,2,Claude Fable 5.1 (Max),1755,1754.9,arena-race,claude-fable-5.1-max
+2026-09-22T18:46:32.823Z,Meta,3,Muse Spark 1.3 (Max),1657,1656.7,arena-race,muse-spark-1.3-max
+2026-09-22T18:46:32.823Z,SpaceXAI,4,Grok 4.7 (xHigh),1633,1632.5,arena-race,grok-4.7-xhigh
+2026-09-22T18:46:32.823Z,Google DeepMind,5,Gemini 3.7 Flash (High),1595,1595,arena-race,gemini-3.7-flash-high
+2026-09-23T16:43:58.772Z,OpenAI,1,GPT-6 Astra (Max),1793,1793.1,arena-race,gpt-6-astra-max
+2026-09-23T16:43:58.772Z,Anthropic,2,Claude Fable 5.1 (Max),1753,1752.8,arena-race,claude-fable-5.1-max
+2026-09-23T16:43:58.772Z,Meta,3,Muse Spark 1.3 (Max),1657,1657.2,arena-race,muse-spark-1.3-max
+2026-09-23T16:43:58.772Z,SpaceXAI,4,Grok 4.7 (xHigh),1626,1625.6,arena-race,grok-4.7-xhigh
+2026-09-23T16:43:58.772Z,Google DeepMind,5,Gemini 3.7 Flash (High),1596,1595.7,arena-race,gemini-3.7-flash-high
+2026-09-24T02:24:24.281Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1818.4,arena-race,claude-opus-5.5-max
+2026-09-24T02:24:24.281Z,OpenAI,2,GPT-6 Astra (Max),1792,1792.2,arena-race,gpt-6-astra-max
+2026-09-24T02:24:24.281Z,Meta,3,Muse Spark 1.3 (Max),1658,1658.2,arena-race,muse-spark-1.3-max
+2026-09-24T02:24:24.281Z,SpaceXAI,4,Grok 4.7 (xHigh),1632,1632.3,arena-race,grok-4.7-xhigh
+2026-09-24T02:24:24.281Z,Google DeepMind,5,Gemini 3.7 Flash (High),1595,1594.6,arena-race,gemini-3.7-flash-high
+2026-09-24T17:11:42.326Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1818.4,arena-race,claude-opus-5.5-max
+2026-09-24T17:11:42.326Z,OpenAI,2,GPT-6 Astra (Max),1792,1792.2,arena-race,gpt-6-astra-max
+2026-09-24T17:11:42.326Z,Meta,3,Muse Spark 1.3 (Max),1658,1658.2,arena-race,muse-spark-1.3-max
+2026-09-24T17:11:42.326Z,SpaceXAI,4,Grok 4.7 (xHigh),1632,1632.3,arena-race,grok-4.7-xhigh
+2026-09-24T17:11:42.326Z,Google DeepMind,5,Gemini 3.7 Flash (High),1595,1594.6,arena-race,gemini-3.7-flash-high
+2026-09-24T18:13:34.543Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1818.4,arena-race,claude-opus-5.5-max
+2026-09-24T18:13:34.543Z,OpenAI,2,GPT-6 Astra (Max),1792,1792.2,arena-race,gpt-6-astra-max
+2026-09-24T18:13:34.543Z,Meta,3,Muse Spark 1.3 (Max),1658,1658.2,arena-race,muse-spark-1.3-max
+2026-09-24T18:13:34.543Z,SpaceXAI,4,Grok 4.7 (xHigh),1632,1632.3,arena-race,grok-4.7-xhigh
+2026-09-24T18:13:34.543Z,Google DeepMind,5,Gemini 3.7 Flash (High),1595,1594.6,arena-race,gemini-3.7-flash-high
+2026-09-24T18:28:42.085Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1818.4,arena-race,claude-opus-5.5-max
+2026-09-24T18:28:42.085Z,OpenAI,2,GPT-6 Astra (Max),1792,1792.2,arena-race,gpt-6-astra-max
+2026-09-24T18:28:42.085Z,Meta,3,Muse Spark 1.3 (Max),1658,1658.2,arena-race,muse-spark-1.3-max
+2026-09-24T18:28:42.085Z,SpaceXAI,4,Grok 4.7 (xHigh),1632,1632.3,arena-race,grok-4.7-xhigh
+2026-09-24T18:28:42.085Z,Google DeepMind,5,Gemini 3.7 Flash (High),1595,1594.6,arena-race,gemini-3.7-flash-high
+2026-09-25T19:40:35.285Z,Anthropic,1,Claude Opus 5.5 (Max),1827,1826.7,arena-race,claude-opus-5.5-max
+2026-09-25T19:40:35.285Z,OpenAI,2,GPT-6 Astra (Max),1792,1791.7,arena-race,gpt-6-astra-max
+2026-09-25T19:40:35.285Z,Meta,3,Muse Spark 1.3 (Max),1656,1655.5,arena-race,muse-spark-1.3-max
+2026-09-25T19:40:35.285Z,SpaceXAI,4,Grok 4.7 (xHigh),1629,1629.3,arena-race,grok-4.7-xhigh
+2026-09-25T19:40:35.285Z,Google DeepMind,5,Gemini 3.7 Flash (High),1593,1593.3,arena-race,gemini-3.7-flash-high
+2026-09-29T17:03:43.550Z,Anthropic,1,Claude Opus 5.5 (Max),1820,1820.3,arena-race,claude-opus-5.5-max
+2026-09-29T17:03:43.550Z,OpenAI,2,GPT-6 Astra (Max),1792,1792,arena-race,gpt-6-astra-max
+2026-09-29T17:03:43.550Z,Meta,3,Muse Spark 1.3 (Max),1655,1654.7,arena-race,muse-spark-1.3-max
+2026-09-29T17:03:43.550Z,SpaceXAI,4,Grok 4.7 (xHigh),1636,1636.3,arena-race,grok-4.7-xhigh
+2026-09-29T17:03:43.550Z,Google DeepMind,5,Gemini 3.7 Flash (High),1593,1593,arena-race,gemini-3.7-flash-high
+2026-09-30T16:13:39.196Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1817.8,arena-race,claude-opus-5.5-max
+2026-09-30T16:13:39.196Z,OpenAI,2,GPT-6 Astra (Max),1789,1789.1,arena-race,gpt-6-astra-max
+2026-09-30T16:13:39.196Z,Meta,3,Muse Spark 1.3 (Max),1655,1655.4,arena-race,muse-spark-1.3-max
+2026-09-30T16:13:39.196Z,SpaceXAI,4,Grok 4.7 (xHigh),1636,1636.3,arena-race,grok-4.7-xhigh
+2026-09-30T16:13:39.196Z,Google DeepMind,5,Gemini 3.7 Flash (High),1592,1592.2,arena-race,gemini-3.7-flash-high
+2026-09-30T19:40:17.475Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1817.8,arena-race,claude-opus-5.5-max
+2026-09-30T19:40:17.475Z,OpenAI,2,GPT-6 Astra (Max),1789,1789.1,arena-race,gpt-6-astra-max
+2026-09-30T19:40:17.475Z,Meta,3,Muse Spark 1.3 (Max),1655,1655.4,arena-race,muse-spark-1.3-max
+2026-09-30T19:40:17.475Z,SpaceXAI,4,Grok 4.7 (xHigh),1636,1636.3,arena-race,grok-4.7-xhigh
+2026-09-30T19:40:17.475Z,Google DeepMind,5,Gemini 3.7 Flash (High),1592,1592.2,arena-race,gemini-3.7-flash-high
+2026-09-30T20:14:32.716Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1817.8,arena-race,claude-opus-5.5-max
+2026-09-30T20:14:32.716Z,OpenAI,2,GPT-6 Astra (Max),1789,1789.1,arena-race,gpt-6-astra-max
+2026-09-30T20:14:32.716Z,Google DeepMind,3,Gemini 4 Argon (High),1679,1679,arena-race,gemini-4-argon-high
+2026-09-30T20:14:32.716Z,Meta,4,Muse Spark 1.3 (Max),1655,1655.4,arena-race,muse-spark-1.3-max
+2026-09-30T20:14:32.716Z,SpaceXAI,5,Grok 4.7 (xHigh),1636,1636.3,arena-race,grok-4.7-xhigh
+2026-10-01T15:40:12.783Z,Anthropic,1,Claude Opus 5.5 (Max),1815,1815.4,arena-race,claude-opus-5.5-max
+2026-10-01T15:40:12.783Z,OpenAI,2,GPT-6 Astra (Max),1788,1787.7,arena-race,gpt-6-astra-max
+2026-10-01T15:40:12.783Z,Google DeepMind,3,Gemini 4 Argon (High),1680,1679.5,arena-race,gemini-4-argon-high
+2026-10-01T15:40:12.783Z,Meta,4,Muse Spark 1.3 (Max),1657,1656.6,arena-race,muse-spark-1.3-max
+2026-10-01T15:40:12.783Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1637.5,arena-race,grok-4.7-xhigh
+2026-10-07T05:23:26.724Z,Anthropic,1,Claude Opus 5.5 (Max),1814,1813.6,arena-race,claude-opus-5.5-max
+2026-10-07T05:23:26.724Z,OpenAI,2,GPT-6 Astra (Max),1788,1787.6,arena-race,gpt-6-astra-max
+2026-10-07T05:23:26.724Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1678.4,arena-race,gemini-4-argon-high
+2026-10-07T05:23:26.724Z,Meta,4,Muse Spark 1.3 (Max),1656,1656.1,arena-race,muse-spark-1.3-max
+2026-10-07T05:23:26.724Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1638,arena-race,grok-4.7-xhigh
+2026-10-08T15:42:51.664Z,Anthropic,1,Claude Opus 5.5 (Max),1813,1813,arena-race,claude-opus-5.5-max
+2026-10-08T15:42:51.664Z,OpenAI,2,GPT-6 Astra (Max),1786,1786.1,arena-race,gpt-6-astra-max
+2026-10-08T15:42:51.664Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1677.8,arena-race,gemini-4-argon-high
+2026-10-08T15:42:51.664Z,Meta,4,Muse Spark 1.3 (Max),1657,1656.9,arena-race,muse-spark-1.3-max
+2026-10-08T15:42:51.664Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1639.1,arena-race,grok-4.7-xhigh
+2026-10-13T18:35:25.537Z,Anthropic,1,Claude Opus 5.5 (Max),1811,1811.1,arena-race,claude-opus-5.5-max
+2026-10-13T18:35:25.537Z,OpenAI,2,GPT-6 Astra (Max),1780,1780.2,arena-race,gpt-6-astra-max
+2026-10-13T18:35:25.537Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1678,arena-race,gemini-4-argon-high
+2026-10-13T18:35:25.537Z,Meta,4,Muse Spark 1.3 (Max),1659,1658.5,arena-race,muse-spark-1.3-max
+2026-10-13T18:35:25.537Z,SpaceXAI,5,Grok 4.7 (xHigh),1640,1640.1,arena-race,grok-4.7-xhigh
+2026-10-16T13:07:30.786Z,Anthropic,1,Claude Opus 5.5 (Max),1808,1807.5,arena-race,claude-opus-5.5-max
+2026-10-16T13:07:30.786Z,OpenAI,2,GPT-6 Astra (Max),1778,1778,arena-race,gpt-6-astra-max
+2026-10-16T13:07:30.786Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1678.3,arena-race,Gemini 4 Argon (High)
+2026-10-16T13:07:30.786Z,Meta,4,Muse Spark 1.3 (Max),1658,1658.1,arena-race,Muse Spark 1.3 (Max)
+2026-10-16T13:07:30.786Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1639.1,arena-race,grok-4.7-xhigh
+2026-10-16T21:28:13.356Z,Anthropic,1,Claude Opus 5.5 (Max),1807,1807.3,arena-race,Claude Opus 5.5 (Max)
+2026-10-16T21:28:13.356Z,OpenAI,2,GPT-6 Astra (Max),1777,1777.2,arena-race,GPT-6 Astra (Max)
+2026-10-16T21:28:13.356Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1678.2,arena-race,Gemini 4 Argon (High)
+2026-10-16T21:28:13.356Z,Meta,4,Muse Spark 1.3 (Max),1658,1658.4,arena-race,Muse Spark 1.3 (Max)
+2026-10-16T21:28:13.356Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1638.7,arena-race,Grok 4.7 (xHigh)
+2026-10-18T17:44:52.056Z,Anthropic,1,Claude Opus 5.5 (Max),1806,1806.2,arena-race,Claude Opus 5.5 (Max)
+2026-10-18T17:44:52.056Z,OpenAI,2,GPT-6 Astra (Max),1776,1775.7,arena-race,GPT-6 Astra (Max)
+2026-10-18T17:44:52.056Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1678.1,arena-race,Gemini 4 Argon (High)
+2026-10-18T17:44:52.056Z,Meta,4,Muse Spark 1.3 (Max),1659,1659,arena-race,Muse Spark 1.3 (Max)
+2026-10-18T17:44:52.056Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1638.2,arena-race,Grok 4.7 (xHigh)
+2026-10-19T05:51:25.627Z,Anthropic,1,Claude Opus 5.5 (Max),1806,1806.2,arena-race,Claude Opus 5.5 (Max)
+2026-10-19T05:51:25.627Z,OpenAI,2,GPT-6 Astra (Max),1775,1775.2,arena-race,GPT-6 Astra (Max)
+2026-10-19T05:51:25.627Z,Google DeepMind,3,Gemini 4 Argon (High),1678,1677.9,arena-race,Gemini 4 Argon (High)
+2026-10-19T05:51:25.627Z,Meta,4,Muse Spark 1.3 (Max),1659,1659,arena-race,Muse Spark 1.3 (Max)
+2026-10-19T05:51:25.627Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1638.3,arena-race,Grok 4.7 (xHigh)
+2026-10-19T17:32:19.874Z,Anthropic,1,Claude Opus 5.5 (Max),1807,1807.3,arena-race,Claude Opus 5.5 (Max)
+2026-10-19T17:32:19.874Z,OpenAI,2,GPT-6 Astra (Max),1774,1773.8,arena-race,GPT-6 Astra (Max)
+2026-10-19T17:32:19.874Z,Meta,3,Muse Wonder Full (Max),1726,1726,arena-race,Muse Wonder Full (Max)
+2026-10-19T17:32:19.874Z,Google DeepMind,4,Gemini 4 Argon (High),1678,1678.3,arena-race,Gemini 4 Argon (High)
+2026-10-19T17:32:19.874Z,SpaceXAI,5,Grok 4.7 (xHigh),1637,1637,arena-race,Grok 4.7 (xHigh)
+2026-10-22T13:36:52.893Z,Anthropic,1,Claude Opus 5.5 (Max),1807,1806.9,arena-race,Claude Opus 5.5 (Max)
+2026-10-22T13:36:52.893Z,OpenAI,2,GPT-6 Astra (Max),1775,1774.7,arena-race,GPT-6 Astra (Max)
+2026-10-22T13:36:52.893Z,Meta,3,Muse Wonder Full (Max),1726,1725.9,arena-race,Muse Wonder Full (Max)
+2026-10-22T13:36:52.893Z,Google DeepMind,4,Gemini 4 Argon (High),1673,1672.7,arena-race,Gemini 4 Argon (High)
+2026-10-22T13:36:52.893Z,SpaceXAI,5,Grok 4.7 (xHigh),1637,1636.6,arena-race,Grok 4.7 (xHigh)
+2026-10-23T16:38:07.836Z,Anthropic,1,Claude Opus 5.5 (Max),1807,1806.9,arena-race,Claude Opus 5.5 (Max)
+2026-10-23T16:38:07.836Z,OpenAI,2,GPT-6 Astra (Max),1774,1774.3,arena-race,GPT-6 Astra (Max)
+2026-10-23T16:38:07.836Z,Meta,3,Muse Wonder Full (Max),1726,1725.9,arena-race,Muse Wonder Full (Max)
+2026-10-23T16:38:07.836Z,Google DeepMind,4,Gemini 4 Argon (High),1674,1674.2,arena-race,Gemini 4 Argon (High)
+2026-10-23T16:38:07.836Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1637.9,arena-race,Grok 4.7 (xHigh)
+2026-10-27T15:04:02.727Z,Anthropic,1,Claude Opus 5.5 (Max),1809,1808.7,arena-race,Claude Opus 5.5 (Max)
+2026-10-27T15:04:02.727Z,OpenAI,2,GPT-6 Astra (Max),1774,1773.5,arena-race,GPT-6 Astra (Max)
+2026-10-27T15:04:02.727Z,Meta,3,Muse Wonder Full (Max),1726,1726.1,arena-race,Muse Wonder Full (Max)
+2026-10-27T15:04:02.727Z,Google DeepMind,4,Gemini 4 Argon (High),1680,1679.9,arena-race,Gemini 4 Argon (High)
+2026-10-27T15:04:02.727Z,SpaceXAI,5,Grok 4.7 (xHigh),1637,1637.2,arena-race,Grok 4.7 (xHigh)
+2026-10-28T16:29:45.085Z,Anthropic,1,Claude Opus 5.5 (Max),1810,1809.8,arena-race,Claude Opus 5.5 (Max)
+2026-10-28T16:29:45.085Z,OpenAI,2,GPT-6 Astra (Max),1773,1773.4,arena-race,GPT-6 Astra (Max)
+2026-10-28T16:29:45.085Z,Google DeepMind,3,Gemini 4 Carbon (High),1768,1768.2,arena-race,Gemini 4 Carbon (High)
+2026-10-28T16:29:45.085Z,Meta,4,Muse Wonder Full (Max),1725,1725.3,arena-race,Muse Wonder Full (Max)
+2026-10-28T16:29:45.085Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1637.5,arena-race,Grok 4.7 (xHigh)
+2026-11-06T18:38:05.121Z,Anthropic,1,Claude Opus 5.5 (Max),1814,1814.3,arena-race,Claude Opus 5.5 (Max)
+2026-11-06T18:38:05.121Z,OpenAI,2,GPT-6 Astra (Max),1770,1769.8,arena-race,GPT-6 Astra (Max)
+2026-11-06T18:38:05.121Z,Google DeepMind,3,Gemini 4 Carbon (High),1767,1767.2,arena-race,Gemini 4 Carbon (High)
+2026-11-06T18:38:05.121Z,Meta,4,Muse Wonder Full (Max),1726,1726,arena-race,Muse Wonder Full (Max)
+2026-11-06T18:38:05.121Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1638.3,arena-race,Grok 4.7 (xHigh)
+2026-11-08T17:59:29.787Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1818.2,arena-race,Claude Opus 5.5 (Max)
+2026-11-08T17:59:29.787Z,Google DeepMind,2,Gemini 4 Carbon (High),1768,1768.1,arena-race,Gemini 4 Carbon (High)
+2026-11-08T17:59:29.787Z,OpenAI,3,GPT-6 Astra (Max),1767,1766.9,arena-race,GPT-6 Astra (Max)
+2026-11-08T17:59:29.787Z,Meta,4,Muse Wonder Full (Max),1724,1723.7,arena-race,Muse Wonder Full (Max)
+2026-11-08T17:59:29.787Z,SpaceXAI,5,Grok 4.7 (xHigh),1640,1639.7,arena-race,Grok 4.7 (xHigh)
+2026-11-09T18:16:15.246Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1817.7,arena-race,Claude Opus 5.5 (Max)
+2026-11-09T18:16:15.246Z,Google DeepMind,2,Gemini 4 Carbon (High),1768,1768,arena-race,Gemini 4 Carbon (High)
+2026-11-09T18:16:15.246Z,OpenAI,3,GPT-6 Astra (Max),1767,1766.8,arena-race,GPT-6 Astra (Max)
+2026-11-09T18:16:15.246Z,Meta,4,Muse Wonder Full (Max),1724,1723.9,arena-race,Muse Wonder Full (Max)
+2026-11-09T18:16:15.246Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1639.4,arena-race,Grok 4.7 (xHigh)
+2026-11-11T01:09:35.878Z,Anthropic,1,Claude Fable 5.2 (xHigh),1836,1835.8,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-11T01:09:35.878Z,Google DeepMind,2,Gemini 4 Carbon (High),1768,1768.2,arena-race,Gemini 4 Carbon (High)
+2026-11-11T01:09:35.878Z,OpenAI,3,GPT-6 Astra (Max),1764,1764.4,arena-race,GPT-6 Astra (Max)
+2026-11-11T01:09:35.878Z,Meta,4,Muse Wonder Full (Max),1723,1723.4,arena-race,Muse Wonder Full (Max)
+2026-11-11T01:09:35.878Z,SpaceXAI,5,Grok 4.7 (xHigh),1641,1641,arena-race,Grok 4.7 (xHigh)
+2026-11-12T05:54:08.746Z,Anthropic,1,Claude Fable 5.2 (xHigh),1838,1837.8,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-12T05:54:08.746Z,Google DeepMind,2,Gemini 4 Carbon (High),1768,1768.2,arena-race,Gemini 4 Carbon (High)
+2026-11-12T05:54:08.746Z,OpenAI,3,GPT-6 Astra (Max),1764,1763.8,arena-race,GPT-6 Astra (Max)
+2026-11-12T05:54:08.746Z,Meta,4,Muse Wonder Full (Max),1724,1723.5,arena-race,Muse Wonder Full (Max)
+2026-11-12T05:54:08.746Z,SpaceXAI,5,Grok 4.7 (xHigh),1641,1640.7,arena-race,Grok 4.7 (xHigh)
+2026-11-16T02:07:15.916Z,Anthropic,1,Claude Fable 5.2 (xHigh),1826,1826,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-16T02:07:15.916Z,Google DeepMind,2,Gemini 4 Carbon (High),1768,1768.3,arena-race,Gemini 4 Carbon (High)
+2026-11-16T02:07:15.916Z,OpenAI,3,GPT-6 Astra (Max),1763,1762.9,arena-race,GPT-6 Astra (Max)
+2026-11-16T02:07:15.916Z,Meta,4,Muse Wonder Full (Max),1724,1723.9,arena-race,Muse Wonder Full (Max)
+2026-11-16T02:07:15.916Z,SpaceXAI,5,Grok 4.7 (xHigh),1640,1640.1,arena-race,Grok 4.7 (xHigh)
+2026-11-18T16:09:00.707Z,Anthropic,1,Claude Fable 5.2 (xHigh),1824,1823.8,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-18T16:09:00.707Z,OpenAI,2,GPT-6.2 Astra (Max),1781,1780.6,arena-race,GPT-6.2 Astra (Max)
+2026-11-18T16:09:00.707Z,Google DeepMind,3,Gemini 4 Carbon (High),1769,1768.5,arena-race,Gemini 4 Carbon (High)
+2026-11-18T16:09:00.707Z,Meta,4,Muse Wonder Full (Max),1723,1723.2,arena-race,Muse Wonder Full (Max)
+2026-11-18T16:09:00.707Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1639,arena-race,Grok 4.7 (xHigh)
+2026-11-20T02:36:51.165Z,Anthropic,1,Claude Fable 5.2 (xHigh),1823,1823.4,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-20T02:36:51.165Z,Google DeepMind,2,Gemini 4 Carbon (High),1769,1768.8,arena-race,Gemini 4 Carbon (High)
+2026-11-20T02:36:51.165Z,OpenAI,3,GPT-6 Astra (Max),1763,1763.1,arena-race,GPT-6 Astra (Max)
+2026-11-20T02:36:51.165Z,Meta,4,Muse Wonder Full (Max),1723,1723.2,arena-race,Muse Wonder Full (Max)
+2026-11-20T02:36:51.165Z,SpaceXAI,5,Grok 4.7 (xHigh),1638,1638,arena-race,Grok 4.7 (xHigh)
+2026-11-20T23:09:32.307Z,Anthropic,1,Claude Fable 5.2 (xHigh),1824,1823.6,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-20T23:09:32.307Z,Google DeepMind,2,Gemini 4 Carbon (High),1769,1768.7,arena-race,Gemini 4 Carbon (High)
+2026-11-20T23:09:32.307Z,OpenAI,3,GPT-6.2 Astra (Max),1766,1766.2,arena-race,GPT-6.2 Astra (Max)
+2026-11-20T23:09:32.307Z,Meta,4,Muse Wonder Full (Max),1723,1722.6,arena-race,Muse Wonder Full (Max)
+2026-11-20T23:09:32.307Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1638.9,arena-race,Grok 4.7 (xHigh)
+2026-11-22T19:42:16.410Z,Anthropic,1,Claude Fable 5.2 (xHigh),1822,1822.1,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-22T19:42:16.410Z,Google DeepMind,2,Gemini 4 Carbon (High),1769,1768.9,arena-race,Gemini 4 Carbon (High)
+2026-11-22T19:42:16.410Z,OpenAI,3,GPT-6 Astra (Max),1764,1764.3,arena-race,GPT-6 Astra (Max)
+2026-11-22T19:42:16.410Z,Meta,4,Muse Wonder Full (Max),1723,1723.1,arena-race,Muse Wonder Full (Max)
+2026-11-22T19:42:16.410Z,SpaceXAI,5,Grok 4.7 (xHigh),1640,1639.5,arena-race,Grok 4.7 (xHigh)
+2026-11-23T18:56:09.725Z,Anthropic,1,Claude Fable 5.2 (xHigh),1822,1821.7,arena-race,Claude Fable 5.2 (xHigh)
+2026-11-23T18:56:09.725Z,Google DeepMind,2,Gemini 4 Carbon (High),1769,1769,arena-race,Gemini 4 Carbon (High)
+2026-11-23T18:56:09.725Z,OpenAI,3,GPT-6 Astra (Max),1764,1763.6,arena-race,GPT-6 Astra (Max)
+2026-11-23T18:56:09.725Z,Meta,4,Muse Wonder Full (Max),1724,1723.5,arena-race,Muse Wonder Full (Max)
+2026-11-23T18:56:09.725Z,SpaceXAI,5,Grok 4.7 (xHigh),1639,1639,arena-race,Grok 4.7 (xHigh)
+2026-12-02T16:07:52.483Z,Anthropic,1,Claude Fable 5.2 (xHigh),1819,1819.2,arena-race,Claude Fable 5.2 (xHigh)
+2026-12-02T16:07:52.483Z,OpenAI,2,GPT-6.2 Astra (Max),1769,1768.6,arena-race,GPT-6.2 Astra (Max)
+2026-12-02T16:07:52.483Z,Google DeepMind,3,Gemini 4 Carbon (High),1761,1760.9,arena-race,Gemini 4 Carbon (High)
+2026-12-02T16:07:52.483Z,Meta,4,Muse Wonder Full (Max),1724,1723.8,arena-race,Muse Wonder Full (Max)
+2026-12-02T16:07:52.483Z,SpaceXAI,5,Grok 4.7 (xHigh),1641,1641,arena-race,Grok 4.7 (xHigh)
+2026-12-03T02:06:57.013Z,Anthropic,1,Claude Opus 5.5 (Max),1817,1817.4,arena-race,Claude Opus 5.5 (Max)
+2026-12-03T02:06:57.013Z,OpenAI,2,GPT-6.2 Astra (Max),1770,1769.8,arena-race,GPT-6.2 Astra (Max)
+2026-12-03T02:06:57.013Z,Google DeepMind,3,Gemini 4 Carbon (High),1760,1759.7,arena-race,Gemini 4 Carbon (High)
+2026-12-03T02:06:57.013Z,Meta,4,Muse Wonder Full (Max),1725,1724.8,arena-race,Muse Wonder Full (Max)
+2026-12-03T02:06:57.013Z,SpaceXAI,5,Grok 4.7 (xHigh),1640,1640.4,arena-race,Grok 4.7 (xHigh)
+2026-12-04T17:34:33.457Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1817.9,arena-race,Claude Opus 5.5 (Max)
+2026-12-04T17:34:33.457Z,OpenAI,2,GPT-6.2 Astra (Max),1771,1771.3,arena-race,GPT-6.2 Astra (Max)
+2026-12-04T17:34:33.457Z,Google DeepMind,3,Gemini 4 Carbon (High),1759,1759.2,arena-race,Gemini 4 Carbon (High)
+2026-12-04T17:34:33.457Z,Meta,4,Muse Wonder Full (Max),1724,1723.5,arena-race,Muse Wonder Full (Max)
+2026-12-04T17:34:33.457Z,SpaceXAI,5,Grok 4.7 (xHigh),1641,1640.7,arena-race,Grok 4.7 (xHigh)
+2026-12-07T08:00:00.000Z,Anthropic,1,Claude Opus 5.5 (Max),1818,1817.9,arena-race,Claude Opus 5.5 (Max)
+2026-12-07T08:00:00.000Z,OpenAI,2,GPT-6.2 Astra (Max),1771,1771.3,arena-race,GPT-6.2 Astra (Max)
+2026-12-07T08:00:00.000Z,Google DeepMind,3,Gemini 4 Carbon (High),1759,1759.2,arena-race,Gemini 4 Carbon (High)
+2026-12-07T08:00:00.000Z,Meta,4,Muse Wonder Full (Max),1724,1723.5,arena-race,Muse Wonder Full (Max)
+2026-12-07T08:00:00.000Z,SpaceXAI,5,Grok 4.7 (xHigh),1641,1640.7,arena-race,Grok 4.7 (xHigh)
+2026-12-08,Anthropic,1,Claude Fable 5.2 (xHigh),1817,1817.229804835113,arena-archive,Claude Fable 5.2 (xHigh)
+2026-12-08,OpenAI,2,GPT-6.2 Astra (Max),1769,1769.3399857908898,arena-archive,GPT-6.2 Astra (Max)
+2026-12-08,Google DeepMind,3,Gemini 4 Neon (xHigh),1759,1758.856285636589,arena-archive,Gemini 4 Neon (xHigh)
+2026-12-08,Meta,4,Muse Wonder Full (Max),1723,1723.190517192673,arena-archive,Muse Wonder Full (Max)
+2026-12-08,SpaceXAI,5,Grok 4.7 (xHigh),1640,1639.7356736573865,arena-archive,Grok 4.7 (xHigh)
+2026-12-10,Anthropic,1,Claude Opus 5.5 (Max),1817,1817.3623296783314,arena-archive,Claude Opus 5.5 (Max)
+2026-12-10,OpenAI,2,GPT-6.2 Astra (Max),1772,1772.242950648959,arena-archive,GPT-6.2 Astra (Max)
+2026-12-10,Google DeepMind,3,Gemini 4 Neon (xHigh),1761,1761.012838847995,arena-archive,Gemini 4 Neon (xHigh)
+2026-12-10,Meta,4,Muse Wonder Full (Max),1723,1722.5910485691238,arena-archive,Muse Wonder Full (Max)
+2026-12-10,SpaceXAI,5,Grok 4.7 (xHigh),1640,1640.1594772450867,arena-archive,Grok 4.7 (xHigh)
+2026-12-11,OpenAI,1,GPT-6.3 Astra (Max),1829,1829,arena-autoeval,GPT-6.3 Astra (Max)
+2026-12-11,Anthropic,2,Claude Opus 5.5 (Max),1817,1817.3623296783314,arena-autoeval,Claude Opus 5.5 (Max)
+2026-12-11,Google DeepMind,3,Gemini 4 Neon (xHigh),1761,1761.012838847995,arena-autoeval,Gemini 4 Neon (xHigh)
+2026-12-11,Meta,4,Muse Wonder Full (Max),1723,1722.5910485691238,arena-autoeval,Muse Wonder Full (Max)
+2026-12-11,SpaceXAI,5,Grok 4.7 (xHigh),1640,1640.1594772450867,arena-autoeval,Grok 4.7 (xHigh)
+2026-12-13,OpenAI,1,GPT-6.3 Astra (Max),1951,1951,arena-live,GPT-6.3 Astra (Max)
+2026-12-13,Anthropic,2,Claude Opus 5.5 (Max),1818,1818,arena-live,Claude Opus 5.5 (Max)
+2026-12-13,Google DeepMind,3,Gemini 4 Carbon (High),1759,1759,arena-live,Gemini 4 Carbon (High)
+2026-12-13,Meta,4,Muse Wonder Full (Max),1722,1722,arena-live,Muse Wonder Full (Max)
+2026-12-13,SpaceXAI,5,Grok 4.7 (xHigh),1640,1640,arena-live,Grok 4.7 (xHigh)

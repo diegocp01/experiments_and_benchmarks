@@ -1,0 +1,488 @@
+[
+  {
+    "date": "2026-01-29",
+    "time": "2026-01-29T22:21:19.310Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.2 (High)",
+        "score": 1471,
+        "rating": 1470.5,
+        "rawModel": "gpt-5.2-high",
+        "rank": 2
+      },
+      "meta": null,
+      "google": {
+        "model": "Gemini 3 Pro",
+        "score": 1454,
+        "rating": 1454.2,
+        "rawModel": "gemini-3-pro",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.1 Fast Reasoning",
+        "score": 1236,
+        "rating": 1235.6,
+        "rawModel": "grok-4-1-fast-reasoning",
+        "rank": 4
+      },
+      "anthropic": {
+        "model": "Claude Opus 4.5 (Thinking 32K)",
+        "score": 1497,
+        "rating": 1497,
+        "rawModel": "claude-opus-4-5-20251101-thinking-32k",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-02-26",
+    "time": "2026-02-26T19:12:32.312Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.2 (High)",
+        "score": 1471,
+        "rating": 1470.8,
+        "rawModel": "gpt-5.2-high",
+        "rank": 2
+      },
+      "meta": null,
+      "google": {
+        "model": "Gemini 3.1 Pro Preview",
+        "score": 1461,
+        "rating": 1460.6,
+        "rawModel": "gemini-3.1-pro-preview",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.1 Fast Reasoning",
+        "score": 1235,
+        "rating": 1234.8,
+        "rawModel": "grok-4-1-fast-reasoning",
+        "rank": 4
+      },
+      "anthropic": {
+        "model": "Claude Opus 4.6",
+        "score": 1561,
+        "rating": 1560.5,
+        "rawModel": "claude-opus-4-6",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-03-26",
+    "time": "2026-03-26T18:53:30.521Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.4 (High, Codex Harness)",
+        "score": 1457,
+        "rating": 1456.7,
+        "rawModel": "gpt-5.4-high (codex-harness)",
+        "rank": 2
+      },
+      "meta": null,
+      "google": {
+        "model": "Gemini 3.1 Pro Preview",
+        "score": 1455,
+        "rating": 1455,
+        "rawModel": "gemini-3.1-pro-preview",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.20 Beta 0309 Reasoning",
+        "score": 1378,
+        "rating": 1377.6,
+        "rawModel": "grok-4.20-beta-0309-reasoning",
+        "rank": 4
+      },
+      "anthropic": {
+        "model": "Claude Opus 4.6",
+        "score": 1549,
+        "rating": 1549.1,
+        "rawModel": "claude-opus-4-6",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-04-28",
+    "time": "2026-04-28T16:25:30.210Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.5 (High, Codex Harness)",
+        "score": 1501,
+        "rating": 1500.5,
+        "rawModel": "gpt-5.5-high (codex-harness)",
+        "rank": 3
+      },
+      "meta": {
+        "model": "Muse Spark",
+        "score": 1511,
+        "rating": 1510.5,
+        "rawModel": "muse-spark",
+        "rank": 2
+      },
+      "google": {
+        "model": "Gemini 3.1 Pro Preview",
+        "score": 1456,
+        "rating": 1455.8,
+        "rawModel": "gemini-3.1-pro-preview",
+        "rank": 4
+      },
+      "xai": {
+        "model": "Grok 4.20 Beta 0309 Reasoning",
+        "score": 1402,
+        "rating": 1401.8,
+        "rawModel": "grok-4.20-beta-0309-reasoning",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Opus 4.7 (Thinking)",
+        "score": 1571,
+        "rating": 1571.3,
+        "rawModel": "claude-opus-4-7-thinking",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-05-25",
+    "time": "2026-05-25T15:37:56.093Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.5 (xHigh, Codex Harness)",
+        "score": 1505,
+        "rating": 1504.7,
+        "rawModel": "gpt-5.5-xhigh (codex-harness)",
+        "rank": 4
+      },
+      "meta": {
+        "model": "Muse Spark",
+        "score": 1508,
+        "rating": 1508.2,
+        "rawModel": "muse-spark",
+        "rank": 2
+      },
+      "google": {
+        "model": "Gemini 3.5 Flash",
+        "score": 1506,
+        "rating": 1506.4,
+        "rawModel": "gemini-3.5-flash",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.20 Beta 0309 Reasoning",
+        "score": 1395,
+        "rating": 1395.2,
+        "rawModel": "grok-4.20-beta-0309-reasoning",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Opus 4.7 (Thinking)",
+        "score": 1567,
+        "rating": 1566.9,
+        "rawModel": "claude-opus-4-7-thinking",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-06-22",
+    "time": "2026-06-22T01:07:34.884Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.5 (xHigh, Codex Harness)",
+        "score": 1502,
+        "rating": 1502.4,
+        "rawModel": "gpt-5.5-xhigh (codex-harness)",
+        "rank": 4
+      },
+      "meta": {
+        "model": "Muse Spark",
+        "score": 1507,
+        "rating": 1507.3,
+        "rawModel": "muse-spark",
+        "rank": 2
+      },
+      "google": {
+        "model": "Gemini 3.5 Flash",
+        "score": 1506,
+        "rating": 1505.5,
+        "rawModel": "gemini-3.5-flash",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.20 Beta 0309 Reasoning",
+        "score": 1385,
+        "rating": 1384.6,
+        "rawModel": "grok-4.20-beta-0309-reasoning",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Fable 5",
+        "score": 1654,
+        "rating": 1653.9,
+        "rawModel": "claude-fable-5",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-07-31",
+    "time": "2026-07-31T22:30:37.554Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.6 Sol (xHigh, Codex Harness)",
+        "score": 1621,
+        "rating": 1620.7,
+        "rawModel": "gpt-5.6-sol-xhigh (codex-harness)",
+        "rank": 2
+      },
+      "meta": {
+        "model": "Muse Spark 1.1",
+        "score": 1535,
+        "rating": 1535.3,
+        "rawModel": "muse-spark-1.1",
+        "rank": 4
+      },
+      "google": {
+        "model": "Gemini 3.6 Flash",
+        "score": 1532,
+        "rating": 1531.5,
+        "rawModel": "gemini-3.6-flash",
+        "rank": 5
+      },
+      "xai": {
+        "model": "Grok 4.5",
+        "score": 1550,
+        "rating": 1550.4,
+        "rawModel": "grok-4.5",
+        "rank": 3
+      },
+      "anthropic": {
+        "model": "Claude Opus 5 (Max)",
+        "score": 1704,
+        "rating": 1703.7,
+        "rawModel": "claude-opus-5-max",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-08-31",
+    "time": "2026-08-31T01:42:50.310Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-5.6 Sol (xHigh, Codex Harness)",
+        "score": 1616,
+        "rating": 1616.2,
+        "rawModel": "gpt-5.6-sol-xhigh (codex-harness)",
+        "rank": 3
+      },
+      "meta": {
+        "model": "Muse Spark 1.1",
+        "score": 1540,
+        "rating": 1539.6,
+        "rawModel": "muse-spark-1.1",
+        "rank": 5
+      },
+      "google": {
+        "model": "Gemini 3.7 Flash (High)",
+        "score": 1587,
+        "rating": 1586.5,
+        "rawModel": "gemini-3.7-flash-high",
+        "rank": 4
+      },
+      "xai": {
+        "model": "Grok 4.6 (High)",
+        "score": 1629,
+        "rating": 1629,
+        "rawModel": "grok-4.6-high",
+        "rank": 2
+      },
+      "anthropic": {
+        "model": "Claude Opus 5 (Max)",
+        "score": 1688,
+        "rating": 1688.3,
+        "rawModel": "claude-opus-5-max",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-09-30",
+    "time": "2026-09-30T20:14:32.716Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-6 Astra (Max)",
+        "score": 1789,
+        "rating": 1789.1,
+        "rawModel": "gpt-6-astra-max",
+        "rank": 2
+      },
+      "meta": {
+        "model": "Muse Spark 1.3 (Max)",
+        "score": 1655,
+        "rating": 1655.4,
+        "rawModel": "muse-spark-1.3-max",
+        "rank": 4
+      },
+      "google": {
+        "model": "Gemini 4 Argon (High)",
+        "score": 1679,
+        "rating": 1679,
+        "rawModel": "gemini-4-argon-high",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.7 (xHigh)",
+        "score": 1636,
+        "rating": 1636.3,
+        "rawModel": "grok-4.7-xhigh",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Opus 5.5 (Max)",
+        "score": 1818,
+        "rating": 1817.8,
+        "rawModel": "claude-opus-5.5-max",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-10-28",
+    "time": "2026-10-28T16:29:45.085Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-6 Astra (Max)",
+        "score": 1773,
+        "rating": 1773.4,
+        "rawModel": "GPT-6 Astra (Max)",
+        "rank": 2
+      },
+      "meta": {
+        "model": "Muse Wonder Full (Max)",
+        "score": 1725,
+        "rating": 1725.3,
+        "rawModel": "Muse Wonder Full (Max)",
+        "rank": 4
+      },
+      "google": {
+        "model": "Gemini 4 Carbon (High)",
+        "score": 1768,
+        "rating": 1768.2,
+        "rawModel": "Gemini 4 Carbon (High)",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.7 (xHigh)",
+        "score": 1638,
+        "rating": 1637.5,
+        "rawModel": "Grok 4.7 (xHigh)",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Opus 5.5 (Max)",
+        "score": 1810,
+        "rating": 1809.8,
+        "rawModel": "Claude Opus 5.5 (Max)",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-11-23",
+    "time": "2026-11-23T18:56:09.725Z",
+    "source": "arena-race",
+    "labs": {
+      "openai": {
+        "model": "GPT-6 Astra (Max)",
+        "score": 1764,
+        "rating": 1763.6,
+        "rawModel": "GPT-6 Astra (Max)",
+        "rank": 3
+      },
+      "meta": {
+        "model": "Muse Wonder Full (Max)",
+        "score": 1724,
+        "rating": 1723.5,
+        "rawModel": "Muse Wonder Full (Max)",
+        "rank": 4
+      },
+      "google": {
+        "model": "Gemini 4 Carbon (High)",
+        "score": 1769,
+        "rating": 1769,
+        "rawModel": "Gemini 4 Carbon (High)",
+        "rank": 2
+      },
+      "xai": {
+        "model": "Grok 4.7 (xHigh)",
+        "score": 1639,
+        "rating": 1639,
+        "rawModel": "Grok 4.7 (xHigh)",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Fable 5.2 (xHigh)",
+        "score": 1822,
+        "rating": 1821.7,
+        "rawModel": "Claude Fable 5.2 (xHigh)",
+        "rank": 1
+      }
+    }
+  },
+  {
+    "date": "2026-12-13",
+    "time": "2026-12-13",
+    "source": "arena-live",
+    "labs": {
+      "openai": {
+        "model": "GPT-6.3 Astra (Max)",
+        "score": 1951,
+        "rating": 1951,
+        "rawModel": "GPT-6.3 Astra (Max)",
+        "rank": 1
+      },
+      "meta": {
+        "model": "Muse Wonder Full (Max)",
+        "score": 1722,
+        "rating": 1722,
+        "rawModel": "Muse Wonder Full (Max)",
+        "rank": 4
+      },
+      "google": {
+        "model": "Gemini 4 Carbon (High)",
+        "score": 1759,
+        "rating": 1759,
+        "rawModel": "Gemini 4 Carbon (High)",
+        "rank": 3
+      },
+      "xai": {
+        "model": "Grok 4.7 (xHigh)",
+        "score": 1640,
+        "rating": 1640,
+        "rawModel": "Grok 4.7 (xHigh)",
+        "rank": 5
+      },
+      "anthropic": {
+        "model": "Claude Opus 5.5 (Max)",
+        "score": 1818,
+        "rating": 1818,
+        "rawModel": "Claude Opus 5.5 (Max)",
+        "rank": 2
+      }
+    }
+  }
+]

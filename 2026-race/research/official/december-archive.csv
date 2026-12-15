@@ -1,0 +1,11 @@
+date,organization,model_name,rating,rank
+2026-12-08,anthropic,Claude Fable 5.2 (xHigh),1817.229804835113,1
+2026-12-08,openai,GPT-6.2 Astra (Max),1769.3399857908898,4
+2026-12-08,google,Gemini 4 Neon (xHigh),1758.856285636589,6
+2026-12-08,meta,Muse Wonder Full (Max),1723.190517192673,12
+2026-12-08,xai,Grok 4.7 (xHigh),1639.7356736573865,30
+2026-12-10,anthropic,Claude Opus 5.5 (Max),1817.3623296783314,1
+2026-12-10,openai,GPT-6.2 Astra (Max),1772.242950648959,3
+2026-12-10,google,Gemini 4 Neon (xHigh),1761.012838847995,6
+2026-12-10,meta,Muse Wonder Full (Max),1722.5910485691238,13
+2026-12-10,xai,Grok 4.7 (xHigh),1640.1594772450867,31
