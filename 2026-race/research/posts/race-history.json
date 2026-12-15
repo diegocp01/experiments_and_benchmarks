@@ -1,0 +1,4685 @@
+[
+  {
+    "at": "2026-01-02T03:01:17.000Z",
+    "lab": "Anthropic",
+    "score": 1512.2,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 0
+  },
+  {
+    "at": "2026-01-02T03:01:17.000Z",
+    "lab": "OpenAI",
+    "score": 1480,
+    "model": "gpt-5.2-high",
+    "index": 0
+  },
+  {
+    "at": "2026-01-02T03:01:17.000Z",
+    "lab": "Google",
+    "score": 1470.6,
+    "model": "gemini-3-pro",
+    "index": 0
+  },
+  {
+    "at": "2026-01-02T03:01:17.000Z",
+    "lab": "SpaceXAI",
+    "score": 1222.9,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 0
+  },
+  {
+    "at": "2026-01-14T01:00:50.148Z",
+    "lab": "Anthropic",
+    "score": 1510.3,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 2
+  },
+  {
+    "at": "2026-01-14T01:00:50.148Z",
+    "lab": "OpenAI",
+    "score": 1476.3,
+    "model": "gpt-5.2-high",
+    "index": 2
+  },
+  {
+    "at": "2026-01-14T01:00:50.148Z",
+    "lab": "Google",
+    "score": 1467.9,
+    "model": "gemini-3-pro",
+    "index": 2
+  },
+  {
+    "at": "2026-01-14T01:00:50.148Z",
+    "lab": "SpaceXAI",
+    "score": 1225.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 2
+  },
+  {
+    "at": "2026-01-14T18:06:25.662Z",
+    "lab": "Anthropic",
+    "score": 1510.3,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 3
+  },
+  {
+    "at": "2026-01-14T18:06:25.662Z",
+    "lab": "OpenAI",
+    "score": 1476.3,
+    "model": "gpt-5.2-high",
+    "index": 3
+  },
+  {
+    "at": "2026-01-14T18:06:25.662Z",
+    "lab": "Google",
+    "score": 1467.9,
+    "model": "gemini-3-pro",
+    "index": 3
+  },
+  {
+    "at": "2026-01-14T18:06:25.662Z",
+    "lab": "SpaceXAI",
+    "score": 1225.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 3
+  },
+  {
+    "at": "2026-01-14T23:18:39.653Z",
+    "lab": "Anthropic",
+    "score": 1510.3,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 4
+  },
+  {
+    "at": "2026-01-14T23:18:39.653Z",
+    "lab": "OpenAI",
+    "score": 1476.3,
+    "model": "gpt-5.2-high",
+    "index": 4
+  },
+  {
+    "at": "2026-01-14T23:18:39.653Z",
+    "lab": "Google",
+    "score": 1467.9,
+    "model": "gemini-3-pro",
+    "index": 4
+  },
+  {
+    "at": "2026-01-14T23:18:39.653Z",
+    "lab": "SpaceXAI",
+    "score": 1225.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 4
+  },
+  {
+    "at": "2026-01-14T23:38:09.270Z",
+    "lab": "Anthropic",
+    "score": 1510.3,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 5
+  },
+  {
+    "at": "2026-01-14T23:38:09.270Z",
+    "lab": "OpenAI",
+    "score": 1476.3,
+    "model": "gpt-5.2-high",
+    "index": 5
+  },
+  {
+    "at": "2026-01-14T23:38:09.270Z",
+    "lab": "Google",
+    "score": 1467.9,
+    "model": "gemini-3-pro",
+    "index": 5
+  },
+  {
+    "at": "2026-01-14T23:38:09.270Z",
+    "lab": "SpaceXAI",
+    "score": 1225.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 5
+  },
+  {
+    "at": "2026-01-16T22:26:04.391Z",
+    "lab": "Anthropic",
+    "score": 1509.7,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 6
+  },
+  {
+    "at": "2026-01-16T22:26:04.391Z",
+    "lab": "OpenAI",
+    "score": 1477.1,
+    "model": "gpt-5.2-high",
+    "index": 6
+  },
+  {
+    "at": "2026-01-16T22:26:04.391Z",
+    "lab": "Google",
+    "score": 1466.7,
+    "model": "gemini-3-pro",
+    "index": 6
+  },
+  {
+    "at": "2026-01-16T22:26:04.391Z",
+    "lab": "SpaceXAI",
+    "score": 1234.9,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 6
+  },
+  {
+    "at": "2026-01-24T00:31:15.648Z",
+    "lab": "Anthropic",
+    "score": 1504.3,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 7
+  },
+  {
+    "at": "2026-01-24T00:31:15.648Z",
+    "lab": "OpenAI",
+    "score": 1475.2,
+    "model": "gpt-5.2-high",
+    "index": 7
+  },
+  {
+    "at": "2026-01-24T00:31:15.648Z",
+    "lab": "Google",
+    "score": 1462.2,
+    "model": "gemini-3-pro",
+    "index": 7
+  },
+  {
+    "at": "2026-01-24T00:31:15.648Z",
+    "lab": "SpaceXAI",
+    "score": 1240.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 7
+  },
+  {
+    "at": "2026-01-24T19:49:50.144Z",
+    "lab": "Anthropic",
+    "score": 1504.3,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 8
+  },
+  {
+    "at": "2026-01-24T19:49:50.144Z",
+    "lab": "OpenAI",
+    "score": 1475.2,
+    "model": "gpt-5.2-high",
+    "index": 8
+  },
+  {
+    "at": "2026-01-24T19:49:50.144Z",
+    "lab": "Google",
+    "score": 1462.2,
+    "model": "gemini-3-pro",
+    "index": 8
+  },
+  {
+    "at": "2026-01-24T19:49:50.144Z",
+    "lab": "SpaceXAI",
+    "score": 1240.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 8
+  },
+  {
+    "at": "2026-01-29T22:21:19.310Z",
+    "lab": "Anthropic",
+    "score": 1497,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 9
+  },
+  {
+    "at": "2026-01-29T22:21:19.310Z",
+    "lab": "OpenAI",
+    "score": 1470.5,
+    "model": "gpt-5.2-high",
+    "index": 9
+  },
+  {
+    "at": "2026-01-29T22:21:19.310Z",
+    "lab": "Google",
+    "score": 1454.2,
+    "model": "gemini-3-pro",
+    "index": 9
+  },
+  {
+    "at": "2026-01-29T22:21:19.310Z",
+    "lab": "SpaceXAI",
+    "score": 1235.6,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 9
+  },
+  {
+    "at": "2026-02-01T18:36:26.814Z",
+    "lab": "Anthropic",
+    "score": 1499.9,
+    "model": "claude-opus-4-5-20251101-thinking-32k",
+    "index": 10
+  },
+  {
+    "at": "2026-02-01T18:36:26.814Z",
+    "lab": "OpenAI",
+    "score": 1471.8,
+    "model": "gpt-5.2-high",
+    "index": 10
+  },
+  {
+    "at": "2026-02-01T18:36:26.814Z",
+    "lab": "Google",
+    "score": 1452.9,
+    "model": "gemini-3-pro",
+    "index": 10
+  },
+  {
+    "at": "2026-02-01T18:36:26.814Z",
+    "lab": "SpaceXAI",
+    "score": 1237.7,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 10
+  },
+  {
+    "at": "2026-02-06T18:29:39.929Z",
+    "lab": "Anthropic",
+    "score": 1575.7,
+    "model": "claude-opus-4-6",
+    "index": 11
+  },
+  {
+    "at": "2026-02-06T18:29:39.929Z",
+    "lab": "OpenAI",
+    "score": 1471.9,
+    "model": "gpt-5.2-high",
+    "index": 11
+  },
+  {
+    "at": "2026-02-06T18:29:39.929Z",
+    "lab": "Google",
+    "score": 1452.1,
+    "model": "gemini-3-pro",
+    "index": 11
+  },
+  {
+    "at": "2026-02-06T18:29:39.929Z",
+    "lab": "SpaceXAI",
+    "score": 1235,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 11
+  },
+  {
+    "at": "2026-02-06T22:14:51.710Z",
+    "lab": "Anthropic",
+    "score": 1575.7,
+    "model": "claude-opus-4-6",
+    "index": 12
+  },
+  {
+    "at": "2026-02-06T22:14:51.710Z",
+    "lab": "OpenAI",
+    "score": 1471.9,
+    "model": "gpt-5.2-high",
+    "index": 12
+  },
+  {
+    "at": "2026-02-06T22:14:51.710Z",
+    "lab": "Google",
+    "score": 1452.1,
+    "model": "gemini-3-pro",
+    "index": 12
+  },
+  {
+    "at": "2026-02-06T22:14:51.710Z",
+    "lab": "SpaceXAI",
+    "score": 1235,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 12
+  },
+  {
+    "at": "2026-02-09T19:44:00.963Z",
+    "lab": "Anthropic",
+    "score": 1575.7,
+    "model": "claude-opus-4-6-thinking",
+    "index": 13
+  },
+  {
+    "at": "2026-02-09T19:44:00.963Z",
+    "lab": "OpenAI",
+    "score": 1471.8,
+    "model": "gpt-5.2-high",
+    "index": 13
+  },
+  {
+    "at": "2026-02-09T19:44:00.963Z",
+    "lab": "Google",
+    "score": 1448.9,
+    "model": "gemini-3-pro",
+    "index": 13
+  },
+  {
+    "at": "2026-02-09T19:44:00.963Z",
+    "lab": "SpaceXAI",
+    "score": 1233.5,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 13
+  },
+  {
+    "at": "2026-02-12T17:09:39.822Z",
+    "lab": "Anthropic",
+    "score": 1567.4,
+    "model": "claude-opus-4-6-thinking",
+    "index": 14
+  },
+  {
+    "at": "2026-02-12T17:09:39.822Z",
+    "lab": "OpenAI",
+    "score": 1473.1,
+    "model": "gpt-5.2-high",
+    "index": 14
+  },
+  {
+    "at": "2026-02-12T17:09:39.822Z",
+    "lab": "Google",
+    "score": 1448.8,
+    "model": "gemini-3-pro",
+    "index": 14
+  },
+  {
+    "at": "2026-02-12T17:09:39.822Z",
+    "lab": "SpaceXAI",
+    "score": 1237.1,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 14
+  },
+  {
+    "at": "2026-02-17T02:54:50.146Z",
+    "lab": "Anthropic",
+    "score": 1560.5,
+    "model": "claude-opus-4-6",
+    "index": 15
+  },
+  {
+    "at": "2026-02-17T02:54:50.146Z",
+    "lab": "OpenAI",
+    "score": 1470.9,
+    "model": "gpt-5.2-high",
+    "index": 15
+  },
+  {
+    "at": "2026-02-17T02:54:50.146Z",
+    "lab": "Google",
+    "score": 1443.6,
+    "model": "gemini-3-pro",
+    "index": 15
+  },
+  {
+    "at": "2026-02-17T02:54:50.146Z",
+    "lab": "SpaceXAI",
+    "score": 1235.8,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 15
+  },
+  {
+    "at": "2026-02-19T16:14:55.479Z",
+    "lab": "Anthropic",
+    "score": 1560,
+    "model": "claude-opus-4-6",
+    "index": 16
+  },
+  {
+    "at": "2026-02-19T16:14:55.479Z",
+    "lab": "OpenAI",
+    "score": 1470.9,
+    "model": "gpt-5.2-high",
+    "index": 16
+  },
+  {
+    "at": "2026-02-19T16:14:55.479Z",
+    "lab": "Google",
+    "score": 1460.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 16
+  },
+  {
+    "at": "2026-02-19T16:14:55.479Z",
+    "lab": "SpaceXAI",
+    "score": 1235.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 16
+  },
+  {
+    "at": "2026-02-19T22:43:11.216Z",
+    "lab": "Anthropic",
+    "score": 1561.1,
+    "model": "claude-opus-4-6",
+    "index": 17
+  },
+  {
+    "at": "2026-02-19T22:43:11.216Z",
+    "lab": "OpenAI",
+    "score": 1470.9,
+    "model": "gpt-5.2-high",
+    "index": 17
+  },
+  {
+    "at": "2026-02-19T22:43:11.216Z",
+    "lab": "Google",
+    "score": 1460.7,
+    "model": "gemini-3.1-pro-preview",
+    "index": 17
+  },
+  {
+    "at": "2026-02-19T22:43:11.216Z",
+    "lab": "SpaceXAI",
+    "score": 1235.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 17
+  },
+  {
+    "at": "2026-02-20T16:10:51.168Z",
+    "lab": "Anthropic",
+    "score": 1561.4,
+    "model": "claude-opus-4-6",
+    "index": 18
+  },
+  {
+    "at": "2026-02-20T16:10:51.168Z",
+    "lab": "OpenAI",
+    "score": 1471.3,
+    "model": "gpt-5.2-high",
+    "index": 18
+  },
+  {
+    "at": "2026-02-20T16:10:51.168Z",
+    "lab": "Google",
+    "score": 1460.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 18
+  },
+  {
+    "at": "2026-02-20T16:10:51.168Z",
+    "lab": "SpaceXAI",
+    "score": 1235.7,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 18
+  },
+  {
+    "at": "2026-02-24T16:40:20.900Z",
+    "lab": "Anthropic",
+    "score": 1560.5,
+    "model": "claude-opus-4-6",
+    "index": 19
+  },
+  {
+    "at": "2026-02-24T16:40:20.900Z",
+    "lab": "OpenAI",
+    "score": 1470.9,
+    "model": "gpt-5.2-high",
+    "index": 19
+  },
+  {
+    "at": "2026-02-24T16:40:20.900Z",
+    "lab": "Google",
+    "score": 1460.8,
+    "model": "gemini-3.1-pro-preview",
+    "index": 19
+  },
+  {
+    "at": "2026-02-24T16:40:20.900Z",
+    "lab": "SpaceXAI",
+    "score": 1235,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 19
+  },
+  {
+    "at": "2026-02-26T19:12:32.312Z",
+    "lab": "Anthropic",
+    "score": 1560.5,
+    "model": "claude-opus-4-6",
+    "index": 20
+  },
+  {
+    "at": "2026-02-26T19:12:32.312Z",
+    "lab": "OpenAI",
+    "score": 1470.8,
+    "model": "gpt-5.2-high",
+    "index": 20
+  },
+  {
+    "at": "2026-02-26T19:12:32.312Z",
+    "lab": "Google",
+    "score": 1460.6,
+    "model": "gemini-3.1-pro-preview",
+    "index": 20
+  },
+  {
+    "at": "2026-02-26T19:12:32.312Z",
+    "lab": "SpaceXAI",
+    "score": 1234.8,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 20
+  },
+  {
+    "at": "2026-03-03T16:44:12.881Z",
+    "lab": "Anthropic",
+    "score": 1556.9,
+    "model": "claude-opus-4-6",
+    "index": 21
+  },
+  {
+    "at": "2026-03-03T16:44:12.881Z",
+    "lab": "OpenAI",
+    "score": 1471.7,
+    "model": "gpt-5.2-high",
+    "index": 21
+  },
+  {
+    "at": "2026-03-03T16:44:12.881Z",
+    "lab": "Google",
+    "score": 1461.4,
+    "model": "gemini-3.1-pro-preview",
+    "index": 21
+  },
+  {
+    "at": "2026-03-03T16:44:12.881Z",
+    "lab": "SpaceXAI",
+    "score": 1236,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 21
+  },
+  {
+    "at": "2026-03-03T19:56:40.825Z",
+    "lab": "Anthropic",
+    "score": 1556.6,
+    "model": "claude-opus-4-6",
+    "index": 22
+  },
+  {
+    "at": "2026-03-03T19:56:40.825Z",
+    "lab": "OpenAI",
+    "score": 1471.8,
+    "model": "gpt-5.2-high",
+    "index": 22
+  },
+  {
+    "at": "2026-03-03T19:56:40.825Z",
+    "lab": "Google",
+    "score": 1461.3,
+    "model": "gemini-3.1-pro-preview",
+    "index": 22
+  },
+  {
+    "at": "2026-03-03T19:56:40.825Z",
+    "lab": "SpaceXAI",
+    "score": 1236,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 22
+  },
+  {
+    "at": "2026-03-04T21:23:22.327Z",
+    "lab": "Anthropic",
+    "score": 1556.3,
+    "model": "claude-opus-4-6-thinking",
+    "index": 23
+  },
+  {
+    "at": "2026-03-04T21:23:22.327Z",
+    "lab": "OpenAI",
+    "score": 1472.2,
+    "model": "gpt-5.2-high",
+    "index": 23
+  },
+  {
+    "at": "2026-03-04T21:23:22.327Z",
+    "lab": "Google",
+    "score": 1461.5,
+    "model": "gemini-3.1-pro-preview",
+    "index": 23
+  },
+  {
+    "at": "2026-03-04T21:23:22.327Z",
+    "lab": "SpaceXAI",
+    "score": 1236.5,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 23
+  },
+  {
+    "at": "2026-03-12T16:00:12.140Z",
+    "lab": "Anthropic",
+    "score": 1552,
+    "model": "claude-opus-4-6-thinking",
+    "index": 24
+  },
+  {
+    "at": "2026-03-12T16:00:12.140Z",
+    "lab": "OpenAI",
+    "score": 1459.6,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 24
+  },
+  {
+    "at": "2026-03-12T16:00:12.140Z",
+    "lab": "Google",
+    "score": 1457.1,
+    "model": "gemini-3.1-pro-preview",
+    "index": 24
+  },
+  {
+    "at": "2026-03-12T16:00:12.140Z",
+    "lab": "SpaceXAI",
+    "score": 1236.3,
+    "model": "grok-4-1-fast-reasoning",
+    "index": 24
+  },
+  {
+    "at": "2026-03-16T20:58:10.591Z",
+    "lab": "Anthropic",
+    "score": 1549.3,
+    "model": "claude-opus-4-6",
+    "index": 25
+  },
+  {
+    "at": "2026-03-16T20:58:10.591Z",
+    "lab": "OpenAI",
+    "score": 1455.5,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 25
+  },
+  {
+    "at": "2026-03-16T20:58:10.591Z",
+    "lab": "Google",
+    "score": 1451.1,
+    "model": "gemini-3.1-pro-preview",
+    "index": 25
+  },
+  {
+    "at": "2026-03-16T20:58:10.591Z",
+    "lab": "SpaceXAI",
+    "score": 1369.2,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 25
+  },
+  {
+    "at": "2026-03-18T21:36:24.033Z",
+    "lab": "Anthropic",
+    "score": 1547.4,
+    "model": "claude-opus-4-6",
+    "index": 26
+  },
+  {
+    "at": "2026-03-18T21:36:24.033Z",
+    "lab": "OpenAI",
+    "score": 1457.6,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 26
+  },
+  {
+    "at": "2026-03-18T21:36:24.033Z",
+    "lab": "Google",
+    "score": 1456.2,
+    "model": "gemini-3.1-pro-preview",
+    "index": 26
+  },
+  {
+    "at": "2026-03-18T21:36:24.033Z",
+    "lab": "SpaceXAI",
+    "score": 1372,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 26
+  },
+  {
+    "at": "2026-03-20T18:37:53.109Z",
+    "lab": "Anthropic",
+    "score": 1548.3,
+    "model": "claude-opus-4-6",
+    "index": 27
+  },
+  {
+    "at": "2026-03-20T18:37:53.109Z",
+    "lab": "OpenAI",
+    "score": 1457.4,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 27
+  },
+  {
+    "at": "2026-03-20T18:37:53.109Z",
+    "lab": "Google",
+    "score": 1454.3,
+    "model": "gemini-3.1-pro-preview",
+    "index": 27
+  },
+  {
+    "at": "2026-03-20T18:37:53.109Z",
+    "lab": "SpaceXAI",
+    "score": 1372.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 27
+  },
+  {
+    "at": "2026-03-26T18:53:30.521Z",
+    "lab": "Anthropic",
+    "score": 1549.1,
+    "model": "claude-opus-4-6",
+    "index": 28
+  },
+  {
+    "at": "2026-03-26T18:53:30.521Z",
+    "lab": "OpenAI",
+    "score": 1456.7,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 28
+  },
+  {
+    "at": "2026-03-26T18:53:30.521Z",
+    "lab": "Google",
+    "score": 1455,
+    "model": "gemini-3.1-pro-preview",
+    "index": 28
+  },
+  {
+    "at": "2026-03-26T18:53:30.521Z",
+    "lab": "SpaceXAI",
+    "score": 1377.6,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 28
+  },
+  {
+    "at": "2026-04-02T15:09:46.149Z",
+    "lab": "Anthropic",
+    "score": 1546.2,
+    "model": "claude-opus-4-6-thinking",
+    "index": 29
+  },
+  {
+    "at": "2026-04-02T15:09:46.149Z",
+    "lab": "OpenAI",
+    "score": 1456.6,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 29
+  },
+  {
+    "at": "2026-04-02T15:09:46.149Z",
+    "lab": "Google",
+    "score": 1455.7,
+    "model": "gemini-3.1-pro-preview",
+    "index": 29
+  },
+  {
+    "at": "2026-04-02T15:09:46.149Z",
+    "lab": "SpaceXAI",
+    "score": 1385.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 29
+  },
+  {
+    "at": "2026-04-10T03:12:07.653Z",
+    "lab": "Anthropic",
+    "score": 1548.4,
+    "model": "claude-opus-4-6-thinking",
+    "index": 30
+  },
+  {
+    "at": "2026-04-10T03:12:07.653Z",
+    "lab": "OpenAI",
+    "score": 1456.6,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 30
+  },
+  {
+    "at": "2026-04-10T03:12:07.653Z",
+    "lab": "Google",
+    "score": 1456.3,
+    "model": "gemini-3.1-pro-preview",
+    "index": 30
+  },
+  {
+    "at": "2026-04-10T03:12:07.653Z",
+    "lab": "SpaceXAI",
+    "score": 1393,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 30
+  },
+  {
+    "at": "2026-04-14T20:43:05.128Z",
+    "lab": "Anthropic",
+    "score": 1547.9,
+    "model": "claude-opus-4-6-thinking",
+    "index": 31
+  },
+  {
+    "at": "2026-04-14T20:43:05.128Z",
+    "lab": "OpenAI",
+    "score": 1456.9,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 31
+  },
+  {
+    "at": "2026-04-14T20:43:05.128Z",
+    "lab": "Google",
+    "score": 1453.7,
+    "model": "gemini-3.1-pro-preview",
+    "index": 31
+  },
+  {
+    "at": "2026-04-14T20:43:05.128Z",
+    "lab": "SpaceXAI",
+    "score": 1396.4,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 31
+  },
+  {
+    "at": "2026-04-17T15:48:58.655Z",
+    "lab": "Anthropic",
+    "score": 1548.7,
+    "model": "claude-opus-4-6-thinking",
+    "index": 32
+  },
+  {
+    "at": "2026-04-17T15:48:58.655Z",
+    "lab": "OpenAI",
+    "score": 1456.7,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 32
+  },
+  {
+    "at": "2026-04-17T15:48:58.655Z",
+    "lab": "Google",
+    "score": 1454.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 32
+  },
+  {
+    "at": "2026-04-17T15:48:58.655Z",
+    "lab": "SpaceXAI",
+    "score": 1401.5,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 32
+  },
+  {
+    "at": "2026-04-17T16:10:28.873Z",
+    "lab": "Anthropic",
+    "score": 1582.9,
+    "model": "claude-opus-4-7",
+    "index": 33
+  },
+  {
+    "at": "2026-04-17T16:10:28.873Z",
+    "lab": "OpenAI",
+    "score": 1456.7,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 33
+  },
+  {
+    "at": "2026-04-17T16:10:28.873Z",
+    "lab": "Google",
+    "score": 1454.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 33
+  },
+  {
+    "at": "2026-04-17T16:10:28.873Z",
+    "lab": "SpaceXAI",
+    "score": 1401.5,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 33
+  },
+  {
+    "at": "2026-04-20T15:51:28.250Z",
+    "lab": "Anthropic",
+    "score": 1567.3,
+    "model": "claude-opus-4-7",
+    "index": 34
+  },
+  {
+    "at": "2026-04-20T15:51:28.250Z",
+    "lab": "OpenAI",
+    "score": 1456.8,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 34
+  },
+  {
+    "at": "2026-04-20T15:51:28.250Z",
+    "lab": "Google",
+    "score": 1456.2,
+    "model": "gemini-3.1-pro-preview",
+    "index": 34
+  },
+  {
+    "at": "2026-04-20T15:51:28.250Z",
+    "lab": "SpaceXAI",
+    "score": 1402.5,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 34
+  },
+  {
+    "at": "2026-04-21T00:20:09.370Z",
+    "lab": "Anthropic",
+    "score": 1575.8,
+    "model": "claude-opus-4-7-thinking",
+    "index": 35
+  },
+  {
+    "at": "2026-04-21T00:20:09.370Z",
+    "lab": "OpenAI",
+    "score": 1456.7,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 35
+  },
+  {
+    "at": "2026-04-21T00:20:09.370Z",
+    "lab": "Google",
+    "score": 1456.1,
+    "model": "gemini-3.1-pro-preview",
+    "index": 35
+  },
+  {
+    "at": "2026-04-21T00:20:09.370Z",
+    "lab": "SpaceXAI",
+    "score": 1402.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 35
+  },
+  {
+    "at": "2026-04-21T16:05:25.373Z",
+    "lab": "Anthropic",
+    "score": 1575.8,
+    "model": "claude-opus-4-7-thinking",
+    "index": 36
+  },
+  {
+    "at": "2026-04-21T16:05:25.373Z",
+    "lab": "OpenAI",
+    "score": 1456.7,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 36
+  },
+  {
+    "at": "2026-04-21T16:05:25.373Z",
+    "lab": "Google",
+    "score": 1456.1,
+    "model": "gemini-3.1-pro-preview",
+    "index": 36
+  },
+  {
+    "at": "2026-04-21T16:05:25.373Z",
+    "lab": "SpaceXAI",
+    "score": 1402.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 36
+  },
+  {
+    "at": "2026-04-22T16:53:58.409Z",
+    "lab": "Anthropic",
+    "score": 1575.8,
+    "model": "claude-opus-4-7-thinking",
+    "index": 37
+  },
+  {
+    "at": "2026-04-22T16:53:58.409Z",
+    "lab": "OpenAI",
+    "score": 1456.7,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 37
+  },
+  {
+    "at": "2026-04-22T16:53:58.409Z",
+    "lab": "Google",
+    "score": 1456.1,
+    "model": "gemini-3.1-pro-preview",
+    "index": 37
+  },
+  {
+    "at": "2026-04-22T16:53:58.409Z",
+    "lab": "Meta",
+    "score": 1514.6,
+    "model": "muse-spark",
+    "index": 37
+  },
+  {
+    "at": "2026-04-22T16:53:58.409Z",
+    "lab": "SpaceXAI",
+    "score": 1402.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 37
+  },
+  {
+    "at": "2026-04-22T21:39:04.580Z",
+    "lab": "Anthropic",
+    "score": 1575.5,
+    "model": "claude-opus-4-7-thinking",
+    "index": 38
+  },
+  {
+    "at": "2026-04-22T21:39:04.580Z",
+    "lab": "OpenAI",
+    "score": 1456.6,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 38
+  },
+  {
+    "at": "2026-04-22T21:39:04.580Z",
+    "lab": "Google",
+    "score": 1455.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 38
+  },
+  {
+    "at": "2026-04-22T21:39:04.580Z",
+    "lab": "Meta",
+    "score": 1512.5,
+    "model": "muse-spark",
+    "index": 38
+  },
+  {
+    "at": "2026-04-22T21:39:04.580Z",
+    "lab": "SpaceXAI",
+    "score": 1402.8,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 38
+  },
+  {
+    "at": "2026-04-24T03:05:08.533Z",
+    "lab": "Anthropic",
+    "score": 1572.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 39
+  },
+  {
+    "at": "2026-04-24T03:05:08.533Z",
+    "lab": "OpenAI",
+    "score": 1456.8,
+    "model": "gpt-5.4-high (codex-harness)",
+    "index": 39
+  },
+  {
+    "at": "2026-04-24T03:05:08.533Z",
+    "lab": "Google",
+    "score": 1456.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 39
+  },
+  {
+    "at": "2026-04-24T03:05:08.533Z",
+    "lab": "Meta",
+    "score": 1512.2,
+    "model": "muse-spark",
+    "index": 39
+  },
+  {
+    "at": "2026-04-24T03:05:08.533Z",
+    "lab": "SpaceXAI",
+    "score": 1403.4,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 39
+  },
+  {
+    "at": "2026-04-27T15:40:24.458Z",
+    "lab": "Anthropic",
+    "score": 1571.3,
+    "model": "claude-opus-4-7-thinking",
+    "index": 40
+  },
+  {
+    "at": "2026-04-27T15:40:24.458Z",
+    "lab": "OpenAI",
+    "score": 1500.5,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 40
+  },
+  {
+    "at": "2026-04-27T15:40:24.458Z",
+    "lab": "Google",
+    "score": 1455.8,
+    "model": "gemini-3.1-pro-preview",
+    "index": 40
+  },
+  {
+    "at": "2026-04-27T15:40:24.458Z",
+    "lab": "Meta",
+    "score": 1510.5,
+    "model": "muse-spark",
+    "index": 40
+  },
+  {
+    "at": "2026-04-27T15:40:24.458Z",
+    "lab": "SpaceXAI",
+    "score": 1401.8,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 40
+  },
+  {
+    "at": "2026-04-28T16:25:30.210Z",
+    "lab": "Anthropic",
+    "score": 1571.3,
+    "model": "claude-opus-4-7-thinking",
+    "index": 41
+  },
+  {
+    "at": "2026-04-28T16:25:30.210Z",
+    "lab": "OpenAI",
+    "score": 1500.5,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 41
+  },
+  {
+    "at": "2026-04-28T16:25:30.210Z",
+    "lab": "Google",
+    "score": 1455.8,
+    "model": "gemini-3.1-pro-preview",
+    "index": 41
+  },
+  {
+    "at": "2026-04-28T16:25:30.210Z",
+    "lab": "Meta",
+    "score": 1510.5,
+    "model": "muse-spark",
+    "index": 41
+  },
+  {
+    "at": "2026-04-28T16:25:30.210Z",
+    "lab": "SpaceXAI",
+    "score": 1401.8,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 41
+  },
+  {
+    "at": "2026-05-01T21:24:57.094Z",
+    "lab": "Anthropic",
+    "score": 1571.2,
+    "model": "claude-opus-4-7-thinking",
+    "index": 42
+  },
+  {
+    "at": "2026-05-01T21:24:57.094Z",
+    "lab": "OpenAI",
+    "score": 1491.6,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 42
+  },
+  {
+    "at": "2026-05-01T21:24:57.094Z",
+    "lab": "Google",
+    "score": 1452.9,
+    "model": "gemini-3.1-pro-preview",
+    "index": 42
+  },
+  {
+    "at": "2026-05-01T21:24:57.094Z",
+    "lab": "Meta",
+    "score": 1509.5,
+    "model": "muse-spark",
+    "index": 42
+  },
+  {
+    "at": "2026-05-01T21:24:57.094Z",
+    "lab": "SpaceXAI",
+    "score": 1408.5,
+    "model": "grok-4.3",
+    "index": 42
+  },
+  {
+    "at": "2026-05-04T21:39:54.851Z",
+    "lab": "Anthropic",
+    "score": 1567.9,
+    "model": "claude-opus-4-7-thinking",
+    "index": 43
+  },
+  {
+    "at": "2026-05-04T21:39:54.851Z",
+    "lab": "OpenAI",
+    "score": 1490.3,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 43
+  },
+  {
+    "at": "2026-05-04T21:39:54.851Z",
+    "lab": "Google",
+    "score": 1454.7,
+    "model": "gemini-3.1-pro-preview",
+    "index": 43
+  },
+  {
+    "at": "2026-05-04T21:39:54.851Z",
+    "lab": "Meta",
+    "score": 1509.4,
+    "model": "muse-spark",
+    "index": 43
+  },
+  {
+    "at": "2026-05-04T21:39:54.851Z",
+    "lab": "SpaceXAI",
+    "score": 1405,
+    "model": "grok-4.3",
+    "index": 43
+  },
+  {
+    "at": "2026-05-05T23:47:39.748Z",
+    "lab": "Anthropic",
+    "score": 1570,
+    "model": "claude-opus-4-7-thinking",
+    "index": 44
+  },
+  {
+    "at": "2026-05-05T23:47:39.748Z",
+    "lab": "OpenAI",
+    "score": 1489.5,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 44
+  },
+  {
+    "at": "2026-05-05T23:47:39.748Z",
+    "lab": "Google",
+    "score": 1453.8,
+    "model": "gemini-3.1-pro-preview",
+    "index": 44
+  },
+  {
+    "at": "2026-05-05T23:47:39.748Z",
+    "lab": "Meta",
+    "score": 1509.4,
+    "model": "muse-spark",
+    "index": 44
+  },
+  {
+    "at": "2026-05-05T23:47:39.748Z",
+    "lab": "SpaceXAI",
+    "score": 1403,
+    "model": "grok-4.3",
+    "index": 44
+  },
+  {
+    "at": "2026-05-07T19:47:36.837Z",
+    "lab": "Anthropic",
+    "score": 1570.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 45
+  },
+  {
+    "at": "2026-05-07T19:47:36.837Z",
+    "lab": "OpenAI",
+    "score": 1490.9,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 45
+  },
+  {
+    "at": "2026-05-07T19:47:36.837Z",
+    "lab": "Google",
+    "score": 1452.5,
+    "model": "gemini-3.1-pro-preview",
+    "index": 45
+  },
+  {
+    "at": "2026-05-07T19:47:36.837Z",
+    "lab": "Meta",
+    "score": 1509.2,
+    "model": "muse-spark",
+    "index": 45
+  },
+  {
+    "at": "2026-05-07T19:47:36.837Z",
+    "lab": "SpaceXAI",
+    "score": 1397,
+    "model": "grok-4.3",
+    "index": 45
+  },
+  {
+    "at": "2026-05-07T20:00:12.404Z",
+    "lab": "Anthropic",
+    "score": 1570.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 46
+  },
+  {
+    "at": "2026-05-07T20:00:12.404Z",
+    "lab": "OpenAI",
+    "score": 1490.9,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 46
+  },
+  {
+    "at": "2026-05-07T20:00:12.404Z",
+    "lab": "Google",
+    "score": 1452.5,
+    "model": "gemini-3.1-pro-preview",
+    "index": 46
+  },
+  {
+    "at": "2026-05-07T20:00:12.404Z",
+    "lab": "Meta",
+    "score": 1509.2,
+    "model": "muse-spark",
+    "index": 46
+  },
+  {
+    "at": "2026-05-07T20:00:12.404Z",
+    "lab": "SpaceXAI",
+    "score": 1397,
+    "model": "grok-4.3",
+    "index": 46
+  },
+  {
+    "at": "2026-05-12T23:17:21.934Z",
+    "lab": "Anthropic",
+    "score": 1566.3,
+    "model": "claude-opus-4-7-thinking",
+    "index": 47
+  },
+  {
+    "at": "2026-05-12T23:17:21.934Z",
+    "lab": "OpenAI",
+    "score": 1483.4,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 47
+  },
+  {
+    "at": "2026-05-12T23:17:21.934Z",
+    "lab": "Google",
+    "score": 1449.7,
+    "model": "gemini-3.1-pro-preview",
+    "index": 47
+  },
+  {
+    "at": "2026-05-12T23:17:21.934Z",
+    "lab": "Meta",
+    "score": 1508.9,
+    "model": "muse-spark",
+    "index": 47
+  },
+  {
+    "at": "2026-05-12T23:17:21.934Z",
+    "lab": "SpaceXAI",
+    "score": 1399.2,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 47
+  },
+  {
+    "at": "2026-05-14T17:04:34.818Z",
+    "lab": "Anthropic",
+    "score": 1567.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 48
+  },
+  {
+    "at": "2026-05-14T17:04:34.818Z",
+    "lab": "OpenAI",
+    "score": 1481.7,
+    "model": "gpt-5.5-high (codex-harness)",
+    "index": 48
+  },
+  {
+    "at": "2026-05-14T17:04:34.818Z",
+    "lab": "Google",
+    "score": 1450.1,
+    "model": "gemini-3.1-pro-preview",
+    "index": 48
+  },
+  {
+    "at": "2026-05-14T17:04:34.818Z",
+    "lab": "Meta",
+    "score": 1508.8,
+    "model": "muse-spark",
+    "index": 48
+  },
+  {
+    "at": "2026-05-14T17:04:34.818Z",
+    "lab": "SpaceXAI",
+    "score": 1397.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 48
+  },
+  {
+    "at": "2026-05-14T23:46:32.718Z",
+    "lab": "Anthropic",
+    "score": 1567.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 49
+  },
+  {
+    "at": "2026-05-14T23:46:32.718Z",
+    "lab": "OpenAI",
+    "score": 1500.6,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 49
+  },
+  {
+    "at": "2026-05-14T23:46:32.718Z",
+    "lab": "Google",
+    "score": 1449.5,
+    "model": "gemini-3.1-pro-preview",
+    "index": 49
+  },
+  {
+    "at": "2026-05-14T23:46:32.718Z",
+    "lab": "Meta",
+    "score": 1508.7,
+    "model": "muse-spark",
+    "index": 49
+  },
+  {
+    "at": "2026-05-14T23:46:32.718Z",
+    "lab": "SpaceXAI",
+    "score": 1396.8,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 49
+  },
+  {
+    "at": "2026-05-19T17:32:05.417Z",
+    "lab": "Anthropic",
+    "score": 1567.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 50
+  },
+  {
+    "at": "2026-05-19T17:32:05.417Z",
+    "lab": "OpenAI",
+    "score": 1502.8,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 50
+  },
+  {
+    "at": "2026-05-19T17:32:05.417Z",
+    "lab": "Google",
+    "score": 1507.1,
+    "model": "gemini-3.5-flash",
+    "index": 50
+  },
+  {
+    "at": "2026-05-19T17:32:05.417Z",
+    "lab": "Meta",
+    "score": 1508.7,
+    "model": "muse-spark",
+    "index": 50
+  },
+  {
+    "at": "2026-05-19T17:32:05.417Z",
+    "lab": "SpaceXAI",
+    "score": 1395.5,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 50
+  },
+  {
+    "at": "2026-05-25T15:37:56.093Z",
+    "lab": "Anthropic",
+    "score": 1566.9,
+    "model": "claude-opus-4-7-thinking",
+    "index": 51
+  },
+  {
+    "at": "2026-05-25T15:37:56.093Z",
+    "lab": "OpenAI",
+    "score": 1504.7,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 51
+  },
+  {
+    "at": "2026-05-25T15:37:56.093Z",
+    "lab": "Google",
+    "score": 1506.4,
+    "model": "gemini-3.5-flash",
+    "index": 51
+  },
+  {
+    "at": "2026-05-25T15:37:56.093Z",
+    "lab": "Meta",
+    "score": 1508.2,
+    "model": "muse-spark",
+    "index": 51
+  },
+  {
+    "at": "2026-05-25T15:37:56.093Z",
+    "lab": "SpaceXAI",
+    "score": 1395.2,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 51
+  },
+  {
+    "at": "2026-06-04T02:37:11.263Z",
+    "lab": "Anthropic",
+    "score": 1566.2,
+    "model": "claude-opus-4-7-thinking",
+    "index": 52
+  },
+  {
+    "at": "2026-06-04T02:37:11.263Z",
+    "lab": "OpenAI",
+    "score": 1502.4,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 52
+  },
+  {
+    "at": "2026-06-04T02:37:11.263Z",
+    "lab": "Google",
+    "score": 1506.1,
+    "model": "gemini-3.5-flash",
+    "index": 52
+  },
+  {
+    "at": "2026-06-04T02:37:11.263Z",
+    "lab": "Meta",
+    "score": 1507.7,
+    "model": "muse-spark",
+    "index": 52
+  },
+  {
+    "at": "2026-06-04T02:37:11.263Z",
+    "lab": "SpaceXAI",
+    "score": 1394,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 52
+  },
+  {
+    "at": "2026-06-05T16:37:50.573Z",
+    "lab": "Anthropic",
+    "score": 1566.6,
+    "model": "claude-opus-4-7-thinking",
+    "index": 53
+  },
+  {
+    "at": "2026-06-05T16:37:50.573Z",
+    "lab": "OpenAI",
+    "score": 1501.8,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 53
+  },
+  {
+    "at": "2026-06-05T16:37:50.573Z",
+    "lab": "Google",
+    "score": 1505.8,
+    "model": "gemini-3.5-flash",
+    "index": 53
+  },
+  {
+    "at": "2026-06-05T16:37:50.573Z",
+    "lab": "Meta",
+    "score": 1507.6,
+    "model": "muse-spark",
+    "index": 53
+  },
+  {
+    "at": "2026-06-05T16:37:50.573Z",
+    "lab": "SpaceXAI",
+    "score": 1393,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 53
+  },
+  {
+    "at": "2026-06-06T06:56:42.587Z",
+    "lab": "Anthropic",
+    "score": 1566.6,
+    "model": "claude-opus-4-7-thinking",
+    "index": 54
+  },
+  {
+    "at": "2026-06-06T06:56:42.587Z",
+    "lab": "OpenAI",
+    "score": 1501.8,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 54
+  },
+  {
+    "at": "2026-06-06T06:56:42.587Z",
+    "lab": "Google",
+    "score": 1505.8,
+    "model": "gemini-3.5-flash",
+    "index": 54
+  },
+  {
+    "at": "2026-06-06T06:56:42.587Z",
+    "lab": "Meta",
+    "score": 1507.6,
+    "model": "muse-spark",
+    "index": 54
+  },
+  {
+    "at": "2026-06-06T06:56:42.587Z",
+    "lab": "SpaceXAI",
+    "score": 1393,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 54
+  },
+  {
+    "at": "2026-06-10T22:55:06.913Z",
+    "lab": "Anthropic",
+    "score": 1566.4,
+    "model": "claude-opus-4-7-thinking",
+    "index": 55
+  },
+  {
+    "at": "2026-06-10T22:55:06.913Z",
+    "lab": "OpenAI",
+    "score": 1500.9,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 55
+  },
+  {
+    "at": "2026-06-10T22:55:06.913Z",
+    "lab": "Google",
+    "score": 1505.6,
+    "model": "gemini-3.5-flash",
+    "index": 55
+  },
+  {
+    "at": "2026-06-10T22:55:06.913Z",
+    "lab": "Meta",
+    "score": 1507.6,
+    "model": "muse-spark",
+    "index": 55
+  },
+  {
+    "at": "2026-06-10T22:55:06.913Z",
+    "lab": "SpaceXAI",
+    "score": 1390,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 55
+  },
+  {
+    "at": "2026-06-10T23:32:57.366Z",
+    "lab": "Anthropic",
+    "score": 1665,
+    "model": "claude-fable-5",
+    "index": 56
+  },
+  {
+    "at": "2026-06-10T23:32:57.366Z",
+    "lab": "OpenAI",
+    "score": 1500.9,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 56
+  },
+  {
+    "at": "2026-06-10T23:32:57.366Z",
+    "lab": "Google",
+    "score": 1505.6,
+    "model": "gemini-3.5-flash",
+    "index": 56
+  },
+  {
+    "at": "2026-06-10T23:32:57.366Z",
+    "lab": "Meta",
+    "score": 1507.6,
+    "model": "muse-spark",
+    "index": 56
+  },
+  {
+    "at": "2026-06-10T23:32:57.366Z",
+    "lab": "SpaceXAI",
+    "score": 1390,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 56
+  },
+  {
+    "at": "2026-06-15T17:56:18.199Z",
+    "lab": "Anthropic",
+    "score": 1654.3,
+    "model": "claude-fable-5",
+    "index": 57
+  },
+  {
+    "at": "2026-06-15T17:56:18.199Z",
+    "lab": "OpenAI",
+    "score": 1501.2,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 57
+  },
+  {
+    "at": "2026-06-15T17:56:18.199Z",
+    "lab": "Google",
+    "score": 1505.4,
+    "model": "gemini-3.5-flash",
+    "index": 57
+  },
+  {
+    "at": "2026-06-15T17:56:18.199Z",
+    "lab": "Meta",
+    "score": 1507.1,
+    "model": "muse-spark",
+    "index": 57
+  },
+  {
+    "at": "2026-06-15T17:56:18.199Z",
+    "lab": "SpaceXAI",
+    "score": 1387,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 57
+  },
+  {
+    "at": "2026-06-15T18:35:48.760Z",
+    "lab": "Anthropic",
+    "score": 1654.3,
+    "model": "claude-fable-5",
+    "index": 58
+  },
+  {
+    "at": "2026-06-15T18:35:48.760Z",
+    "lab": "OpenAI",
+    "score": 1501.2,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 58
+  },
+  {
+    "at": "2026-06-15T18:35:48.760Z",
+    "lab": "Google",
+    "score": 1505.4,
+    "model": "gemini-3.5-flash",
+    "index": 58
+  },
+  {
+    "at": "2026-06-15T18:35:48.760Z",
+    "lab": "Meta",
+    "score": 1507.1,
+    "model": "muse-spark",
+    "index": 58
+  },
+  {
+    "at": "2026-06-15T18:35:48.760Z",
+    "lab": "SpaceXAI",
+    "score": 1387,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 58
+  },
+  {
+    "at": "2026-06-16T17:56:55.027Z",
+    "lab": "Anthropic",
+    "score": 1654.5,
+    "model": "claude-fable-5",
+    "index": 59
+  },
+  {
+    "at": "2026-06-16T17:56:55.027Z",
+    "lab": "OpenAI",
+    "score": 1502,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 59
+  },
+  {
+    "at": "2026-06-16T17:56:55.027Z",
+    "lab": "Google",
+    "score": 1505.7,
+    "model": "gemini-3.5-flash",
+    "index": 59
+  },
+  {
+    "at": "2026-06-16T17:56:55.027Z",
+    "lab": "Meta",
+    "score": 1507.3,
+    "model": "muse-spark",
+    "index": 59
+  },
+  {
+    "at": "2026-06-16T17:56:55.027Z",
+    "lab": "SpaceXAI",
+    "score": 1386.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 59
+  },
+  {
+    "at": "2026-06-18T16:02:15.758Z",
+    "lab": "Anthropic",
+    "score": 1654.5,
+    "model": "claude-fable-5",
+    "index": 60
+  },
+  {
+    "at": "2026-06-18T16:02:15.758Z",
+    "lab": "OpenAI",
+    "score": 1502,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 60
+  },
+  {
+    "at": "2026-06-18T16:02:15.758Z",
+    "lab": "Google",
+    "score": 1505.7,
+    "model": "gemini-3.5-flash",
+    "index": 60
+  },
+  {
+    "at": "2026-06-18T16:02:15.758Z",
+    "lab": "Meta",
+    "score": 1507.3,
+    "model": "muse-spark",
+    "index": 60
+  },
+  {
+    "at": "2026-06-18T16:02:15.758Z",
+    "lab": "SpaceXAI",
+    "score": 1386.7,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 60
+  },
+  {
+    "at": "2026-06-22T01:07:34.884Z",
+    "lab": "Anthropic",
+    "score": 1653.9,
+    "model": "claude-fable-5",
+    "index": 61
+  },
+  {
+    "at": "2026-06-22T01:07:34.884Z",
+    "lab": "OpenAI",
+    "score": 1502.4,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 61
+  },
+  {
+    "at": "2026-06-22T01:07:34.884Z",
+    "lab": "Google",
+    "score": 1505.5,
+    "model": "gemini-3.5-flash",
+    "index": 61
+  },
+  {
+    "at": "2026-06-22T01:07:34.884Z",
+    "lab": "Meta",
+    "score": 1507.3,
+    "model": "muse-spark",
+    "index": 61
+  },
+  {
+    "at": "2026-06-22T01:07:34.884Z",
+    "lab": "SpaceXAI",
+    "score": 1384.6,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 61
+  },
+  {
+    "at": "2026-07-02T15:02:36.758Z",
+    "lab": "Anthropic",
+    "score": 1652.7,
+    "model": "claude-fable-5",
+    "index": 62
+  },
+  {
+    "at": "2026-07-02T15:02:36.758Z",
+    "lab": "OpenAI",
+    "score": 1501,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 62
+  },
+  {
+    "at": "2026-07-02T15:02:36.758Z",
+    "lab": "Google",
+    "score": 1509.5,
+    "model": "gemini-3.5-flash",
+    "index": 62
+  },
+  {
+    "at": "2026-07-02T15:02:36.758Z",
+    "lab": "Meta",
+    "score": 1507.3,
+    "model": "muse-spark",
+    "index": 62
+  },
+  {
+    "at": "2026-07-02T15:02:36.758Z",
+    "lab": "SpaceXAI",
+    "score": 1382.9,
+    "model": "grok-4.20-beta-0309-reasoning",
+    "index": 62
+  },
+  {
+    "at": "2026-07-09T18:05:30.807Z",
+    "lab": "Anthropic",
+    "score": 1649.7,
+    "model": "claude-fable-5",
+    "index": 63
+  },
+  {
+    "at": "2026-07-09T18:05:30.807Z",
+    "lab": "OpenAI",
+    "score": 1501.7,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 63
+  },
+  {
+    "at": "2026-07-09T18:05:30.807Z",
+    "lab": "Google",
+    "score": 1500.6,
+    "model": "gemini-3.5-flash-medium",
+    "index": 63
+  },
+  {
+    "at": "2026-07-09T18:05:30.807Z",
+    "lab": "Meta",
+    "score": 1507.3,
+    "model": "muse-spark",
+    "index": 63
+  },
+  {
+    "at": "2026-07-09T18:05:30.807Z",
+    "lab": "SpaceXAI",
+    "score": 1572.5,
+    "model": "grok-4.5",
+    "index": 63
+  },
+  {
+    "at": "2026-07-10T16:40:46.407Z",
+    "lab": "Anthropic",
+    "score": 1649.9,
+    "model": "claude-fable-5",
+    "index": 64
+  },
+  {
+    "at": "2026-07-10T16:40:46.407Z",
+    "lab": "OpenAI",
+    "score": 1501.8,
+    "model": "gpt-5.5-xhigh (codex-harness)",
+    "index": 64
+  },
+  {
+    "at": "2026-07-10T16:40:46.407Z",
+    "lab": "Google",
+    "score": 1500.2,
+    "model": "gemini-3.5-flash-medium",
+    "index": 64
+  },
+  {
+    "at": "2026-07-10T16:40:46.407Z",
+    "lab": "Meta",
+    "score": 1540.6,
+    "model": "muse-spark-1.1",
+    "index": 64
+  },
+  {
+    "at": "2026-07-10T16:40:46.407Z",
+    "lab": "SpaceXAI",
+    "score": 1569.6,
+    "model": "grok-4.5",
+    "index": 64
+  },
+  {
+    "at": "2026-07-10T18:55:35.363Z",
+    "lab": "Anthropic",
+    "score": 1649.3,
+    "model": "claude-fable-5",
+    "index": 65
+  },
+  {
+    "at": "2026-07-10T18:55:35.363Z",
+    "lab": "OpenAI",
+    "score": 1636,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 65
+  },
+  {
+    "at": "2026-07-10T18:55:35.363Z",
+    "lab": "Google",
+    "score": 1499.7,
+    "model": "gemini-3.5-flash-medium",
+    "index": 65
+  },
+  {
+    "at": "2026-07-10T18:55:35.363Z",
+    "lab": "Meta",
+    "score": 1540,
+    "model": "muse-spark-1.1",
+    "index": 65
+  },
+  {
+    "at": "2026-07-10T18:55:35.363Z",
+    "lab": "SpaceXAI",
+    "score": 1565.9,
+    "model": "grok-4.5",
+    "index": 65
+  },
+  {
+    "at": "2026-07-13T05:41:55.751Z",
+    "lab": "Anthropic",
+    "score": 1630,
+    "model": "claude-fable-5",
+    "index": 66
+  },
+  {
+    "at": "2026-07-13T05:41:55.751Z",
+    "lab": "OpenAI",
+    "score": 1631,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 66
+  },
+  {
+    "at": "2026-07-13T05:41:55.751Z",
+    "lab": "Google",
+    "score": 1497.3,
+    "model": "gemini-3.5-flash-medium",
+    "index": 66
+  },
+  {
+    "at": "2026-07-13T05:41:55.751Z",
+    "lab": "Meta",
+    "score": 1535.8,
+    "model": "muse-spark-1.1",
+    "index": 66
+  },
+  {
+    "at": "2026-07-13T05:41:55.751Z",
+    "lab": "SpaceXAI",
+    "score": 1557,
+    "model": "grok-4.5",
+    "index": 66
+  },
+  {
+    "at": "2026-07-16T15:15:01.903Z",
+    "lab": "Anthropic",
+    "score": 1631.2,
+    "model": "claude-fable-5",
+    "index": 67
+  },
+  {
+    "at": "2026-07-16T15:15:01.903Z",
+    "lab": "OpenAI",
+    "score": 1617.8,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 67
+  },
+  {
+    "at": "2026-07-16T15:15:01.903Z",
+    "lab": "Google",
+    "score": 1492.7,
+    "model": "gemini-3.5-flash-medium",
+    "index": 67
+  },
+  {
+    "at": "2026-07-16T15:15:01.903Z",
+    "lab": "Meta",
+    "score": 1538.1,
+    "model": "muse-spark-1.1",
+    "index": 67
+  },
+  {
+    "at": "2026-07-16T15:15:01.903Z",
+    "lab": "SpaceXAI",
+    "score": 1558.2,
+    "model": "grok-4.5",
+    "index": 67
+  },
+  {
+    "at": "2026-07-16T15:30:52.238Z",
+    "lab": "Anthropic",
+    "score": 1631.2,
+    "model": "claude-fable-5",
+    "index": 68
+  },
+  {
+    "at": "2026-07-16T15:30:52.238Z",
+    "lab": "OpenAI",
+    "score": 1617.8,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 68
+  },
+  {
+    "at": "2026-07-16T15:30:52.238Z",
+    "lab": "Google",
+    "score": 1492.7,
+    "model": "gemini-3.5-flash-medium",
+    "index": 68
+  },
+  {
+    "at": "2026-07-16T15:30:52.238Z",
+    "lab": "Meta",
+    "score": 1538.1,
+    "model": "muse-spark-1.1",
+    "index": 68
+  },
+  {
+    "at": "2026-07-16T15:30:52.238Z",
+    "lab": "SpaceXAI",
+    "score": 1558.2,
+    "model": "grok-4.5",
+    "index": 68
+  },
+  {
+    "at": "2026-07-16T18:27:33.303Z",
+    "lab": "Anthropic",
+    "score": 1631.2,
+    "model": "claude-fable-5",
+    "index": 69
+  },
+  {
+    "at": "2026-07-16T18:27:33.303Z",
+    "lab": "OpenAI",
+    "score": 1617.8,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 69
+  },
+  {
+    "at": "2026-07-16T18:27:33.303Z",
+    "lab": "Google",
+    "score": 1492.7,
+    "model": "gemini-3.5-flash-medium",
+    "index": 69
+  },
+  {
+    "at": "2026-07-16T18:27:33.303Z",
+    "lab": "Meta",
+    "score": 1538.1,
+    "model": "muse-spark-1.1",
+    "index": 69
+  },
+  {
+    "at": "2026-07-16T18:27:33.303Z",
+    "lab": "SpaceXAI",
+    "score": 1558.2,
+    "model": "grok-4.5",
+    "index": 69
+  },
+  {
+    "at": "2026-07-21T02:21:09.889Z",
+    "lab": "Anthropic",
+    "score": 1635.8,
+    "model": "claude-fable-5",
+    "index": 70
+  },
+  {
+    "at": "2026-07-21T02:21:09.889Z",
+    "lab": "OpenAI",
+    "score": 1632.7,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 70
+  },
+  {
+    "at": "2026-07-21T02:21:09.889Z",
+    "lab": "Google",
+    "score": 1488.4,
+    "model": "gemini-3.5-flash-medium",
+    "index": 70
+  },
+  {
+    "at": "2026-07-21T02:21:09.889Z",
+    "lab": "Meta",
+    "score": 1539.9,
+    "model": "muse-spark-1.1",
+    "index": 70
+  },
+  {
+    "at": "2026-07-21T02:21:09.889Z",
+    "lab": "SpaceXAI",
+    "score": 1556.5,
+    "model": "grok-4.5",
+    "index": 70
+  },
+  {
+    "at": "2026-07-21T15:14:23.824Z",
+    "lab": "Anthropic",
+    "score": 1635.8,
+    "model": "claude-fable-5",
+    "index": 71
+  },
+  {
+    "at": "2026-07-21T15:14:23.824Z",
+    "lab": "OpenAI",
+    "score": 1632.7,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 71
+  },
+  {
+    "at": "2026-07-21T15:14:23.824Z",
+    "lab": "Google",
+    "score": 1537.1,
+    "model": "gemini-3.6-flash",
+    "index": 71
+  },
+  {
+    "at": "2026-07-21T15:14:23.824Z",
+    "lab": "Meta",
+    "score": 1539.9,
+    "model": "muse-spark-1.1",
+    "index": 71
+  },
+  {
+    "at": "2026-07-21T15:14:23.824Z",
+    "lab": "SpaceXAI",
+    "score": 1556.5,
+    "model": "grok-4.5",
+    "index": 71
+  },
+  {
+    "at": "2026-07-21T22:27:43.118Z",
+    "lab": "Anthropic",
+    "score": 1633.7,
+    "model": "claude-fable-5",
+    "index": 72
+  },
+  {
+    "at": "2026-07-21T22:27:43.118Z",
+    "lab": "OpenAI",
+    "score": 1629.7,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 72
+  },
+  {
+    "at": "2026-07-21T22:27:43.118Z",
+    "lab": "Google",
+    "score": 1537.3,
+    "model": "gemini-3.6-flash",
+    "index": 72
+  },
+  {
+    "at": "2026-07-21T22:27:43.118Z",
+    "lab": "Meta",
+    "score": 1538.8,
+    "model": "muse-spark-1.1",
+    "index": 72
+  },
+  {
+    "at": "2026-07-21T22:27:43.118Z",
+    "lab": "SpaceXAI",
+    "score": 1557,
+    "model": "grok-4.5",
+    "index": 72
+  },
+  {
+    "at": "2026-07-24T22:15:49.794Z",
+    "lab": "Anthropic",
+    "score": 1629.6,
+    "model": "claude-fable-5",
+    "index": 73
+  },
+  {
+    "at": "2026-07-24T22:15:49.794Z",
+    "lab": "OpenAI",
+    "score": 1625,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 73
+  },
+  {
+    "at": "2026-07-24T22:15:49.794Z",
+    "lab": "Google",
+    "score": 1525.8,
+    "model": "gemini-3.6-flash",
+    "index": 73
+  },
+  {
+    "at": "2026-07-24T22:15:49.794Z",
+    "lab": "Meta",
+    "score": 1536.3,
+    "model": "muse-spark-1.1",
+    "index": 73
+  },
+  {
+    "at": "2026-07-24T22:15:49.794Z",
+    "lab": "SpaceXAI",
+    "score": 1550.2,
+    "model": "grok-4.5",
+    "index": 73
+  },
+  {
+    "at": "2026-07-27T04:23:56.621Z",
+    "lab": "Anthropic",
+    "score": 1673.4,
+    "model": "claude-opus-5-high",
+    "index": 74
+  },
+  {
+    "at": "2026-07-27T04:23:56.621Z",
+    "lab": "OpenAI",
+    "score": 1625,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 74
+  },
+  {
+    "at": "2026-07-27T04:23:56.621Z",
+    "lab": "Google",
+    "score": 1524.5,
+    "model": "gemini-3.6-flash",
+    "index": 74
+  },
+  {
+    "at": "2026-07-27T04:23:56.621Z",
+    "lab": "Meta",
+    "score": 1536.3,
+    "model": "muse-spark-1.1",
+    "index": 74
+  },
+  {
+    "at": "2026-07-27T04:23:56.621Z",
+    "lab": "SpaceXAI",
+    "score": 1548.9,
+    "model": "grok-4.5",
+    "index": 74
+  },
+  {
+    "at": "2026-07-27T16:52:20.364Z",
+    "lab": "Anthropic",
+    "score": 1673.4,
+    "model": "claude-opus-5-high",
+    "index": 75
+  },
+  {
+    "at": "2026-07-27T16:52:20.364Z",
+    "lab": "OpenAI",
+    "score": 1625,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 75
+  },
+  {
+    "at": "2026-07-27T16:52:20.364Z",
+    "lab": "Google",
+    "score": 1524.5,
+    "model": "gemini-3.6-flash",
+    "index": 75
+  },
+  {
+    "at": "2026-07-27T16:52:20.364Z",
+    "lab": "Meta",
+    "score": 1536.3,
+    "model": "muse-spark-1.1",
+    "index": 75
+  },
+  {
+    "at": "2026-07-27T16:52:20.364Z",
+    "lab": "SpaceXAI",
+    "score": 1548.9,
+    "model": "grok-4.5",
+    "index": 75
+  },
+  {
+    "at": "2026-07-27T17:54:51.935Z",
+    "lab": "Anthropic",
+    "score": 1725.3,
+    "model": "claude-opus-5-max",
+    "index": 76
+  },
+  {
+    "at": "2026-07-27T17:54:51.935Z",
+    "lab": "OpenAI",
+    "score": 1623.1,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 76
+  },
+  {
+    "at": "2026-07-27T17:54:51.935Z",
+    "lab": "Google",
+    "score": 1526.7,
+    "model": "gemini-3.6-flash",
+    "index": 76
+  },
+  {
+    "at": "2026-07-27T17:54:51.935Z",
+    "lab": "Meta",
+    "score": 1537.3,
+    "model": "muse-spark-1.1",
+    "index": 76
+  },
+  {
+    "at": "2026-07-27T17:54:51.935Z",
+    "lab": "SpaceXAI",
+    "score": 1550.4,
+    "model": "grok-4.5",
+    "index": 76
+  },
+  {
+    "at": "2026-07-27T18:10:24.089Z",
+    "lab": "Anthropic",
+    "score": 1725.3,
+    "model": "claude-opus-5-max",
+    "index": 77
+  },
+  {
+    "at": "2026-07-27T18:10:24.089Z",
+    "lab": "OpenAI",
+    "score": 1623.1,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 77
+  },
+  {
+    "at": "2026-07-27T18:10:24.089Z",
+    "lab": "Google",
+    "score": 1526.7,
+    "model": "gemini-3.6-flash",
+    "index": 77
+  },
+  {
+    "at": "2026-07-27T18:10:24.089Z",
+    "lab": "Meta",
+    "score": 1537.3,
+    "model": "muse-spark-1.1",
+    "index": 77
+  },
+  {
+    "at": "2026-07-27T18:10:24.089Z",
+    "lab": "SpaceXAI",
+    "score": 1550.4,
+    "model": "grok-4.5",
+    "index": 77
+  },
+  {
+    "at": "2026-07-28T18:39:03.669Z",
+    "lab": "Anthropic",
+    "score": 1711.9,
+    "model": "claude-opus-5-max",
+    "index": 78
+  },
+  {
+    "at": "2026-07-28T18:39:03.669Z",
+    "lab": "OpenAI",
+    "score": 1623.3,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 78
+  },
+  {
+    "at": "2026-07-28T18:39:03.669Z",
+    "lab": "Google",
+    "score": 1527.8,
+    "model": "gemini-3.6-flash",
+    "index": 78
+  },
+  {
+    "at": "2026-07-28T18:39:03.669Z",
+    "lab": "Meta",
+    "score": 1536.4,
+    "model": "muse-spark-1.1",
+    "index": 78
+  },
+  {
+    "at": "2026-07-28T18:39:03.669Z",
+    "lab": "SpaceXAI",
+    "score": 1550.5,
+    "model": "grok-4.5",
+    "index": 78
+  },
+  {
+    "at": "2026-07-31T00:18:25.501Z",
+    "lab": "Anthropic",
+    "score": 1711.9,
+    "model": "claude-opus-5-max",
+    "index": 79
+  },
+  {
+    "at": "2026-07-31T00:18:25.501Z",
+    "lab": "OpenAI",
+    "score": 1623.3,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 79
+  },
+  {
+    "at": "2026-07-31T00:18:25.501Z",
+    "lab": "Google",
+    "score": 1527.8,
+    "model": "gemini-3.6-flash",
+    "index": 79
+  },
+  {
+    "at": "2026-07-31T00:18:25.501Z",
+    "lab": "Meta",
+    "score": 1536.4,
+    "model": "muse-spark-1.1",
+    "index": 79
+  },
+  {
+    "at": "2026-07-31T00:18:25.501Z",
+    "lab": "SpaceXAI",
+    "score": 1550.5,
+    "model": "grok-4.5",
+    "index": 79
+  },
+  {
+    "at": "2026-07-31T22:30:37.554Z",
+    "lab": "Anthropic",
+    "score": 1703.7,
+    "model": "claude-opus-5-max",
+    "index": 80
+  },
+  {
+    "at": "2026-07-31T22:30:37.554Z",
+    "lab": "OpenAI",
+    "score": 1620.7,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 80
+  },
+  {
+    "at": "2026-07-31T22:30:37.554Z",
+    "lab": "Google",
+    "score": 1531.5,
+    "model": "gemini-3.6-flash",
+    "index": 80
+  },
+  {
+    "at": "2026-07-31T22:30:37.554Z",
+    "lab": "Meta",
+    "score": 1535.3,
+    "model": "muse-spark-1.1",
+    "index": 80
+  },
+  {
+    "at": "2026-07-31T22:30:37.554Z",
+    "lab": "SpaceXAI",
+    "score": 1550.4,
+    "model": "grok-4.5",
+    "index": 80
+  },
+  {
+    "at": "2026-08-01T22:38:29.717Z",
+    "lab": "Anthropic",
+    "score": 1702.9,
+    "model": "claude-opus-5-max",
+    "index": 81
+  },
+  {
+    "at": "2026-08-01T22:38:29.717Z",
+    "lab": "OpenAI",
+    "score": 1621.1,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 81
+  },
+  {
+    "at": "2026-08-01T22:38:29.717Z",
+    "lab": "Google",
+    "score": 1532.2,
+    "model": "gemini-3.6-flash",
+    "index": 81
+  },
+  {
+    "at": "2026-08-01T22:38:29.717Z",
+    "lab": "Meta",
+    "score": 1535.9,
+    "model": "muse-spark-1.1",
+    "index": 81
+  },
+  {
+    "at": "2026-08-01T22:38:29.717Z",
+    "lab": "SpaceXAI",
+    "score": 1549.8,
+    "model": "grok-4.5",
+    "index": 81
+  },
+  {
+    "at": "2026-08-01T22:40:10.545Z",
+    "lab": "Anthropic",
+    "score": 1704.7,
+    "model": "claude-opus-5-max",
+    "index": 82
+  },
+  {
+    "at": "2026-08-01T22:40:10.545Z",
+    "lab": "OpenAI",
+    "score": 1620.3,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 82
+  },
+  {
+    "at": "2026-08-01T22:40:10.545Z",
+    "lab": "Google",
+    "score": 1532.5,
+    "model": "gemini-3.6-flash",
+    "index": 82
+  },
+  {
+    "at": "2026-08-01T22:40:10.545Z",
+    "lab": "Meta",
+    "score": 1535.9,
+    "model": "muse-spark-1.1",
+    "index": 82
+  },
+  {
+    "at": "2026-08-01T22:40:10.545Z",
+    "lab": "SpaceXAI",
+    "score": 1549.2,
+    "model": "grok-4.5",
+    "index": 82
+  },
+  {
+    "at": "2026-08-03T02:18:48.225Z",
+    "lab": "Anthropic",
+    "score": 1704.7,
+    "model": "claude-opus-5-max",
+    "index": 83
+  },
+  {
+    "at": "2026-08-03T02:18:48.225Z",
+    "lab": "OpenAI",
+    "score": 1620.3,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 83
+  },
+  {
+    "at": "2026-08-03T02:18:48.225Z",
+    "lab": "Google",
+    "score": 1532.5,
+    "model": "gemini-3.6-flash",
+    "index": 83
+  },
+  {
+    "at": "2026-08-03T02:18:48.225Z",
+    "lab": "Meta",
+    "score": 1535.9,
+    "model": "muse-spark-1.1",
+    "index": 83
+  },
+  {
+    "at": "2026-08-03T02:18:48.225Z",
+    "lab": "SpaceXAI",
+    "score": 1549.2,
+    "model": "grok-4.5",
+    "index": 83
+  },
+  {
+    "at": "2026-08-07T00:25:31.666Z",
+    "lab": "Anthropic",
+    "score": 1685.9,
+    "model": "claude-opus-5-max",
+    "index": 84
+  },
+  {
+    "at": "2026-08-07T00:25:31.666Z",
+    "lab": "OpenAI",
+    "score": 1620,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 84
+  },
+  {
+    "at": "2026-08-07T00:25:31.666Z",
+    "lab": "Google",
+    "score": 1536.2,
+    "model": "gemini-3.6-flash",
+    "index": 84
+  },
+  {
+    "at": "2026-08-07T00:25:31.666Z",
+    "lab": "Meta",
+    "score": 1544.1,
+    "model": "muse-spark-1.2 (xHigh)",
+    "index": 84
+  },
+  {
+    "at": "2026-08-07T00:25:31.666Z",
+    "lab": "SpaceXAI",
+    "score": 1552.4,
+    "model": "grok-4.5",
+    "index": 84
+  },
+  {
+    "at": "2026-08-10T23:29:39.656Z",
+    "lab": "Anthropic",
+    "score": 1691.8,
+    "model": "claude-opus-5-max",
+    "index": 85
+  },
+  {
+    "at": "2026-08-10T23:29:39.656Z",
+    "lab": "OpenAI",
+    "score": 1622.9,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 85
+  },
+  {
+    "at": "2026-08-10T23:29:39.656Z",
+    "lab": "Google",
+    "score": 1536.2,
+    "model": "gemini-3.6-flash",
+    "index": 85
+  },
+  {
+    "at": "2026-08-10T23:29:39.656Z",
+    "lab": "Meta",
+    "score": 1537.5,
+    "model": "muse-spark-1.1",
+    "index": 85
+  },
+  {
+    "at": "2026-08-10T23:29:39.656Z",
+    "lab": "SpaceXAI",
+    "score": 1553.8,
+    "model": "grok-4.5",
+    "index": 85
+  },
+  {
+    "at": "2026-08-11T22:24:19.868Z",
+    "lab": "Anthropic",
+    "score": 1692,
+    "model": "claude-opus-5-max",
+    "index": 86
+  },
+  {
+    "at": "2026-08-11T22:24:19.868Z",
+    "lab": "OpenAI",
+    "score": 1622.9,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 86
+  },
+  {
+    "at": "2026-08-11T22:24:19.868Z",
+    "lab": "Google",
+    "score": 1537,
+    "model": "gemini-3.6-flash",
+    "index": 86
+  },
+  {
+    "at": "2026-08-11T22:24:19.868Z",
+    "lab": "Meta",
+    "score": 1537.3,
+    "model": "muse-spark-1.1",
+    "index": 86
+  },
+  {
+    "at": "2026-08-11T22:24:19.868Z",
+    "lab": "SpaceXAI",
+    "score": 1553.6,
+    "model": "grok-4.5",
+    "index": 86
+  },
+  {
+    "at": "2026-08-12T15:37:06.679Z",
+    "lab": "Anthropic",
+    "score": 1691.3,
+    "model": "claude-opus-5-max",
+    "index": 87
+  },
+  {
+    "at": "2026-08-12T15:37:06.679Z",
+    "lab": "OpenAI",
+    "score": 1622.2,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 87
+  },
+  {
+    "at": "2026-08-12T15:37:06.679Z",
+    "lab": "Google",
+    "score": 1537.5,
+    "model": "gemini-3.6-flash",
+    "index": 87
+  },
+  {
+    "at": "2026-08-12T15:37:06.679Z",
+    "lab": "Meta",
+    "score": 1538.6,
+    "model": "muse-spark-1.1",
+    "index": 87
+  },
+  {
+    "at": "2026-08-12T15:37:06.679Z",
+    "lab": "SpaceXAI",
+    "score": 1617.9,
+    "model": "grok-4.6-high",
+    "index": 87
+  },
+  {
+    "at": "2026-08-13T04:04:00.530Z",
+    "lab": "Anthropic",
+    "score": 1691.3,
+    "model": "claude-opus-5-max",
+    "index": 88
+  },
+  {
+    "at": "2026-08-13T04:04:00.530Z",
+    "lab": "OpenAI",
+    "score": 1622.4,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 88
+  },
+  {
+    "at": "2026-08-13T04:04:00.530Z",
+    "lab": "Google",
+    "score": 1537.7,
+    "model": "gemini-3.6-flash-high",
+    "index": 88
+  },
+  {
+    "at": "2026-08-13T04:04:00.530Z",
+    "lab": "Meta",
+    "score": 1538.4,
+    "model": "muse-spark-1.1",
+    "index": 88
+  },
+  {
+    "at": "2026-08-13T04:04:00.530Z",
+    "lab": "SpaceXAI",
+    "score": 1630.3,
+    "model": "grok-4.6-high",
+    "index": 88
+  },
+  {
+    "at": "2026-08-15T03:00:45.246Z",
+    "lab": "Anthropic",
+    "score": 1691.5,
+    "model": "claude-opus-5-max",
+    "index": 89
+  },
+  {
+    "at": "2026-08-15T03:00:45.246Z",
+    "lab": "OpenAI",
+    "score": 1621.6,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 89
+  },
+  {
+    "at": "2026-08-15T03:00:45.246Z",
+    "lab": "Google",
+    "score": 1587.5,
+    "model": "gemini-3.7-flash-high",
+    "index": 89
+  },
+  {
+    "at": "2026-08-15T03:00:45.246Z",
+    "lab": "Meta",
+    "score": 1537.7,
+    "model": "muse-spark-1.1",
+    "index": 89
+  },
+  {
+    "at": "2026-08-15T03:00:45.246Z",
+    "lab": "SpaceXAI",
+    "score": 1631.1,
+    "model": "grok-4.6-high",
+    "index": 89
+  },
+  {
+    "at": "2026-08-19T19:47:59.730Z",
+    "lab": "Anthropic",
+    "score": 1690.9,
+    "model": "claude-opus-5-max",
+    "index": 90
+  },
+  {
+    "at": "2026-08-19T19:47:59.730Z",
+    "lab": "OpenAI",
+    "score": 1619.1,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 90
+  },
+  {
+    "at": "2026-08-19T19:47:59.730Z",
+    "lab": "Google",
+    "score": 1587.9,
+    "model": "gemini-3.7-flash-high",
+    "index": 90
+  },
+  {
+    "at": "2026-08-19T19:47:59.730Z",
+    "lab": "Meta",
+    "score": 1538.7,
+    "model": "muse-spark-1.1",
+    "index": 90
+  },
+  {
+    "at": "2026-08-19T19:47:59.730Z",
+    "lab": "SpaceXAI",
+    "score": 1629.1,
+    "model": "grok-4.6-high",
+    "index": 90
+  },
+  {
+    "at": "2026-08-22T01:12:38.677Z",
+    "lab": "Anthropic",
+    "score": 1690.5,
+    "model": "claude-opus-5-max",
+    "index": 91
+  },
+  {
+    "at": "2026-08-22T01:12:38.677Z",
+    "lab": "OpenAI",
+    "score": 1618.8,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 91
+  },
+  {
+    "at": "2026-08-22T01:12:38.677Z",
+    "lab": "Google",
+    "score": 1587.7,
+    "model": "gemini-3.7-flash-high",
+    "index": 91
+  },
+  {
+    "at": "2026-08-22T01:12:38.677Z",
+    "lab": "Meta",
+    "score": 1539,
+    "model": "muse-spark-1.1",
+    "index": 91
+  },
+  {
+    "at": "2026-08-22T01:12:38.677Z",
+    "lab": "SpaceXAI",
+    "score": 1628.9,
+    "model": "grok-4.6-high",
+    "index": 91
+  },
+  {
+    "at": "2026-08-22T01:35:13.029Z",
+    "lab": "Anthropic",
+    "score": 1690.6,
+    "model": "claude-opus-5-max",
+    "index": 92
+  },
+  {
+    "at": "2026-08-22T01:35:13.029Z",
+    "lab": "OpenAI",
+    "score": 1618.7,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 92
+  },
+  {
+    "at": "2026-08-22T01:35:13.029Z",
+    "lab": "Google",
+    "score": 1587,
+    "model": "gemini-3.7-flash-high",
+    "index": 92
+  },
+  {
+    "at": "2026-08-22T01:35:13.029Z",
+    "lab": "Meta",
+    "score": 1539,
+    "model": "muse-spark-1.1",
+    "index": 92
+  },
+  {
+    "at": "2026-08-22T01:35:13.029Z",
+    "lab": "SpaceXAI",
+    "score": 1628.8,
+    "model": "grok-4.6-high",
+    "index": 92
+  },
+  {
+    "at": "2026-08-31T01:42:50.310Z",
+    "lab": "Anthropic",
+    "score": 1688.3,
+    "model": "claude-opus-5-max",
+    "index": 93
+  },
+  {
+    "at": "2026-08-31T01:42:50.310Z",
+    "lab": "OpenAI",
+    "score": 1616.2,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 93
+  },
+  {
+    "at": "2026-08-31T01:42:50.310Z",
+    "lab": "Google",
+    "score": 1586.5,
+    "model": "gemini-3.7-flash-high",
+    "index": 93
+  },
+  {
+    "at": "2026-08-31T01:42:50.310Z",
+    "lab": "Meta",
+    "score": 1539.6,
+    "model": "muse-spark-1.1",
+    "index": 93
+  },
+  {
+    "at": "2026-08-31T01:42:50.310Z",
+    "lab": "SpaceXAI",
+    "score": 1629,
+    "model": "grok-4.6-high",
+    "index": 93
+  },
+  {
+    "at": "2026-09-02T02:21:42.238Z",
+    "lab": "Anthropic",
+    "score": 1687.9,
+    "model": "claude-opus-5-max",
+    "index": 94
+  },
+  {
+    "at": "2026-09-02T02:21:42.238Z",
+    "lab": "OpenAI",
+    "score": 1616.5,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 94
+  },
+  {
+    "at": "2026-09-02T02:21:42.238Z",
+    "lab": "Google",
+    "score": 1586.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 94
+  },
+  {
+    "at": "2026-09-02T02:21:42.238Z",
+    "lab": "Meta",
+    "score": 1539.7,
+    "model": "muse-spark-1.1",
+    "index": 94
+  },
+  {
+    "at": "2026-09-02T02:21:42.238Z",
+    "lab": "SpaceXAI",
+    "score": 1629,
+    "model": "grok-4.6-high",
+    "index": 94
+  },
+  {
+    "at": "2026-09-02T04:09:37.315Z",
+    "lab": "Anthropic",
+    "score": 1686.9,
+    "model": "claude-opus-5-max",
+    "index": 95
+  },
+  {
+    "at": "2026-09-02T04:09:37.315Z",
+    "lab": "OpenAI",
+    "score": 1616.5,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 95
+  },
+  {
+    "at": "2026-09-02T04:09:37.315Z",
+    "lab": "Google",
+    "score": 1586.5,
+    "model": "gemini-3.7-flash-high",
+    "index": 95
+  },
+  {
+    "at": "2026-09-02T04:09:37.315Z",
+    "lab": "Meta",
+    "score": 1539.7,
+    "model": "muse-spark-1.1",
+    "index": 95
+  },
+  {
+    "at": "2026-09-02T04:09:37.315Z",
+    "lab": "SpaceXAI",
+    "score": 1628.9,
+    "model": "grok-4.6-high",
+    "index": 95
+  },
+  {
+    "at": "2026-09-02T16:50:17.943Z",
+    "lab": "Anthropic",
+    "score": 1765.4,
+    "model": "claude-fable-5.1-max",
+    "index": 96
+  },
+  {
+    "at": "2026-09-02T16:50:17.943Z",
+    "lab": "OpenAI",
+    "score": 1616.4,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 96
+  },
+  {
+    "at": "2026-09-02T16:50:17.943Z",
+    "lab": "Google",
+    "score": 1586.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 96
+  },
+  {
+    "at": "2026-09-02T16:50:17.943Z",
+    "lab": "Meta",
+    "score": 1539.8,
+    "model": "muse-spark-1.1",
+    "index": 96
+  },
+  {
+    "at": "2026-09-02T16:50:17.943Z",
+    "lab": "SpaceXAI",
+    "score": 1629.1,
+    "model": "grok-4.6-high",
+    "index": 96
+  },
+  {
+    "at": "2026-09-02T16:55:13.106Z",
+    "lab": "Anthropic",
+    "score": 1765.4,
+    "model": "claude-fable-5.1-max",
+    "index": 97
+  },
+  {
+    "at": "2026-09-02T16:55:13.106Z",
+    "lab": "OpenAI",
+    "score": 1616.4,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 97
+  },
+  {
+    "at": "2026-09-02T16:55:13.106Z",
+    "lab": "Google",
+    "score": 1586.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 97
+  },
+  {
+    "at": "2026-09-02T16:55:13.106Z",
+    "lab": "Meta",
+    "score": 1539.8,
+    "model": "muse-spark-1.1",
+    "index": 97
+  },
+  {
+    "at": "2026-09-02T16:55:13.106Z",
+    "lab": "SpaceXAI",
+    "score": 1629.1,
+    "model": "grok-4.6-high",
+    "index": 97
+  },
+  {
+    "at": "2026-09-04T20:24:01.345Z",
+    "lab": "Anthropic",
+    "score": 1762.6,
+    "model": "claude-fable-5.1-max",
+    "index": 98
+  },
+  {
+    "at": "2026-09-04T20:24:01.345Z",
+    "lab": "OpenAI",
+    "score": 1617.7,
+    "model": "gpt-5.6-sol-xhigh (codex-harness)",
+    "index": 98
+  },
+  {
+    "at": "2026-09-04T20:24:01.345Z",
+    "lab": "Google",
+    "score": 1587,
+    "model": "gemini-3.7-flash-high",
+    "index": 98
+  },
+  {
+    "at": "2026-09-04T20:24:01.345Z",
+    "lab": "Meta",
+    "score": 1618.4,
+    "model": "muse-spark-1.3 (xHigh)",
+    "index": 98
+  },
+  {
+    "at": "2026-09-04T20:24:01.345Z",
+    "lab": "SpaceXAI",
+    "score": 1625,
+    "model": "grok-4.6-high",
+    "index": 98
+  },
+  {
+    "at": "2026-09-05T17:01:36.924Z",
+    "lab": "Anthropic",
+    "score": 1762.2,
+    "model": "claude-fable-5.1-max",
+    "index": 99
+  },
+  {
+    "at": "2026-09-05T17:01:36.924Z",
+    "lab": "OpenAI",
+    "score": 1797,
+    "model": "gpt-6-astra-max",
+    "index": 99
+  },
+  {
+    "at": "2026-09-05T17:01:36.924Z",
+    "lab": "Google",
+    "score": 1586.9,
+    "model": "gemini-3.7-flash-high",
+    "index": 99
+  },
+  {
+    "at": "2026-09-05T17:01:36.924Z",
+    "lab": "Meta",
+    "score": 1622.5,
+    "model": "muse-spark-1.3 (xHigh)",
+    "index": 99
+  },
+  {
+    "at": "2026-09-05T17:01:36.924Z",
+    "lab": "SpaceXAI",
+    "score": 1624.9,
+    "model": "grok-4.6-high",
+    "index": 99
+  },
+  {
+    "at": "2026-09-08T22:32:25.863Z",
+    "lab": "Anthropic",
+    "score": 1764,
+    "model": "claude-fable-5.1-max",
+    "index": 100
+  },
+  {
+    "at": "2026-09-08T22:32:25.863Z",
+    "lab": "OpenAI",
+    "score": 1796.2,
+    "model": "gpt-6-astra-max",
+    "index": 100
+  },
+  {
+    "at": "2026-09-08T22:32:25.863Z",
+    "lab": "Google",
+    "score": 1587,
+    "model": "gemini-3.7-flash-high",
+    "index": 100
+  },
+  {
+    "at": "2026-09-08T22:32:25.863Z",
+    "lab": "Meta",
+    "score": 1625.1,
+    "model": "muse-spark-1.3 (xHigh)",
+    "index": 100
+  },
+  {
+    "at": "2026-09-08T22:32:25.863Z",
+    "lab": "SpaceXAI",
+    "score": 1623.5,
+    "model": "grok-4.6-high",
+    "index": 100
+  },
+  {
+    "at": "2026-09-08T22:47:59.397Z",
+    "lab": "Anthropic",
+    "score": 1764,
+    "model": "claude-fable-5.1-max",
+    "index": 101
+  },
+  {
+    "at": "2026-09-08T22:47:59.397Z",
+    "lab": "OpenAI",
+    "score": 1796.2,
+    "model": "gpt-6-astra-max",
+    "index": 101
+  },
+  {
+    "at": "2026-09-08T22:47:59.397Z",
+    "lab": "Google",
+    "score": 1587,
+    "model": "gemini-3.7-flash-high",
+    "index": 101
+  },
+  {
+    "at": "2026-09-08T22:47:59.397Z",
+    "lab": "Meta",
+    "score": 1650,
+    "model": "muse-spark-1.3-max",
+    "index": 101
+  },
+  {
+    "at": "2026-09-08T22:47:59.397Z",
+    "lab": "SpaceXAI",
+    "score": 1623.5,
+    "model": "grok-4.6-high",
+    "index": 101
+  },
+  {
+    "at": "2026-09-11T21:48:08.784Z",
+    "lab": "Anthropic",
+    "score": 1758,
+    "model": "claude-fable-5.1-max",
+    "index": 102
+  },
+  {
+    "at": "2026-09-11T21:48:08.784Z",
+    "lab": "OpenAI",
+    "score": 1800.3,
+    "model": "gpt-6-astra-max",
+    "index": 102
+  },
+  {
+    "at": "2026-09-11T21:48:08.784Z",
+    "lab": "Google",
+    "score": 1587.3,
+    "model": "gemini-3.7-flash-high",
+    "index": 102
+  },
+  {
+    "at": "2026-09-11T21:48:08.784Z",
+    "lab": "Meta",
+    "score": 1651.9,
+    "model": "muse-spark-1.3-max",
+    "index": 102
+  },
+  {
+    "at": "2026-09-11T21:48:08.784Z",
+    "lab": "SpaceXAI",
+    "score": 1617.6,
+    "model": "grok-4.6-high",
+    "index": 102
+  },
+  {
+    "at": "2026-09-22T18:46:32.823Z",
+    "lab": "Anthropic",
+    "score": 1754.9,
+    "model": "claude-fable-5.1-max",
+    "index": 103
+  },
+  {
+    "at": "2026-09-22T18:46:32.823Z",
+    "lab": "OpenAI",
+    "score": 1793.2,
+    "model": "gpt-6-astra-max",
+    "index": 103
+  },
+  {
+    "at": "2026-09-22T18:46:32.823Z",
+    "lab": "Google",
+    "score": 1595,
+    "model": "gemini-3.7-flash-high",
+    "index": 103
+  },
+  {
+    "at": "2026-09-22T18:46:32.823Z",
+    "lab": "Meta",
+    "score": 1656.7,
+    "model": "muse-spark-1.3-max",
+    "index": 103
+  },
+  {
+    "at": "2026-09-22T18:46:32.823Z",
+    "lab": "SpaceXAI",
+    "score": 1632.5,
+    "model": "grok-4.7-xhigh",
+    "index": 103
+  },
+  {
+    "at": "2026-09-23T16:43:58.772Z",
+    "lab": "Anthropic",
+    "score": 1752.8,
+    "model": "claude-fable-5.1-max",
+    "index": 104
+  },
+  {
+    "at": "2026-09-23T16:43:58.772Z",
+    "lab": "OpenAI",
+    "score": 1793.1,
+    "model": "gpt-6-astra-max",
+    "index": 104
+  },
+  {
+    "at": "2026-09-23T16:43:58.772Z",
+    "lab": "Google",
+    "score": 1595.7,
+    "model": "gemini-3.7-flash-high",
+    "index": 104
+  },
+  {
+    "at": "2026-09-23T16:43:58.772Z",
+    "lab": "Meta",
+    "score": 1657.2,
+    "model": "muse-spark-1.3-max",
+    "index": 104
+  },
+  {
+    "at": "2026-09-23T16:43:58.772Z",
+    "lab": "SpaceXAI",
+    "score": 1625.6,
+    "model": "grok-4.7-xhigh",
+    "index": 104
+  },
+  {
+    "at": "2026-09-24T02:24:24.281Z",
+    "lab": "Anthropic",
+    "score": 1818.4,
+    "model": "claude-opus-5.5-max",
+    "index": 105
+  },
+  {
+    "at": "2026-09-24T02:24:24.281Z",
+    "lab": "OpenAI",
+    "score": 1792.2,
+    "model": "gpt-6-astra-max",
+    "index": 105
+  },
+  {
+    "at": "2026-09-24T02:24:24.281Z",
+    "lab": "Google",
+    "score": 1594.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 105
+  },
+  {
+    "at": "2026-09-24T02:24:24.281Z",
+    "lab": "Meta",
+    "score": 1658.2,
+    "model": "muse-spark-1.3-max",
+    "index": 105
+  },
+  {
+    "at": "2026-09-24T02:24:24.281Z",
+    "lab": "SpaceXAI",
+    "score": 1632.3,
+    "model": "grok-4.7-xhigh",
+    "index": 105
+  },
+  {
+    "at": "2026-09-24T17:11:42.326Z",
+    "lab": "Anthropic",
+    "score": 1818.4,
+    "model": "claude-opus-5.5-max",
+    "index": 106
+  },
+  {
+    "at": "2026-09-24T17:11:42.326Z",
+    "lab": "OpenAI",
+    "score": 1792.2,
+    "model": "gpt-6-astra-max",
+    "index": 106
+  },
+  {
+    "at": "2026-09-24T17:11:42.326Z",
+    "lab": "Google",
+    "score": 1594.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 106
+  },
+  {
+    "at": "2026-09-24T17:11:42.326Z",
+    "lab": "Meta",
+    "score": 1658.2,
+    "model": "muse-spark-1.3-max",
+    "index": 106
+  },
+  {
+    "at": "2026-09-24T17:11:42.326Z",
+    "lab": "SpaceXAI",
+    "score": 1632.3,
+    "model": "grok-4.7-xhigh",
+    "index": 106
+  },
+  {
+    "at": "2026-09-24T18:13:34.543Z",
+    "lab": "Anthropic",
+    "score": 1818.4,
+    "model": "claude-opus-5.5-max",
+    "index": 107
+  },
+  {
+    "at": "2026-09-24T18:13:34.543Z",
+    "lab": "OpenAI",
+    "score": 1792.2,
+    "model": "gpt-6-astra-max",
+    "index": 107
+  },
+  {
+    "at": "2026-09-24T18:13:34.543Z",
+    "lab": "Google",
+    "score": 1594.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 107
+  },
+  {
+    "at": "2026-09-24T18:13:34.543Z",
+    "lab": "Meta",
+    "score": 1658.2,
+    "model": "muse-spark-1.3-max",
+    "index": 107
+  },
+  {
+    "at": "2026-09-24T18:13:34.543Z",
+    "lab": "SpaceXAI",
+    "score": 1632.3,
+    "model": "grok-4.7-xhigh",
+    "index": 107
+  },
+  {
+    "at": "2026-09-24T18:28:42.085Z",
+    "lab": "Anthropic",
+    "score": 1818.4,
+    "model": "claude-opus-5.5-max",
+    "index": 108
+  },
+  {
+    "at": "2026-09-24T18:28:42.085Z",
+    "lab": "OpenAI",
+    "score": 1792.2,
+    "model": "gpt-6-astra-max",
+    "index": 108
+  },
+  {
+    "at": "2026-09-24T18:28:42.085Z",
+    "lab": "Google",
+    "score": 1594.6,
+    "model": "gemini-3.7-flash-high",
+    "index": 108
+  },
+  {
+    "at": "2026-09-24T18:28:42.085Z",
+    "lab": "Meta",
+    "score": 1658.2,
+    "model": "muse-spark-1.3-max",
+    "index": 108
+  },
+  {
+    "at": "2026-09-24T18:28:42.085Z",
+    "lab": "SpaceXAI",
+    "score": 1632.3,
+    "model": "grok-4.7-xhigh",
+    "index": 108
+  },
+  {
+    "at": "2026-09-25T19:40:35.285Z",
+    "lab": "Anthropic",
+    "score": 1826.7,
+    "model": "claude-opus-5.5-max",
+    "index": 109
+  },
+  {
+    "at": "2026-09-25T19:40:35.285Z",
+    "lab": "OpenAI",
+    "score": 1791.7,
+    "model": "gpt-6-astra-max",
+    "index": 109
+  },
+  {
+    "at": "2026-09-25T19:40:35.285Z",
+    "lab": "Google",
+    "score": 1593.3,
+    "model": "gemini-3.7-flash-high",
+    "index": 109
+  },
+  {
+    "at": "2026-09-25T19:40:35.285Z",
+    "lab": "Meta",
+    "score": 1655.5,
+    "model": "muse-spark-1.3-max",
+    "index": 109
+  },
+  {
+    "at": "2026-09-25T19:40:35.285Z",
+    "lab": "SpaceXAI",
+    "score": 1629.3,
+    "model": "grok-4.7-xhigh",
+    "index": 109
+  },
+  {
+    "at": "2026-09-29T17:03:43.550Z",
+    "lab": "Anthropic",
+    "score": 1820.3,
+    "model": "claude-opus-5.5-max",
+    "index": 110
+  },
+  {
+    "at": "2026-09-29T17:03:43.550Z",
+    "lab": "OpenAI",
+    "score": 1792,
+    "model": "gpt-6-astra-max",
+    "index": 110
+  },
+  {
+    "at": "2026-09-29T17:03:43.550Z",
+    "lab": "Google",
+    "score": 1593,
+    "model": "gemini-3.7-flash-high",
+    "index": 110
+  },
+  {
+    "at": "2026-09-29T17:03:43.550Z",
+    "lab": "Meta",
+    "score": 1654.7,
+    "model": "muse-spark-1.3-max",
+    "index": 110
+  },
+  {
+    "at": "2026-09-29T17:03:43.550Z",
+    "lab": "SpaceXAI",
+    "score": 1636.3,
+    "model": "grok-4.7-xhigh",
+    "index": 110
+  },
+  {
+    "at": "2026-09-30T16:13:39.196Z",
+    "lab": "Anthropic",
+    "score": 1817.8,
+    "model": "claude-opus-5.5-max",
+    "index": 111
+  },
+  {
+    "at": "2026-09-30T16:13:39.196Z",
+    "lab": "OpenAI",
+    "score": 1789.1,
+    "model": "gpt-6-astra-max",
+    "index": 111
+  },
+  {
+    "at": "2026-09-30T16:13:39.196Z",
+    "lab": "Google",
+    "score": 1592.2,
+    "model": "gemini-3.7-flash-high",
+    "index": 111
+  },
+  {
+    "at": "2026-09-30T16:13:39.196Z",
+    "lab": "Meta",
+    "score": 1655.4,
+    "model": "muse-spark-1.3-max",
+    "index": 111
+  },
+  {
+    "at": "2026-09-30T16:13:39.196Z",
+    "lab": "SpaceXAI",
+    "score": 1636.3,
+    "model": "grok-4.7-xhigh",
+    "index": 111
+  },
+  {
+    "at": "2026-09-30T19:40:17.475Z",
+    "lab": "Anthropic",
+    "score": 1817.8,
+    "model": "claude-opus-5.5-max",
+    "index": 112
+  },
+  {
+    "at": "2026-09-30T19:40:17.475Z",
+    "lab": "OpenAI",
+    "score": 1789.1,
+    "model": "gpt-6-astra-max",
+    "index": 112
+  },
+  {
+    "at": "2026-09-30T19:40:17.475Z",
+    "lab": "Google",
+    "score": 1592.2,
+    "model": "gemini-3.7-flash-high",
+    "index": 112
+  },
+  {
+    "at": "2026-09-30T19:40:17.475Z",
+    "lab": "Meta",
+    "score": 1655.4,
+    "model": "muse-spark-1.3-max",
+    "index": 112
+  },
+  {
+    "at": "2026-09-30T19:40:17.475Z",
+    "lab": "SpaceXAI",
+    "score": 1636.3,
+    "model": "grok-4.7-xhigh",
+    "index": 112
+  },
+  {
+    "at": "2026-09-30T20:14:32.716Z",
+    "lab": "Anthropic",
+    "score": 1817.8,
+    "model": "claude-opus-5.5-max",
+    "index": 113
+  },
+  {
+    "at": "2026-09-30T20:14:32.716Z",
+    "lab": "OpenAI",
+    "score": 1789.1,
+    "model": "gpt-6-astra-max",
+    "index": 113
+  },
+  {
+    "at": "2026-09-30T20:14:32.716Z",
+    "lab": "Google",
+    "score": 1679,
+    "model": "gemini-4-argon-high",
+    "index": 113
+  },
+  {
+    "at": "2026-09-30T20:14:32.716Z",
+    "lab": "Meta",
+    "score": 1655.4,
+    "model": "muse-spark-1.3-max",
+    "index": 113
+  },
+  {
+    "at": "2026-09-30T20:14:32.716Z",
+    "lab": "SpaceXAI",
+    "score": 1636.3,
+    "model": "grok-4.7-xhigh",
+    "index": 113
+  },
+  {
+    "at": "2026-10-01T15:40:12.783Z",
+    "lab": "Anthropic",
+    "score": 1815.4,
+    "model": "claude-opus-5.5-max",
+    "index": 114
+  },
+  {
+    "at": "2026-10-01T15:40:12.783Z",
+    "lab": "OpenAI",
+    "score": 1787.7,
+    "model": "gpt-6-astra-max",
+    "index": 114
+  },
+  {
+    "at": "2026-10-01T15:40:12.783Z",
+    "lab": "Google",
+    "score": 1679.5,
+    "model": "gemini-4-argon-high",
+    "index": 114
+  },
+  {
+    "at": "2026-10-01T15:40:12.783Z",
+    "lab": "Meta",
+    "score": 1656.6,
+    "model": "muse-spark-1.3-max",
+    "index": 114
+  },
+  {
+    "at": "2026-10-01T15:40:12.783Z",
+    "lab": "SpaceXAI",
+    "score": 1637.5,
+    "model": "grok-4.7-xhigh",
+    "index": 114
+  },
+  {
+    "at": "2026-10-07T05:23:26.724Z",
+    "lab": "Anthropic",
+    "score": 1813.6,
+    "model": "claude-opus-5.5-max",
+    "index": 115
+  },
+  {
+    "at": "2026-10-07T05:23:26.724Z",
+    "lab": "OpenAI",
+    "score": 1787.6,
+    "model": "gpt-6-astra-max",
+    "index": 115
+  },
+  {
+    "at": "2026-10-07T05:23:26.724Z",
+    "lab": "Google",
+    "score": 1678.4,
+    "model": "gemini-4-argon-high",
+    "index": 115
+  },
+  {
+    "at": "2026-10-07T05:23:26.724Z",
+    "lab": "Meta",
+    "score": 1656.1,
+    "model": "muse-spark-1.3-max",
+    "index": 115
+  },
+  {
+    "at": "2026-10-07T05:23:26.724Z",
+    "lab": "SpaceXAI",
+    "score": 1638,
+    "model": "grok-4.7-xhigh",
+    "index": 115
+  },
+  {
+    "at": "2026-10-08T15:42:51.664Z",
+    "lab": "Anthropic",
+    "score": 1813,
+    "model": "claude-opus-5.5-max",
+    "index": 116
+  },
+  {
+    "at": "2026-10-08T15:42:51.664Z",
+    "lab": "OpenAI",
+    "score": 1786.1,
+    "model": "gpt-6-astra-max",
+    "index": 116
+  },
+  {
+    "at": "2026-10-08T15:42:51.664Z",
+    "lab": "Google",
+    "score": 1677.8,
+    "model": "gemini-4-argon-high",
+    "index": 116
+  },
+  {
+    "at": "2026-10-08T15:42:51.664Z",
+    "lab": "Meta",
+    "score": 1656.9,
+    "model": "muse-spark-1.3-max",
+    "index": 116
+  },
+  {
+    "at": "2026-10-08T15:42:51.664Z",
+    "lab": "SpaceXAI",
+    "score": 1639.1,
+    "model": "grok-4.7-xhigh",
+    "index": 116
+  },
+  {
+    "at": "2026-10-13T18:35:25.537Z",
+    "lab": "Anthropic",
+    "score": 1811.1,
+    "model": "claude-opus-5.5-max",
+    "index": 117
+  },
+  {
+    "at": "2026-10-13T18:35:25.537Z",
+    "lab": "OpenAI",
+    "score": 1780.2,
+    "model": "gpt-6-astra-max",
+    "index": 117
+  },
+  {
+    "at": "2026-10-13T18:35:25.537Z",
+    "lab": "Google",
+    "score": 1678,
+    "model": "gemini-4-argon-high",
+    "index": 117
+  },
+  {
+    "at": "2026-10-13T18:35:25.537Z",
+    "lab": "Meta",
+    "score": 1658.5,
+    "model": "muse-spark-1.3-max",
+    "index": 117
+  },
+  {
+    "at": "2026-10-13T18:35:25.537Z",
+    "lab": "SpaceXAI",
+    "score": 1640.1,
+    "model": "grok-4.7-xhigh",
+    "index": 117
+  },
+  {
+    "at": "2026-10-16T13:07:30.786Z",
+    "lab": "Anthropic",
+    "score": 1807.5,
+    "model": "claude-opus-5.5-max",
+    "index": 118
+  },
+  {
+    "at": "2026-10-16T13:07:30.786Z",
+    "lab": "OpenAI",
+    "score": 1778,
+    "model": "gpt-6-astra-max",
+    "index": 118
+  },
+  {
+    "at": "2026-10-16T13:07:30.786Z",
+    "lab": "Google",
+    "score": 1678.3,
+    "model": "Gemini 4 Argon (High)",
+    "index": 118
+  },
+  {
+    "at": "2026-10-16T13:07:30.786Z",
+    "lab": "Meta",
+    "score": 1658.1,
+    "model": "Muse Spark 1.3 (Max)",
+    "index": 118
+  },
+  {
+    "at": "2026-10-16T13:07:30.786Z",
+    "lab": "SpaceXAI",
+    "score": 1639.1,
+    "model": "grok-4.7-xhigh",
+    "index": 118
+  },
+  {
+    "at": "2026-10-16T21:28:13.356Z",
+    "lab": "Anthropic",
+    "score": 1807.3,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 119
+  },
+  {
+    "at": "2026-10-16T21:28:13.356Z",
+    "lab": "OpenAI",
+    "score": 1777.2,
+    "model": "GPT-6 Astra (Max)",
+    "index": 119
+  },
+  {
+    "at": "2026-10-16T21:28:13.356Z",
+    "lab": "Google",
+    "score": 1678.2,
+    "model": "Gemini 4 Argon (High)",
+    "index": 119
+  },
+  {
+    "at": "2026-10-16T21:28:13.356Z",
+    "lab": "Meta",
+    "score": 1658.4,
+    "model": "Muse Spark 1.3 (Max)",
+    "index": 119
+  },
+  {
+    "at": "2026-10-16T21:28:13.356Z",
+    "lab": "SpaceXAI",
+    "score": 1638.7,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 119
+  },
+  {
+    "at": "2026-10-18T17:44:52.056Z",
+    "lab": "Anthropic",
+    "score": 1806.2,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 120
+  },
+  {
+    "at": "2026-10-18T17:44:52.056Z",
+    "lab": "OpenAI",
+    "score": 1775.7,
+    "model": "GPT-6 Astra (Max)",
+    "index": 120
+  },
+  {
+    "at": "2026-10-18T17:44:52.056Z",
+    "lab": "Google",
+    "score": 1678.1,
+    "model": "Gemini 4 Argon (High)",
+    "index": 120
+  },
+  {
+    "at": "2026-10-18T17:44:52.056Z",
+    "lab": "Meta",
+    "score": 1659,
+    "model": "Muse Spark 1.3 (Max)",
+    "index": 120
+  },
+  {
+    "at": "2026-10-18T17:44:52.056Z",
+    "lab": "SpaceXAI",
+    "score": 1638.2,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 120
+  },
+  {
+    "at": "2026-10-19T05:51:25.627Z",
+    "lab": "Anthropic",
+    "score": 1806.2,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 121
+  },
+  {
+    "at": "2026-10-19T05:51:25.627Z",
+    "lab": "OpenAI",
+    "score": 1775.2,
+    "model": "GPT-6 Astra (Max)",
+    "index": 121
+  },
+  {
+    "at": "2026-10-19T05:51:25.627Z",
+    "lab": "Google",
+    "score": 1677.9,
+    "model": "Gemini 4 Argon (High)",
+    "index": 121
+  },
+  {
+    "at": "2026-10-19T05:51:25.627Z",
+    "lab": "Meta",
+    "score": 1659,
+    "model": "Muse Spark 1.3 (Max)",
+    "index": 121
+  },
+  {
+    "at": "2026-10-19T05:51:25.627Z",
+    "lab": "SpaceXAI",
+    "score": 1638.3,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 121
+  },
+  {
+    "at": "2026-10-19T17:32:19.874Z",
+    "lab": "Anthropic",
+    "score": 1807.3,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 122
+  },
+  {
+    "at": "2026-10-19T17:32:19.874Z",
+    "lab": "OpenAI",
+    "score": 1773.8,
+    "model": "GPT-6 Astra (Max)",
+    "index": 122
+  },
+  {
+    "at": "2026-10-19T17:32:19.874Z",
+    "lab": "Google",
+    "score": 1678.3,
+    "model": "Gemini 4 Argon (High)",
+    "index": 122
+  },
+  {
+    "at": "2026-10-19T17:32:19.874Z",
+    "lab": "Meta",
+    "score": 1726,
+    "model": "Muse Wonder Full (Max)",
+    "index": 122
+  },
+  {
+    "at": "2026-10-19T17:32:19.874Z",
+    "lab": "SpaceXAI",
+    "score": 1637,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 122
+  },
+  {
+    "at": "2026-10-22T13:36:52.893Z",
+    "lab": "Anthropic",
+    "score": 1806.9,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 123
+  },
+  {
+    "at": "2026-10-22T13:36:52.893Z",
+    "lab": "OpenAI",
+    "score": 1774.7,
+    "model": "GPT-6 Astra (Max)",
+    "index": 123
+  },
+  {
+    "at": "2026-10-22T13:36:52.893Z",
+    "lab": "Google",
+    "score": 1672.7,
+    "model": "Gemini 4 Argon (High)",
+    "index": 123
+  },
+  {
+    "at": "2026-10-22T13:36:52.893Z",
+    "lab": "Meta",
+    "score": 1725.9,
+    "model": "Muse Wonder Full (Max)",
+    "index": 123
+  },
+  {
+    "at": "2026-10-22T13:36:52.893Z",
+    "lab": "SpaceXAI",
+    "score": 1636.6,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 123
+  },
+  {
+    "at": "2026-10-23T16:38:07.836Z",
+    "lab": "Anthropic",
+    "score": 1806.9,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 124
+  },
+  {
+    "at": "2026-10-23T16:38:07.836Z",
+    "lab": "OpenAI",
+    "score": 1774.3,
+    "model": "GPT-6 Astra (Max)",
+    "index": 124
+  },
+  {
+    "at": "2026-10-23T16:38:07.836Z",
+    "lab": "Google",
+    "score": 1674.2,
+    "model": "Gemini 4 Argon (High)",
+    "index": 124
+  },
+  {
+    "at": "2026-10-23T16:38:07.836Z",
+    "lab": "Meta",
+    "score": 1725.9,
+    "model": "Muse Wonder Full (Max)",
+    "index": 124
+  },
+  {
+    "at": "2026-10-23T16:38:07.836Z",
+    "lab": "SpaceXAI",
+    "score": 1637.9,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 124
+  },
+  {
+    "at": "2026-10-27T15:04:02.727Z",
+    "lab": "Anthropic",
+    "score": 1808.7,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 125
+  },
+  {
+    "at": "2026-10-27T15:04:02.727Z",
+    "lab": "OpenAI",
+    "score": 1773.5,
+    "model": "GPT-6 Astra (Max)",
+    "index": 125
+  },
+  {
+    "at": "2026-10-27T15:04:02.727Z",
+    "lab": "Google",
+    "score": 1679.9,
+    "model": "Gemini 4 Argon (High)",
+    "index": 125
+  },
+  {
+    "at": "2026-10-27T15:04:02.727Z",
+    "lab": "Meta",
+    "score": 1726.1,
+    "model": "Muse Wonder Full (Max)",
+    "index": 125
+  },
+  {
+    "at": "2026-10-27T15:04:02.727Z",
+    "lab": "SpaceXAI",
+    "score": 1637.2,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 125
+  },
+  {
+    "at": "2026-10-28T16:29:45.085Z",
+    "lab": "Anthropic",
+    "score": 1809.8,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 126
+  },
+  {
+    "at": "2026-10-28T16:29:45.085Z",
+    "lab": "OpenAI",
+    "score": 1773.4,
+    "model": "GPT-6 Astra (Max)",
+    "index": 126
+  },
+  {
+    "at": "2026-10-28T16:29:45.085Z",
+    "lab": "Google",
+    "score": 1768.2,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 126
+  },
+  {
+    "at": "2026-10-28T16:29:45.085Z",
+    "lab": "Meta",
+    "score": 1725.3,
+    "model": "Muse Wonder Full (Max)",
+    "index": 126
+  },
+  {
+    "at": "2026-10-28T16:29:45.085Z",
+    "lab": "SpaceXAI",
+    "score": 1637.5,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 126
+  },
+  {
+    "at": "2026-11-06T18:38:05.121Z",
+    "lab": "Anthropic",
+    "score": 1814.3,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 127
+  },
+  {
+    "at": "2026-11-06T18:38:05.121Z",
+    "lab": "OpenAI",
+    "score": 1769.8,
+    "model": "GPT-6 Astra (Max)",
+    "index": 127
+  },
+  {
+    "at": "2026-11-06T18:38:05.121Z",
+    "lab": "Google",
+    "score": 1767.2,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 127
+  },
+  {
+    "at": "2026-11-06T18:38:05.121Z",
+    "lab": "Meta",
+    "score": 1726,
+    "model": "Muse Wonder Full (Max)",
+    "index": 127
+  },
+  {
+    "at": "2026-11-06T18:38:05.121Z",
+    "lab": "SpaceXAI",
+    "score": 1638.3,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 127
+  },
+  {
+    "at": "2026-11-08T17:59:29.787Z",
+    "lab": "Anthropic",
+    "score": 1818.2,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 128
+  },
+  {
+    "at": "2026-11-08T17:59:29.787Z",
+    "lab": "OpenAI",
+    "score": 1766.9,
+    "model": "GPT-6 Astra (Max)",
+    "index": 128
+  },
+  {
+    "at": "2026-11-08T17:59:29.787Z",
+    "lab": "Google",
+    "score": 1768.1,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 128
+  },
+  {
+    "at": "2026-11-08T17:59:29.787Z",
+    "lab": "Meta",
+    "score": 1723.7,
+    "model": "Muse Wonder Full (Max)",
+    "index": 128
+  },
+  {
+    "at": "2026-11-08T17:59:29.787Z",
+    "lab": "SpaceXAI",
+    "score": 1639.7,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 128
+  },
+  {
+    "at": "2026-11-09T18:16:15.246Z",
+    "lab": "Anthropic",
+    "score": 1817.7,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 129
+  },
+  {
+    "at": "2026-11-09T18:16:15.246Z",
+    "lab": "OpenAI",
+    "score": 1766.8,
+    "model": "GPT-6 Astra (Max)",
+    "index": 129
+  },
+  {
+    "at": "2026-11-09T18:16:15.246Z",
+    "lab": "Google",
+    "score": 1768,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 129
+  },
+  {
+    "at": "2026-11-09T18:16:15.246Z",
+    "lab": "Meta",
+    "score": 1723.9,
+    "model": "Muse Wonder Full (Max)",
+    "index": 129
+  },
+  {
+    "at": "2026-11-09T18:16:15.246Z",
+    "lab": "SpaceXAI",
+    "score": 1639.4,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 129
+  },
+  {
+    "at": "2026-11-11T01:09:35.878Z",
+    "lab": "Anthropic",
+    "score": 1835.8,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 130
+  },
+  {
+    "at": "2026-11-11T01:09:35.878Z",
+    "lab": "OpenAI",
+    "score": 1764.4,
+    "model": "GPT-6 Astra (Max)",
+    "index": 130
+  },
+  {
+    "at": "2026-11-11T01:09:35.878Z",
+    "lab": "Google",
+    "score": 1768.2,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 130
+  },
+  {
+    "at": "2026-11-11T01:09:35.878Z",
+    "lab": "Meta",
+    "score": 1723.4,
+    "model": "Muse Wonder Full (Max)",
+    "index": 130
+  },
+  {
+    "at": "2026-11-11T01:09:35.878Z",
+    "lab": "SpaceXAI",
+    "score": 1641,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 130
+  },
+  {
+    "at": "2026-11-12T05:54:08.746Z",
+    "lab": "Anthropic",
+    "score": 1837.8,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 131
+  },
+  {
+    "at": "2026-11-12T05:54:08.746Z",
+    "lab": "OpenAI",
+    "score": 1763.8,
+    "model": "GPT-6 Astra (Max)",
+    "index": 131
+  },
+  {
+    "at": "2026-11-12T05:54:08.746Z",
+    "lab": "Google",
+    "score": 1768.2,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 131
+  },
+  {
+    "at": "2026-11-12T05:54:08.746Z",
+    "lab": "Meta",
+    "score": 1723.5,
+    "model": "Muse Wonder Full (Max)",
+    "index": 131
+  },
+  {
+    "at": "2026-11-12T05:54:08.746Z",
+    "lab": "SpaceXAI",
+    "score": 1640.7,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 131
+  },
+  {
+    "at": "2026-11-16T02:07:15.916Z",
+    "lab": "Anthropic",
+    "score": 1826,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 132
+  },
+  {
+    "at": "2026-11-16T02:07:15.916Z",
+    "lab": "OpenAI",
+    "score": 1762.9,
+    "model": "GPT-6 Astra (Max)",
+    "index": 132
+  },
+  {
+    "at": "2026-11-16T02:07:15.916Z",
+    "lab": "Google",
+    "score": 1768.3,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 132
+  },
+  {
+    "at": "2026-11-16T02:07:15.916Z",
+    "lab": "Meta",
+    "score": 1723.9,
+    "model": "Muse Wonder Full (Max)",
+    "index": 132
+  },
+  {
+    "at": "2026-11-16T02:07:15.916Z",
+    "lab": "SpaceXAI",
+    "score": 1640.1,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 132
+  },
+  {
+    "at": "2026-11-18T16:09:00.707Z",
+    "lab": "Anthropic",
+    "score": 1823.8,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 133
+  },
+  {
+    "at": "2026-11-18T16:09:00.707Z",
+    "lab": "OpenAI",
+    "score": 1780.6,
+    "model": "GPT-6.2 Astra (Max)",
+    "index": 133
+  },
+  {
+    "at": "2026-11-18T16:09:00.707Z",
+    "lab": "Google",
+    "score": 1768.5,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 133
+  },
+  {
+    "at": "2026-11-18T16:09:00.707Z",
+    "lab": "Meta",
+    "score": 1723.2,
+    "model": "Muse Wonder Full (Max)",
+    "index": 133
+  },
+  {
+    "at": "2026-11-18T16:09:00.707Z",
+    "lab": "SpaceXAI",
+    "score": 1639,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 133
+  },
+  {
+    "at": "2026-11-20T02:36:51.165Z",
+    "lab": "Anthropic",
+    "score": 1823.4,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 134
+  },
+  {
+    "at": "2026-11-20T02:36:51.165Z",
+    "lab": "OpenAI",
+    "score": 1763.1,
+    "model": "GPT-6 Astra (Max)",
+    "index": 134
+  },
+  {
+    "at": "2026-11-20T02:36:51.165Z",
+    "lab": "Google",
+    "score": 1768.8,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 134
+  },
+  {
+    "at": "2026-11-20T02:36:51.165Z",
+    "lab": "Meta",
+    "score": 1723.2,
+    "model": "Muse Wonder Full (Max)",
+    "index": 134
+  },
+  {
+    "at": "2026-11-20T02:36:51.165Z",
+    "lab": "SpaceXAI",
+    "score": 1638,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 134
+  },
+  {
+    "at": "2026-11-20T23:09:32.307Z",
+    "lab": "Anthropic",
+    "score": 1823.6,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 135
+  },
+  {
+    "at": "2026-11-20T23:09:32.307Z",
+    "lab": "OpenAI",
+    "score": 1766.2,
+    "model": "GPT-6.2 Astra (Max)",
+    "index": 135
+  },
+  {
+    "at": "2026-11-20T23:09:32.307Z",
+    "lab": "Google",
+    "score": 1768.7,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 135
+  },
+  {
+    "at": "2026-11-20T23:09:32.307Z",
+    "lab": "Meta",
+    "score": 1722.6,
+    "model": "Muse Wonder Full (Max)",
+    "index": 135
+  },
+  {
+    "at": "2026-11-20T23:09:32.307Z",
+    "lab": "SpaceXAI",
+    "score": 1638.9,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 135
+  },
+  {
+    "at": "2026-11-22T19:42:16.410Z",
+    "lab": "Anthropic",
+    "score": 1822.1,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 136
+  },
+  {
+    "at": "2026-11-22T19:42:16.410Z",
+    "lab": "OpenAI",
+    "score": 1764.3,
+    "model": "GPT-6 Astra (Max)",
+    "index": 136
+  },
+  {
+    "at": "2026-11-22T19:42:16.410Z",
+    "lab": "Google",
+    "score": 1768.9,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 136
+  },
+  {
+    "at": "2026-11-22T19:42:16.410Z",
+    "lab": "Meta",
+    "score": 1723.1,
+    "model": "Muse Wonder Full (Max)",
+    "index": 136
+  },
+  {
+    "at": "2026-11-22T19:42:16.410Z",
+    "lab": "SpaceXAI",
+    "score": 1639.5,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 136
+  },
+  {
+    "at": "2026-11-23T18:56:09.725Z",
+    "lab": "Anthropic",
+    "score": 1821.7,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 137
+  },
+  {
+    "at": "2026-11-23T18:56:09.725Z",
+    "lab": "OpenAI",
+    "score": 1763.6,
+    "model": "GPT-6 Astra (Max)",
+    "index": 137
+  },
+  {
+    "at": "2026-11-23T18:56:09.725Z",
+    "lab": "Google",
+    "score": 1769,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 137
+  },
+  {
+    "at": "2026-11-23T18:56:09.725Z",
+    "lab": "Meta",
+    "score": 1723.5,
+    "model": "Muse Wonder Full (Max)",
+    "index": 137
+  },
+  {
+    "at": "2026-11-23T18:56:09.725Z",
+    "lab": "SpaceXAI",
+    "score": 1639,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 137
+  },
+  {
+    "at": "2026-12-02T16:07:52.483Z",
+    "lab": "Anthropic",
+    "score": 1819.2,
+    "model": "Claude Fable 5.2 (xHigh)",
+    "index": 138
+  },
+  {
+    "at": "2026-12-02T16:07:52.483Z",
+    "lab": "OpenAI",
+    "score": 1768.6,
+    "model": "GPT-6.2 Astra (Max)",
+    "index": 138
+  },
+  {
+    "at": "2026-12-02T16:07:52.483Z",
+    "lab": "Google",
+    "score": 1760.9,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 138
+  },
+  {
+    "at": "2026-12-02T16:07:52.483Z",
+    "lab": "Meta",
+    "score": 1723.8,
+    "model": "Muse Wonder Full (Max)",
+    "index": 138
+  },
+  {
+    "at": "2026-12-02T16:07:52.483Z",
+    "lab": "SpaceXAI",
+    "score": 1641,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 138
+  },
+  {
+    "at": "2026-12-03T02:06:57.013Z",
+    "lab": "Anthropic",
+    "score": 1817.4,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 139
+  },
+  {
+    "at": "2026-12-03T02:06:57.013Z",
+    "lab": "OpenAI",
+    "score": 1769.8,
+    "model": "GPT-6.2 Astra (Max)",
+    "index": 139
+  },
+  {
+    "at": "2026-12-03T02:06:57.013Z",
+    "lab": "Google",
+    "score": 1759.7,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 139
+  },
+  {
+    "at": "2026-12-03T02:06:57.013Z",
+    "lab": "Meta",
+    "score": 1724.8,
+    "model": "Muse Wonder Full (Max)",
+    "index": 139
+  },
+  {
+    "at": "2026-12-03T02:06:57.013Z",
+    "lab": "SpaceXAI",
+    "score": 1640.4,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 139
+  },
+  {
+    "at": "2026-12-04T17:34:33.457Z",
+    "lab": "Anthropic",
+    "score": 1817.9,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 140
+  },
+  {
+    "at": "2026-12-04T17:34:33.457Z",
+    "lab": "OpenAI",
+    "score": 1771.3,
+    "model": "GPT-6.2 Astra (Max)",
+    "index": 140
+  },
+  {
+    "at": "2026-12-04T17:34:33.457Z",
+    "lab": "Google",
+    "score": 1759.2,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 140
+  },
+  {
+    "at": "2026-12-04T17:34:33.457Z",
+    "lab": "Meta",
+    "score": 1723.5,
+    "model": "Muse Wonder Full (Max)",
+    "index": 140
+  },
+  {
+    "at": "2026-12-04T17:34:33.457Z",
+    "lab": "SpaceXAI",
+    "score": 1640.7,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 140
+  },
+  {
+    "at": "2026-12-07T08:00:00.000Z",
+    "lab": "Anthropic",
+    "score": 1817.9,
+    "model": "Claude Opus 5.5 (Max)",
+    "index": 141
+  },
+  {
+    "at": "2026-12-07T08:00:00.000Z",
+    "lab": "OpenAI",
+    "score": 1771.3,
+    "model": "GPT-6.2 Astra (Max)",
+    "index": 141
+  },
+  {
+    "at": "2026-12-07T08:00:00.000Z",
+    "lab": "Google",
+    "score": 1759.2,
+    "model": "Gemini 4 Carbon (High)",
+    "index": 141
+  },
+  {
+    "at": "2026-12-07T08:00:00.000Z",
+    "lab": "Meta",
+    "score": 1723.5,
+    "model": "Muse Wonder Full (Max)",
+    "index": 141
+  },
+  {
+    "at": "2026-12-07T08:00:00.000Z",
+    "lab": "SpaceXAI",
+    "score": 1640.7,
+    "model": "Grok 4.7 (xHigh)",
+    "index": 141
+  }
+]

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The 2026 Code Race • WebDev</title>
+<style>
+@font-face{font-family:Barlow;font-weight:800;font-style:normal;src:url(data:font/woff2;base64,@barlow-normal)}
+@font-face{font-family:Barlow;font-weight:800;font-style:italic;src:url(data:font/woff2;base64,@barlow-italic)}
+@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,@inter)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#06090c;color:white;font:14px Inter,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100dvh}
+#screen{width:min(100vw,calc((100dvh - 56px)*16 / 9));aspect-ratio:16/9;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#screen:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#hud{pointer-events:none}
+#loading{position:fixed;inset:0;z-index:6;background:#090d12;display:grid;place-content:center;text-align:center;gap:14px;letter-spacing:.13em;color:#cff739;font-size:12px;font-weight:700}
+#loading b{font:italic 800 6vw Barlow;color:#fff;letter-spacing:-.03em}
+nav{display:flex;width:min(100vw,calc((100dvh - 56px)*16 / 9));height:56px;align-items:center;justify-content:center;padding:0 14px;gap:12px}
+button,select{font:650 13px Inter,sans-serif;color:inherit;border:0;background:#1a1f24;border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{background:#313e48}button:focus-visible,select:focus-visible{outline:2px solid #cff739}
+#scrub{flex:1;min-width:35px;accent-color:#d6f338;cursor:pointer}
+#guide{font-size:12px;color:#b9c3ca}
+#clock{font:600 12px Inter;font-variant-numeric:tabular-nums}
+#lens{color:#d5f437}
+#results{color:#e7edf1}
+#board{width:min(736px,96vw);max-width:96vw;max-height:94dvh;margin:auto;border:1px solid #364048;border-radius:8px;padding:0;color:white;background:#0b1016;box-shadow:0 18px 80px #0009;overscroll-behavior:contain}
+#board::backdrop{background:#02070ba3;backdrop-filter:blur(5px)}
+#board header{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:17px 22px 13px}
+#board h2{margin:0;font:italic 800 32px/1 Barlow;letter-spacing:-.015em}
+#board header small{display:block;color:#d5f437;font-size:10px;font-weight:800;letter-spacing:.18em;margin-bottom:6px}
+#closeBoard{font-size:22px;padding:3px 10px;width:35px}
+#board p{color:#bbc6d1;font-size:12px;margin:0 22px 15px;line-height:1.5}
+#board .cols{display:grid;grid-template-columns:16% 24% 1fr 12%;align-items:center;text-align:left;width:100%;padding:0 22px;line-height:1.3}
+#board .cols>:last-child{text-align:right}
+#board .head{background:#19222b;height:32px;font-size:10px;font-weight:750;color:#bdcad6;letter-spacing:.135em}
+#board .list{max-height:calc(94dvh - 160px);overflow:auto;scrollbar-width:thin;scrollbar-color:#40505b transparent}
+#board .list button{background:none;border-top:1px solid #22303b;border-radius:0;min-height:clamp(35px,calc((94dvh - 162px) / 12),44px);color:#fff;font:600 14px Inter,sans-serif;transition:background .12s;outline-offset:-2px}
+#board .list button:hover,#board .list button:focus-visible{background:#1e2a35}
+#board .list button[aria-current=true]{background:#17242d}
+#board time{font-variant-numeric:tabular-nums;color:#c2ced9;font-size:13px}
+#board strong{border-left:4px solid var(--paint);padding-left:9px;font-size:13px}
+#board b{font:800 23px Barlow;color:var(--paint)}
+#board .list button:last-child{border-top:1px solid #84909a}
+#board button:last-child time{color:#dbff44}
+@media(max-width:680px){
+ #board header{padding:14px 14px 8px}#board h2{font-size:27px}
+ #board p{margin:0 14px 11px;font-size:11px}
+ #board .cols{grid-template-columns:60px 1fr 48px;padding:0 12px}
+ #board .head{font-size:9px;height:25px}
+ #board .head span:nth-child(2){display:none}
+ #board .list button{min-height:50px;padding-block:7px;font-size:12px;row-gap:3px}
+ #board time,#board b{grid-row:1 / span 2}#board time{font-size:11px}#board b{grid-column:3;font-size:20px}
+ #board strong{padding-left:5px;font-size:10px;color:#b8c5d3;text-transform:uppercase;letter-spacing:.1em}
+ #board .list{max-height:calc(94dvh - 155px)}
+}
+@media(max-width:1150px){#guide{display:none}}
+@media(max-width:1060px){#guide{display:none}nav{gap:5px;padding:0 4px}button,select{padding:7px;font-size:11px}}
+@media(max-width:650px){#clock{display:none}nav{flex-wrap:wrap;height:auto}#scrub{width:100%;flex-basis:100%;order:-1}}
+@media (max-height:435px) and (orientation:landscape){#guide,#clock{display:none}nav{width:100vw;gap:5px}}
+@media (max-width:440px){#full{display:none}button,select{padding:7px 4px;font-size:10px}nav{gap:3px}}
+</style></head>
+<body>
+<div id="loading"><b>THE 2026 CODE RACE</b><span>PREPARING THE GRID</span></div>
+<main id="screen" aria-label="2026 Code Arena race. Drag to orbit the camera. Scroll or pinch to zoom."><canvas id="track"></canvas><canvas id="hud"></canvas></main>
+<nav aria-label="Replay controls">
+<button id="play">Pause</button><button id="audio">Sound off</button><span id="clock">0:00 / 1:16</span>
+<input type="range" min="0" step=".02" max="76" id="scrub" value="0" aria-label="Replay time">
+<span id="guide">Drag to orbit · Scroll to zoom</span>
+<select id="follow" aria-label="Follow a car"><option value="2">Anthropic</option><option value="3">OpenAI</option><option value="1">Google DeepMind</option><option value="4">Meta</option><option value="0">SpaceXSI</option></select>
+<button id="lens">Orbit 360°</button><button id="results" title="Monthly results (R)" aria-haspopup="dialog" aria-controls="board">Results</button><button id="overlay" title="Show or hide scores (H)" aria-pressed="true">Scores on</button><button id="full" aria-label="Full screen">⛶</button>
+</nav>
+<dialog id="board" aria-labelledby="boardTitle" aria-describedby="boardGuide">
+ <header><div><small>2026 &nbsp;/&nbsp; ARENA WEBDEV</small><h2 id="boardTitle">CHECKPOINT WINNERS</h2></div><button id="closeBoard" aria-label="Close results" autofocus>×</button></header>
+ <p id="boardGuide">Choose a month to jump to its checkpoint. December’s result is provisional through Dec 13.</p>
+ <div class="cols head" aria-hidden="true"><span>DATE</span><span>LAB</span><span>MODEL</span><span>RATING</span></div>
+ <div class="list" id="rows"></div>
+</dialog>
+<script>const ASSETS=@assets;</script><script>@js</script></body></html>
