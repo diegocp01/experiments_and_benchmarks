@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12161b"><title>Afterburn • Runway 09/27</title>
+<link rel="icon" href="data:,"><style>/*STYLE*/</style>
+</head><body class="intro">
+<canvas id="screen" aria-label="Interactive 3D jet takeoff. Drag to orbit, scroll to zoom."></canvas>
+<div id="loading"><div class="wing"></div><b>AFTERBURN</b><span id="loadingText">Preparing the airfield</span></div>
+<div id="ui">
+ <header>
+ <div class="brand"><div class="wing"></div><span>AFTERBURN</span></div>
+ <div class="right"><button id="photo" aria-label="Pause and save still" title="Pause and save still (P)"><svg viewBox="0 0 24 24"><path d="M3.5 6.8H7L9 4h6l2 2.8h3.5A1.5 1.5 0 0 1 22 8.3v10.2a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5V8.3a1.5 1.5 0 0 1 1.5-1.5Z"/><circle cx="12" cy="13" r="4.1"/></svg></button><button id="clean" aria-label="Hide controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></button><button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/></svg></button></div>
+ </header>
+ <footer>
+  <div id="pre"><button id="start"><svg viewBox="0 0 24 24"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>Play with sound</button><button id="quiet">Start muted</button></div>
+  <div id="hint"><span>Drag to orbit</span><i></i><span id="zoomHint">Scroll to zoom</span></div>
+  <div id="dock">
+   <div class="transport">
+    <button id="play" aria-label="Play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg></button>
+    <button id="replay" aria-label="Replay" title="Replay (R)"><svg viewBox="0 0 24 24"><path d="M4 5V11H10 M4 11A8 8 0 1 1 6 17"/></svg></button>
+    <button id="sound" aria-label="Mute" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="soundwave" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/></svg></button>
+    <input id="volume" type="range" aria-label="Volume" min="0" max="100" value="80">
+   </div>
+   <div class="time"><output id="stamp">00:00.00</output><input id="scrub" type="range" aria-label="Time" title="Scrub to seek · Comma and period step through frames" min="0" max="15" step=".001" value="0"><small>00:15</small></div>
+   <div class="transport modes">
+    <button id="speed" title="Playback speed (S)" aria-label="Playback speed">1×</button>
+    <div id="views" aria-label="Camera view"><button data-view="3" title="Film (4)" aria-pressed="true">Film</button><button data-view="0" title="Runway (1)" aria-pressed="false">Runway</button><button data-view="1" title="Flyover (2)">Flyover</button><button data-view="2" title="Orbit (3)">Orbit</button></div>
+   </div>
+  </div>
+ </footer>
+</div>
+<button id="reveal" title="Show controls (H)" aria-label="Show controls"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/><path d="M4 4L20 20"/></svg></button>
+<script>/*BUNDLE*/</script>
+</body></html>
