@@ -1,0 +1,8 @@
+{
+  "name": "runway-after-rain",
+  "private": true,
+  "type": "module",
+  "scripts": {"test":"node --test qa/physics.mjs","build":"node build.mjs","start":"node serve.mjs"},
+  "dependencies":{"three":"0.187.0"},
+  "devDependencies":{"esbuild":"0.28.2","playwright":"1.65.0"}
+}
