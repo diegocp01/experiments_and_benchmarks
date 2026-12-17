@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050912">
+<title>Vesper Keep · Siege of the Valley</title>
+<link rel="icon" href="data:,">
+<style>
+:root {color-scheme:dark;background:#050912;color:#dfc899;font-family:Georgia,serif}
+body{margin:0;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+button{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));background:rgba(6,10,16,.46);display:grid;place-items:center;width:44px;height:44px;border-radius:100%;border:1px solid #d8c29555;color:#f5deb8;cursor:pointer;transition:opacity .25s,background .25s;opacity:.8;touch-action:manipulation}
+button:hover,button:focus-visible{opacity:1;background:#4a3828}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+[aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
+#veil{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#111b29,#04060b);transition:opacity .55s ease-out}
+#veil p {letter-spacing:.38em;font-size:clamp(14px,1.55vw,25px);font-weight:400;text-align:center;animation:rise 2s ease-in-out infinite alternate}
+#veil p::after{content:"";display:block;height:1px;margin:24px auto;background:linear-gradient(90deg,transparent,#cfa264,transparent);width:74%}
+@keyframes rise{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#veil p{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Vesper Keep, a medieval castle under siege. Includes lightning flashes. Drag to orbit. Scroll or pinch to zoom. Double-click or double-tap to approach a place or follow a person. L follows the cavalry. Y goes to the burning camp. Shift-drag or use two fingers to pan. Use WASD to walk, Shift to run, and G to switch between walking and orbit. Press Home for the opening view, Space for automatic orbit, C for the cinematic tour and M for sound."></canvas>
+<button aria-label="Enable sound" aria-pressed="false" aria-keyshortcuts="M" title="Sound · M" id="sound">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3.5 9h4l5-4v14l-5-4h-4Z"/><path class="on" d="M16 8.6a5 5 0 0 1 0 6.8m2.6-9.5a8.6 8.6 0 0 1 0 12.2"/><path class="off" d="m16.8 9.8 4.4 4.4m0-4.4-4.4 4.4"/>
+</svg></button>
+<div id="veil" role="status"><p>VESPER KEEP</p></div>
+<script type="module" src="src/main.js"></script>
+</body></html>
