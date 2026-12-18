@@ -1,13 +1,21 @@
 {
   "name": "vesper-keep",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tools/*.test.mjs && node tools/actors.mjs && node tools/clearance.mjs && node tools/gait.mjs && node tools/paths.mjs",
     "verify": "node tools/verify.mjs",
-    "record": "node tools/record.mjs"
+    "record": "node tools/record.mjs",
+    "standalone": "node tools/standalone.mjs",
+    "offline": "node tools/offline.mjs",
+    "gallery": "node tools/gallery.mjs"
   },
-  "devDependencies": { "playwright": "1.65.0", "three": "0.180.0" }
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.1.1",
+    "playwright": "1.65.0",
+    "three": "0.180.0"
+  }
 }

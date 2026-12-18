@@ -1,38 +1,30 @@
-// Full-resolution stills from the live renderer, without the control overlay.
-import {browser} from './browser.mjs';
-import {mkdir,writeFile} from 'node:fs/promises';
-const base=process.env.VESPER_URL||'http://127.0.0.1:4174/';
-const path='review/stills/';
-const views=[
- ['Valley',66.39,[0,19,0,.61,-.093,76]],
- ['Firelight',5.82,'tour'],
- ['Breach',69.686,'tour'],
- ['Ramparts',63.161,[0,17,0,.578,.129,90]],
- ['Drawbridge',8.57,[24.3,10.72,15.3,.741,-.216,21.06]],
- ['Watch',19.973,'tour'],
- ['Council',23.93,[-4.46,14.326,14.598,-.28,.174,4.781]],
- ['Decree',27.33,[-4.265,14.401,14.418,-.198,.042,1.85]],
- ['Chapel',43.75,'tour'],
- ['Column',54.782,'tour'],
- ['Storm',69.113,[0,18.67,0,-.72,.18,88.5]]
-];
-const b=await browser();
-try {
- const page=await b.newPage({viewport:{width:3840,height:2160},deviceScaleFactor:1});
- const errors=[];
- page.on('pageerror',e=>errors.push(e.message));
- page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,800))});
- await page.goto(base+'?review&scale=1');
- await page.waitForFunction(()=>window.vesper,null,{timeout:60000});
- await mkdir(path,{recursive:true});
- for(const [name,t,pose] of views){
-   const jpg=await page.evaluate(([t,pose])=>{
-    vesper.seek(t,pose);
-    return vesper.pipe.renderer.domElement.toDataURL('image/jpeg',.975).split(',')[1];
-   },[t,pose]);
-   if(errors.length)throw Error(errors.join(' '));
-   const data=Buffer.from(jpg,'base64');
-   if(data.length<180000)throw Error('Check image at '+t);
-   await writeFile(path+name+'.jpg',data);console.log(name,data.length);
+// Export the exact camera marks shown in the selector at their thumbnail
+// times. No interface, time counter or post-capture image filter.
+import {mkdir} from 'node:fs/promises';
+import {gallery} from '../src/vistas.js';
+import {camera,replace,resolution,sourceDigest} from './capture.mjs';
+const [width,height]=resolution(process.env.SIZE||'3840x2160');
+const count=Number(process.env.SAMPLES||121);
+if(!Number.isInteger(count)||count<1||count>256)throw Error('SAMPLES must be an integer between 1 and 256');
+const dir=process.env.DEST||'review/nightfall';
+const args=process.argv.slice(2);
+const names=args.length?new Set(args):null;
+if(names)for(const id of names)if(!gallery.some(g=>g[0]===id))throw Error('No view '+id);
+const digest=await sourceDigest();
+await mkdir(dir,{recursive:true});
+const v=await camera({width,height}),list=[];
+try{
+ for(let [id,name,,sec] of gallery){
+  if(names&&!names.has(id))continue;
+  // The gallery freezes faces. A little movement in the fabric, fire
+  // and trailing hooves keeps the fast views readable as photographs.
+  const shutter=Number(process.env.SHUTTER??(['rider','cavalry','anvil','breach','mortars','flight','parapet'].includes(id)?1/290:1/180));
+  const {buffer,log,ms}=await v.shoot(sec,id,count,shutter,'jpeg');
+  await replace(dir+'/'+id+'.jpg',buffer);
+  list.push({id,name,sec,shutter,pose:log[4],lens:log[5],sha256:log[6]});
+  console.log(id,Math.round(buffer.length/1024)+' KiB',ms+' ms');
  }
-}finally{await b.close()}
+ if(digest!==await sourceDigest())throw Error('Source changed during gallery export');
+ if(!names)await replace(dir+'/index.json',JSON.stringify({width,height,count,accumulatorBits:v.report.accumulatorBits,digest,list},null,2));
+}finally{await v.close()}
+if(!names)await import('./contact.mjs');

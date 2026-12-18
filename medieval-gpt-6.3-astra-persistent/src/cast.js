@@ -1,3 +1,13 @@
+import {raiseCup} from './chalice.js';
+import {restingBreath} from './linen.js';
+import {wick} from './firebrand.js';
+import {ironScale,bailWrist} from './palm.js';
+import {knead,pastry} from './bakery.js';
+import {fitting,bodyVisible,portraitBox,onFilm} from './visibility.js';
+import {chamber,observerChamber,shareRoom} from './section.js';
+import {swing,strike} from './foundry.js';
+import {mount} from './equine.js';
+import {installHeads} from './likeness.js';
 import {attention} from './attention.js';
 import {terrainHeight} from './terrain.js';
 import {along,footTarget,stanceTime,hoofTarget} from './stride.js';
@@ -7,13 +17,13 @@ import {random,mix,phase,TAU,PI,cos,sin,atan2,mod,min,max,clamp,abs,hypot,floor,
 import {trail} from './field.js';
 import {trailRadius,footRoad,bridleRoad,gallopPhase} from './tracks.js';
 import {warning} from './score.js';
-import {counsel,decreeHand,playCounter} from './council.js';
+import {counsel,court,decreeHand,playCounter} from './council.js';
 import {interruption} from './feast.js';
 const knight=new Set(['raider','guard']);
 const tones={
  king:[0x90142b],bishop:[0x7c1e29],smith:[0xb5845f],guard:[0xb82735,0x922037,0x9e1428],raider:[0x204261,0x28495d,0x315468,0x273e58],
  maid:[0x4d6f6a,0x66537f,0x91322a],villager:[0x724338,0x406e5b,0x485376,0xaf7137,0x5b774a],monk:[0x5e3f2b],prisoner:[0x785e47,0x716154],
- runner:[0xc8491b],noble:[0x2c576b,0x305745,0x72446b,0x823146],cook:[0xc5b494,0xd2c4ae],minstrel:[0x9b6151],
+ runner:[0x8b3023],noble:[0x2c576b,0x305745,0x72446b,0x823146],cook:[0xc5b494,0xd2c4ae],minstrel:[0x9b6151],
  page:[0x50566f,0x8f2221],porter:[0x60715b,0x837557],groom:[0xac7443]
 };
 const steeds=[0x733c20,0x47352e,0xd6c6aa,0x826247];
@@ -23,10 +33,12 @@ export function init(actor,id,dyes,r) {
  const skin=r.pick([0xd49a71,0xb57955,0xe2ac83,0xe3b58c,0xc08b62,0x966341]);
  const hair=actor.role==='king'?0x664632:actor.role==='bishop'?0xbcb8b0:r.pick([0x291c16,0x603c24,0x6e3d1f,0x30261e,0x755538,0x613019]);
  let trim=actor.role==='king'?0xf6d387:actor.role==='raider'?0xedcd88:r.pick([0xa87641,0xd1ab69,0xc19753,0xdfc6a1]);
- const palettes=[0xffffff,skin,hair,actor.colour??col,horse?0x244269:trim,r.pick([0x584335,0x342e2b,0x392f33]),r.pick([0xb5bcc1,0xb4a997,0xbdc1c1,0x9c9b97])];
+ actor.dispatch=actor.court===1&&actor.role==='noble';
+ const costume=actor.dispatch?0x2a4a47:actor.colour??col;
+ const palettes=[0xffffff,skin,hair,costume,horse?0x244269:trim,r.pick([0x584335,0x342e2b,0x392f33]),r.pick([0xb5bcc1,0xb4a997,0xbdc1c1,0x9c9b97])];
  palettes.forEach((c,j)=>dyes.set([c>>16,(c>>8)&255,c&255,255],(id*7+j)*4));
  const size=horse?1:actor.style==='ride'?.988:actor.role==='king'?1.088:actor.role==='page'?.912:r(.924,1.048);
- actor.outfit=0;
+ actor.outfit=actor.dispatch?1:0;
  if(!actor.lamp&&!actor.standard&&!actor.carry){
   if(actor.style==='march')actor.outfit=(id*7+Math.floor(3.1*id/7))%3;
   else if(actor.style==='ride')actor.outfit=(id>>1)%2;
@@ -154,30 +166,40 @@ export function poseWriter(data){
   inv.copy(root).invert().multiply(joints[0]);
   S.set(side*.203,-.028,front?.582:-.573).applyMatrix4(inv);
   const {x,y,z,pitch,turn}=contact;
-  // Offset from the centre of the sole back to the fetlock in root space.
-  const length=.352*sin(pitch)-.062*cos(pitch);
-  H.set(x+sin(turn)*length,y+.352*cos(pitch)+.062*sin(pitch),z+cos(turn)*length);
+  // Solve the cannon to the fetlock. The foot matrix still reports
+  // the same sole target and pitch, independent of the joint geometry.
+  const ankle=.204,length=ankle*sin(pitch)-.062*cos(pitch);
+  H.set(x+sin(turn)*length,y+ankle*cos(pitch)+.062*sin(pitch),z+cos(turn)*length);
+  const L=front?.491:.496,R=front?.471:.476;
+  // The scapula travels with the stride. Near contact, take the load
+  // through the straightened limb instead of buckling the knee.
+  const reach=H.z-S.z;
+  S.z+=clamp(reach*.35,-.173,.173);
+  const plane=(H.x-S.x)**2+(H.z-S.z)**2;
+  const full=H.y+Math.sqrt(max(.246,(L+R-.003)**2-plane));
+  const support=1.-smooth(.249,.576,H.y);
+  S.y+=clamp(full-S.y,-.176,.134)*support;
+  S.y=min(S.y,full);
   D.copy(H).sub(S);
   let d=D.length();D.normalize();
-  const L=.47709,R=.38017;
-  if(d>L+R-.0001){
-   d=L+R-.0001;
-   H.copy(S).addScaledVector(D,d);
-  }
   const a=(L*L-R*R+d*d)/(2*d);
   const h=Math.sqrt(max(.000005,L*L-a*a));
   P.set(.067*side,0,sign);P.addScaledVector(D,-P.dot(D)).normalize();
   E.copy(S).addScaledVector(D,a).addScaledVector(P,h);
-  segment(3+i,S,E,L,-sign*.1600);
-  segment(7+i,E,H,R,sign*.12925);
-  bone(11+i,-1,H.x,H.y,H.z,pitch,turn);
+  segment(3+i,S,E,L,front?.065:-.158);
+  segment(7+i,E,H,R,front?-.068:.165);
+  const offset=(.352-ankle)*sin(pitch);
+  bone(11+i,-1,H.x+sin(turn)*offset,H.y+(.352-ankle)*cos(pitch),H.z+cos(turn)*offset,pitch,turn);
  }
  function localPoint(part,x,y,z){
   inv.copy(root).invert().multiply(joints[part]);
   return actual.set(x,y,z).applyMatrix4(inv);
  }
- const mouth=()=>localPoint(2,0,.077,.121);
- return {bone,begin,reach,mouth,leg,hoof,localPoint};
+ function relativePoint(part,x,y,z){
+  inv.copy(joints[part]).invert();
+  return actual.set(x,y,z).applyMatrix4(inv);
+ }
+ return {bone,begin,reach,leg,hoof,localPoint,relativePoint};
 }
 const temp=new T.Vector3();
 // Fore knees and rear hocks bend in opposite directions. Solve the two upper segments
@@ -194,10 +216,10 @@ export function horsePose(pose,actor,t,m){
  const startled=moving?0:warning(t,m.point);
  const nose=(1-moving)*smooth(-.31,.893,sin(phase(t,11)+actor.seed*3))*(1-startled);
  const toss=(1-moving)*smooth(.672,.983,sin(phase(t,27)+actor.seed))*(1-nose);
- const neck=mix(.088*sway+moving*.114*sin(d+.193)-.166*toss,.677,nose)-startled*.146;
+ const neck=mix(.074*sway+moving*(.247+.112*sin(d+.193))-.166*toss,.677,nose)-startled*.146;
  const chew=.024*sin(phase(t,143)+actor.seed);
  bone(1,0,0,.124,.532,neck,.061*sway+.045*nose,0);
- bone(2,1,0,.664,.26,mix(.067+.114*sway+.073*moving*cos(d)+.16*toss,.161+chew,nose),.073*sin(phase(t,29)+actor.seed));
+ bone(2,1,0,.664,.26,mix(.061+.094*sway+moving*(-.242+.061*cos(d))+.16*toss,.161+chew,nose),.073*sin(phase(t,29)+actor.seed));
  for(let i=0;i<4;i++){
   if(moving){
    hoof(i,hoofTarget(actor,m,i,motion));
@@ -213,7 +235,7 @@ export function horsePose(pose,actor,t,m){
  bone(15,0,0,.183,-.869,.169*sway+moving*.416+abs(swish)*.177,.127*sway,.261*sway+swish);
 }
 export function humanPose(pose,actor,t,m,danger,lights){
- const {bone,reach,mouth}=pose;
+ const {bone,reach}=pose;
  const {seed,size,pace,role,style,lamp,standard,carry}=actor;
  const {cycle,walk,speed}=m;
  let sway=sin(phase(t,pace)+seed),small=sin(phase(t,18)+seed*2.419),tick=sin(phase(t,55)+seed);
@@ -231,7 +253,7 @@ export function humanPose(pose,actor,t,m,danger,lights){
  if(sitting){hip=.547;lean=.083+.043*sway+.094*danger}
  if(diner)lean+=.062*small+.052*sin(seed*2.39)+(.024+.142*sin(seed*32))*danger;
  if(kneel){hip=.523;lean=.235}
- if(ride){hip=canter(cycle,1)+.564+.047*cos(cycle*2);lean=.279+.109*cos(cycle)}
+ if(ride){hip=canter(cycle,1)+.552+.034*cos(cycle*2);lean=.433+.103*cos(cycle-.286)}
  const mobileLegs=(actor.band&&!ride)||actor.route;
  const observing=mobileLegs||style==='watch'||ride||actor.camp;
  const gaze=observing?attention(actor,m,t):null;
@@ -263,6 +285,7 @@ export function humanPose(pose,actor,t,m,danger,lights){
  if(hand)lean=mix(lean,.475+.012*small,hand.reach);
  if(style==='chop')lean=.167+.096*tick;
  const roll=sin(phase(t,68)+seed);
+ if(style==='plead')lean=.166+.044*small+.105*danger;
  if(style==='roll')lean=.33+.157*roll;
  if(style==='grind')lean=.273-.038*tick;
  if(style==='tend')lean=.167+.083*small;
@@ -275,9 +298,13 @@ export function humanPose(pose,actor,t,m,danger,lights){
  if(style==='warm')lean=.215+.108*small-.18*startle;
  if(style==='call')lean=.043+.096*call;
  lean-=.198*recoil;
- if(rest) {hip=.113;lean=.018+.013*small}
+ if(rest){hip=.113;lean=.018+.013*restingBreath(role==='page',t)}
  let twist=.058*small+.108*exertion*sin(beat+.351)+.036*load;
  if(observing)twist+=.243*gaze.yaw+.051*breath-.135*startle;
+ if(gaze?.stone){
+  twist+=.191*gaze.follow*gaze.yaw;
+  lean-=.131*gaze.follow;
+ }
  if(diner)twist+=.188*diner.turn+.114*sway*(1-drink);
  if(meeting)twist+=.246*meeting.look;
  if(hand)twist*=1-hand.reach;
@@ -286,13 +313,20 @@ export function humanPose(pose,actor,t,m,danger,lights){
  bone(0,-1,balance,hip,rest?-.04:0,rest?-PI/2:0,-.38*twist-.038*exertion*sin(beat),.014*sway-.026*load);
  bone(1,0,0,.019,0,lean,twist,.021*small+.058*load+.039*startle);
  let pitch=.05+.067*sway+.118*danger;
+ if(actor.treads&&lamp){
+  // Glance toward the next landing before returning to the narrow steps.
+  const up=smooth(16.471,21.989,m.tread)*(1.-smooth(25.731,29.516,m.tread));
+  pitch+=walk*(m.sign>0?-.076-.427*up:.193);
+ }
+ if(style==='plead')pitch=-.264+.043*sway-.065*small;
  if(style==='pray'||kneel)pitch=.296+.126*small;
  if(style==='council'||style==='chop'||style==='smith'||style==='roll'||style==='grind'||style==='music'||style==='stir')pitch=.248+.064*tick;
  if(style==='council')pitch-=.238*decree;
- if(style==='eat'||style==='toast')pitch-=drink*.179;
+ if(style==='eat'||style==='toast')pitch-=drink*(actor.food?.126:.248);
  if(style==='warm')pitch=.253+.083*tick;
  if(style==='tend')pitch=.04+.133*small-.162*danger;
  if(style==='call')pitch=-.116-.237*call;
+ if(style==='roll')pitch=.091+.052*tick-.136*smooth(.26,.957,sway);
  if(style==='watch')pitch=-.144+.135*small-.213*danger;
  if(ride)pitch=-.193;
  if(rest)pitch=.014+.01*sway;
@@ -314,8 +348,70 @@ export function humanPose(pose,actor,t,m,danger,lights){
   pitch+=gaze.nod-.17*walk-.039*breath+.259*startle-.075*danger;
   turn+=gaze.yaw*.81-.063*exertion*sin(beat)+.109*startle;
  }
- bone(2,1,0,.539,.017,pitch,turn,rest?.041:observing?-.038*load+.023*small-.106*startle:.012*sway);
- bone(13,1,0,.422,-.167,.074+.22*walk+.164*ride+.098*tick,0,.035*small);
+ // Keep both pupils on a small moving target as the torso and shoulders
+ // go through their own motion. The eyes take up the last few degrees.
+ const neck=knight.has(role)?.489:rest?.539:role==='prisoner'?.491:role==='king'||role==='bishop'?.527:.51;
+ let focus=0,target;
+ actor.eyeX=0;actor.eyeY=0;actor.fixation=0;
+ if(gaze?.stone){
+  target=gaze.stone;focus=gaze.follow;
+ }else if(actor.bedside&&t>47.401&&t<50.714){
+  target=actor.bedside;
+  focus=smooth(47.582,48.271,t)*(1.-smooth(49.456,50.714,t));
+ }else if(style==='smith'){
+  target=[actor.p[0]+.222,actor.p[1]+strike,actor.p[2]+.719];
+  focus=.963;
+ }else if(meeting&&meeting.focus>.0001){
+  const token=playCounter(t),seat=court[actor.court];
+  target=[actor.p[0]-seat[1]+token.x,actor.p[1]+1.116,actor.p[2]-seat[2]+court[0][2]+token.z];
+  focus=meeting.focus;
+ }
+ if(target){
+  const p=pose.relativePoint(1,...target);
+  const x=p.x,y=p.y-neck,z=p.z-.017,R=hypot(x,z);
+  const nod=atan2(-y,R)+Math.asin(clamp(.139/hypot(R,y),-.77,.77));
+  const azimuth=atan2(x,z);
+  const down=gaze?.stone?clamp(nod+.113+.027*tick,-.749,.466):clamp(nod-.179+.024*tick,-.473,.679);
+  pitch=mix(pitch,down,focus);
+  turn=mix(turn,clamp(.889*azimuth+.027*small,-1.161,1.161),focus);
+ }
+ // A watchman's padded collar sits inside the raised shoulders. The
+ // base of his mail coif also follows this rest transform in the shader.
+ const weighted=knight.has(role);
+ if(weighted)pitch=clamp(pitch,-.826,.591);
+ bone(2,1,0,neck,.017,pitch,turn,rest?.041:observing?-.038*load+.023*small-.106*startle:.012*sway);
+ if(meeting&&meeting.attention>.01){
+  // A saccade lands before the shoulders have finished turning. Transition
+  // quickly between the map and a speaker, not through the empty glass.
+  const peer=[actor.p[0]+meeting.peerX,actor.p[1]+1.56,actor.p[2]+meeting.peerZ];
+  const weight=smooth(.373,.714,meeting.attention);
+  if(target)target=lerp3(target,peer,weight);
+  else target=peer;
+  focus=max(focus,weight*.964);
+ }
+ if(gaze?.stone)focus=gaze.eyes;
+ // The eyes lead the turn towards the sleeping page by a fraction
+ // of a second. Keep the tray horizontal while the head turns.
+ if(actor.bedside&&target)focus=smooth(47.401,47.519,t)*(1.-smooth(49.456,50.021,t));
+ if(target){
+  const p=pose.relativePoint(2,...target);
+  const d=max(.26,hypot(p.x,p.y-.138,p.z-.084));
+  actor.eyeX=focus*clamp(-2.39*p.x/d,-.651,.651);
+  actor.eyeY=focus*clamp(-2.33*(p.y-.138)/d,gaze?.stone?-.351:-.49,.567);
+  actor.fixation=focus;
+ }else if(observing){
+  actor.eyeX=-.352*gaze.yaw+.074*small;
+  actor.eyeY=.429*gaze.nod+.039*tick;
+  actor.fixation=clamp(.297+.641*gaze.focus);
+ }else if(style==='plead'){
+  actor.eyeX=-.41*small-.132;
+  actor.eyeY=-.211+.124*sway;
+  actor.fixation=.684;
+ }else if(style==='roll'||style==='grind'||style==='stir'||style==='pray'||style==='kneel'){
+  actor.eyeX=.146*sway;actor.eyeY=.482+.082*small;
+  actor.fixation=.87;
+ }
+ bone(13,1,0,.451,-.105,.031+.107*walk-.239*ride+.071*tick,0,.035*small);
  for(let i=0;i<2;i++){
   const s=signAxes[i];
   let swing=s*exertion*sin(beat-.205);
@@ -350,7 +446,7 @@ export function humanPose(pose,actor,t,m,danger,lights){
   foot=-leg-shin;
   if(sitting){leg=-1.453;shin=1.489;foot=-.05;hipSide=.132*s}
   if(kneel){leg=-.14;shin=1.783;foot=-.086}
-  if(ride){leg=-.908;hipSide=s*.91;shin=.947;foot=.064}
+  if(ride){leg=-1.048;hipSide=s*.846;shin=1.281;foot=-.144}
   if(rest){leg=-.071;shin=.144;foot=.611;hipSide=s*.017}
   bone(7+i,0,s*.107,0,0,leg,0,hipSide);
   bone(9+i,7+i,0,-.423,0,shin);
@@ -362,12 +458,26 @@ export function humanPose(pose,actor,t,m,danger,lights){
   // The councillors follow the king's gesture, then lean back over the map.
   const table=(.986+(king?0:.01))/size;
   if(king){
-   reach(0,-.249-.048*small,table+.059,.497+.027*sway);
+   // The near edge is 423 mm ahead, with the tabletop slightly
+   // below the chart. Keep the fingers planted as he leans and turns.
+   reach(0,-.246/size,.927/size+.067,.389/size,13,0,-.108,0,.279);
    const f=hand.reach;
-   reach(1,mix(.216+.122*sway,hand.x,f),mix(table+.143+.335*urge,hand.y,f),
-    mix(.539+.047*urge,hand.z,f),14,mix(-1.212-.293*urge,hand.angle,f),.089*(1-f),.096*urge*(1-f),.448);
+   // The hand opens as it reaches the counter. The thumb turns inward
+   // on the way back. Let the elbow move back before the wrist settles.
+   actor.bend=(1-f)*(.811-.288*urge+.107*small);
+   reach(1,mix(.284+.047*sway-.057*urge,hand.x,f),mix(table+.122+.212*urge,hand.y,f),
+    mix(.448+.055*urge,hand.z,f),14,mix(-1.121-.222*urge,hand.angle,f),
+    (-.381-.084*sway)*(1-f),(-.217-.171*urge)*(1-f),.314);
    const marker=playCounter(t);
    bone(15,-1,marker.x/size,.946/size,marker.z/size);
+  }else if(actor.dispatch){
+   const lift=urge*(.833+.163*tick),sweep=.086*meeting.look;
+   bone(14,-1,.019+.032*sway+sweep,1.077+.157*lift+.011*small,
+     .361+.071*lift-.029*danger,-.169+.232*lift,.076+.09*small+sweep,.111+.217*lift+.054*sway);
+   for(let i=0;i<2;i++){
+    const p=pose.localPoint(14,(i?1:-1)*.126,-.024,-.032);
+    reach(i,p.x,p.y,p.z,0,0,0,0,.175);
+   }
   }else if(prelate){
    reach(0,-.071,1.115+.161*urge,.263+.072*urge);
    reach(1,.009,1.061+.143*urge,.251+.065*urge);
@@ -376,30 +486,26 @@ export function humanPose(pose,actor,t,m,danger,lights){
    reach(1,.196-.204*urge,table+.058+.162*urge,.463+.116*urge);
   }
  }
- if(style==='smith'){
-  const y=1.36/size;
-  reach(1,.203/size,y+lift*.476,.37/size+lift*.022,14,-1.32*lift,.023+.061*lift,0,.163);
-  reach(0,-.166/size,1.28/size+.016*small,.452/size,15,.225,.67,.03);
- }
+ if(style==='smith')swing(reach,size,lift,small);
  if(style==='eat'){
-  const lips=mouth(),bowl=actor.food;
-  let height=(.96/size);
-  const shield=.8+.199*cos(seed*8);
-  reach(0,-.162-.107*small,height+.039+.023*tick+danger*shield*.238,.45+.079*small-.16*danger);
-  if(bowl){
-   reach(1,mix(.147,lips.x+.03,drink),mix(height+.046+.067*danger,lips.y-.026,drink),mix(.446,lips.z+.063,drink),14,.13*drink);
-  }else{
-   reach(1,mix(.217,lips.x+.018,drink),mix(height+.044+.041*danger,lips.y-.081,drink),mix(.489,lips.z+.136,drink),14,-.921*drink,0,.01*small+.083*diner.turn);
-  }
+  // Register the bare fingertips to the actual edge, even when
+  // the stool is oblique to the board. Some guests brace as the
+  // stone hits. Others lift that hand to shield their face.
+  const C=cos(actor.a),S=sin(actor.a),side=C>0?1:-1;
+  const shield=smooth(.017,.81,cos(seed*8))*danger;
+  const dx=-side*(.272+.048*sin(seed*3.93));
+  const dz=15.803-side*(.8455+.041+.017*cos(7*seed))-actor.p[2];
+  const u=(C*dx-S*dz)/size,v=(S*dx+C*dz)/size;
+  const a=(side>0?0:PI)-actor.a+.117*sin(7*seed);
+  reach(0,u-.033*shield,.858/size+.067+.232*shield,v-.089*shield,13,
+   -.516*shield,a+.181*shield,-.289*shield,.321);
+  raiseCup(pose,actor,drink,small,sway,danger,diner.turn);
  }
  if(style==='chop'){
   reach(0,-.141,1.001/size+.025*sway,.476);
   reach(1,.069+.028*small,(1.003+.121*(1+sin(phase(t,98)+seed)))/size,.469+.067*tick);
  }
- if(style==='toast'){
-  const lips=mouth();
-  reach(1,mix(.204,lips.x+.018,drink),mix(1.099+.036*sway,lips.y-.092,drink),mix(.332,lips.z+.129,drink),14,-1.066*drink,0,.013*tick);
- }
+ if(style==='toast')raiseCup(pose,actor,drink,tick,sway,0,0);
  if(style==='warm'){
   let rub=smooth(.16,.876,small);
   for(let i=0;i<2;i++){
@@ -413,20 +519,32 @@ export function humanPose(pose,actor,t,m,danger,lights){
  if(style==='call'){
   reach(1,.337+call*(.073+.169*tick),1.011+call*.794,.316+.014*small,0,0,0,0,.43);
  }
+ if(style==='plead'){
+  // The fingertips wrap around two stationary bars while the shoulders
+  // lean and turn. One hand slides down slightly as the grip changes.
+  for(let i=0;i<2;i++){
+   const h=i?1.567+.018*tick:1.398+.073*small;
+   const side=i?1:-1,z=actor.gate-actor.p[2];
+   reach(i,side*(actor.bar+.039*ironScale)/size,h/size,(z-.081*ironScale)/size,0,0,0,0,.109);
+   bone(i?14:15,-1,side*actor.bar/size,h/size,z/size);
+  }
+ }
  if(style==='roll'){
-  let y=1.039/size,z=(.522+.083*roll)/size;
-  for(let i=0;i<2;i++)reach(i,(i?1:-1)*.237,y,z,0,0,0,0,.295);
+  const {y,z,turn}=knead(actor,roll);
+  for(let i=0;i<2;i++)reach(i,(i?1:-1)*pastry.grip/size,y+.039/size,z-.081/size,0,0,0,0,.241);
   bone(14,-1,0,y,z);
+  bone(15,-1,0,y,z,turn);
  }
  if(style==='grind'){
   let q=phase(t,73)+seed;
   reach(0,-.153/size,1.137/size,.517/size);
-  reach(1,.073+.056*sin(q),1.308/size+.057*cos(q*2),(.581+.039*cos(q))/size,14,1.318+.118*cos(q),.291*sin(q),-.322);
+  reach(1,.042+.042*sin(q),1.308/size+.054*cos(q*2),(.581+.039*cos(q))/size,14,1.318+.118*cos(q),.291*sin(q),-.322);
  }
  if(style==='stir'){
   let q=phase(t,28)+seed;
-  let y=1.489+.031*tick,z=.58+.021*cos(q),x=.096*sin(q);
-  let slope=.281+.079*cos(q),dir=.159*sin(q);
+  // Through the stew, just beneath the surface of the suspended pan.
+  const slope=.446+.044*cos(q),dir=.097*sin(q);
+  const y=.937/size+.894*sin(slope),z=(1.377+.091*cos(q))/size-.894*cos(slope)*cos(dir),x=.104*sin(q)-.894*cos(slope)*sin(dir);
   reach(0,x-.176*sin(dir),y+.176*sin(slope),z-.176*cos(slope),15,slope,dir,0);
   reach(1,x,y,z,14,slope,dir,0);
  }
@@ -440,13 +558,13 @@ export function humanPose(pose,actor,t,m,danger,lights){
  }
  if(knight.has(role))bone(15,5,0,-.207,0,.948+.071*wave*walk,.021,-.185);
  if(ride){
-  for(let i=0;i<2;i++)reach(i,(i?1:-1)*.155,hip-.061+.032*sin(cycle),.409+.017*sway);
+  for(let i=0;i<2;i++)reach(i,(i?1:-1)*.284,hip+.122+.033*sin(cycle),.409+.025*sway);
  }
  if(carryLoad){
   bone(14,1,0,.063,.399,-lean+.019,0,0);
   for(let i=0;i<2;i++){
    const side=i?1:-1;
-   const palm=pose.localPoint(14,side*(role==='maid'?.236:.257),role==='maid'?-.048:-.109,-.059);
+   const palm=pose.localPoint(14,side*(role==='maid'?.276:.287),role==='maid'?-.053:-.051,role==='maid'?-.111:-.095);
    reach(i,palm.x,palm.y,palm.z,0,0,0,0,.059);
   }
  }
@@ -454,15 +572,37 @@ export function humanPose(pose,actor,t,m,danger,lights){
   // Lift the enclosed lamp to check the horses. Break up and lay down
   // the bundle of straw on the far side of the rail with the other hand.
   const raise=smooth(-.566,.857,sin(phase(t,12)+seed));
-  reach(0,-.599+.077*sway,1.663+.219*raise,.27+.053*small,15,.066*sway,.24*small,-.081*tick,1.07);
+  // The fingers curl around a horizontal grip. Limit the lift to a
+  // reachable arc before placing the flame, cage and wrist together.
+  const shoulder=pose.localPoint(1,-.216,.397,0);
+  const u=shoulder.x,v=shoulder.y,w=shoulder.z;
+  const x=-.712+.032*sway,y=1.631+.191*raise,z=.301+.042*small;
+  const pitch=.066*sway,yaw=.24*small,roll=-.039-.057*tick;
+  bone(15,-1,x,y,z,pitch,yaw,roll);
+  const wrist=pose.localPoint(15,...bailWrist);
+  const dx=wrist.x-u,dy=wrist.y-v,dz=wrist.z-w;
+  const shorten=max(0,1.-.588/hypot(dx,dy,dz));
+  bone(15,-1,x-shorten*dx,y-shorten*dy,z-shorten*dz,pitch,yaw,roll);
+  reach(0,wrist.x-shorten*dx,wrist.y-shorten*dy,wrist.z-shorten*dz,0,0,0,0,-1.86);
   const brush=sin(phase(t,42)+seed);
   reach(1,.084-.124*sway,1.246/size+.055*brush,.613+.063*small,14,.147+.273*brush,.349*small,.028);
-  lights.push({p:temp.set(0,-.408,0).applyMatrix4(joints[15]).toArray(),seed,power:.43,enclosed:true});
+  lights.push({p:temp.set(0,-.408,0).applyMatrix4(joints[15]).toArray(),axis:temp.set(0,1,0).transformDirection(joints[15]).toArray(),seed,power:.594,enclosed:true});
  }else if(lamp||standard){
   const shoulder=pose.localPoint(1,.216,.397,0);
   const x=shoulder.x+.161+.023*small,y=shoulder.y-.203-.036*wave,z=shoulder.z+.368+.028*tick;
-  reach(1,x,y,z,14,.118+.036*tick,0,-.196+.046*wave);
-  if(lamp)lights.push({p:temp.set(0,.79,0).applyMatrix4(joints[14]).toArray(),seed,power:.82});
+  if(role==='runner'&&lamp){
+   // Draw the shaft upright near a newel or a wall bracket. The butt
+   // must clear the rising treads in front of a climbing messenger.
+   const close=actor.treads?1.:1.-smooth(-2.418,-1.526,m.point[0]);
+   const pivot=actor.treads?1.-smooth(.061,1.536,min(m.tread,actor.route.length-1-m.tread)):0;
+   const tx=mix(x,.262+.017*small-.076*pivot,close);
+   const ty=mix(y,shoulder.y-.051-.02*wave-.092*pivot,close);
+   const tz=mix(z,.389+.018*tick-.128*pivot,close);
+   bone(14,-1,tx,ty,tz,mix(.118,.01,close)+.029*tick,0,mix(-.196,actor.treads?.056:.169,close)+.031*wave);
+   const grip=pose.localPoint(14,.039*ironScale,0,-.081*ironScale);
+   reach(1,grip.x,grip.y,grip.z);
+  }else reach(1,x,y,z,14,.118+.036*tick,0,-.196+.046*wave);
+  if(lamp)lights.push({p:temp.set(0,wick,0).applyMatrix4(joints[14]).toArray(),seed,power:.82});
  }
 }
 
@@ -507,17 +647,17 @@ function contactShadows(pipe,count){
   commit(){g.instanceCount=i;i=0;points.needsUpdate=true;dim.needsUpdate=true}
  };
 }
-function groupFor(pipe,group,uniforms,rich,source=null) {
+function groupFor(pipe,group,uniforms,rich,source=null,profile=false) {
  const agent=group[0],count=group.length;
- const base=source||(agent.role==='horse'?horseModel(agent,rich):humanModel(agent,rich));
+ const base=source||(agent.role==='horse'?horseModel(agent,rich,!!pipe.equine):humanModel(agent,rich,pipe.head));
  let g=new T.InstancedBufferGeometry();
- if(source)g.setIndex(base.userData.middle);else g.index=base.index;
+ if(source)g.setIndex(profile?base.userData.profile:base.userData.middle);else g.index=base.index;
  for(let key of Object.keys(base.attributes))g.setAttribute(key,base.attributes[key]);
  const data=new T.InstancedBufferAttribute(new Float32Array(4*count),4).setUsage(T.DynamicDrawUsage);
  g.setAttribute('personData',data);g.instanceCount=0;
  let m=new T.Mesh(g);m.frustumCulled=false;
  // Keep *every* actor in the moon shadow map. The small silhouette there
- // can use the lighter model even for a close camera. Each of the nine
+ // can use the lighter model even for a close camera. Each of the
  // cropped interior lamps uses the same silhouettes as the middle distance.
  let sunGeo=null;
  if(!rich){
@@ -527,7 +667,7 @@ function groupFor(pipe,group,uniforms,rich,source=null) {
   group.forEach((a,i)=>ids.setXYZW(i,a.id,+(a.role==='horse'),0,0));
   sunGeo.setAttribute('personData',ids);sunGeo.instanceCount=count;
  }
- pipe.addSolid(g,{PEOPLE:1},uniforms,m,true,rich&&(source||!base.userData.middle)?group:null,sunGeo);
+ pipe.addSolid(g,{PEOPLE:1},uniforms,m,true,rich&&!profile&&(source||!base.userData.middle)?group:null,sunGeo);
  return {g,data,mesh:m,base};
 }
 export function cast(w,pipe) {
@@ -541,27 +681,46 @@ export function cast(w,pipe) {
  const pose=poseWriter(bones),{bone,begin}=pose;
  actors.forEach((a,i)=>{
   init(a,i,dyes,r);
-  const id=[a.role,a.style,a.outfit,+!!a.food,+!!a.carry,+!!a.lamp,+!!a.standard].join('-');
+  const id=[a.role,a.style,a.outfit,+!!a.food,+!!a.carry,+!!a.lamp,+!!a.standard,+!!a.veteran].join('-');
   if(!groups.has(id))groups.set(id,[]);
   groups.get(id).push(a);
  });
+ const heads=installHeads(pipe,actors,uniforms);
+ const herd=mount(pipe,actors,uniforms);
  const batches=[];
  for(let group of groups.values()){
   const near=groupFor(pipe,group,uniforms,true);
   const mid=near.base.userData.middle?groupFor(pipe,group,uniforms,true,near.base):null;
+  const profile=near.base.userData.profile?groupFor(pipe,group,uniforms,true,near.base,true):null;
   delete near.base.userData.middle;
+  delete near.base.userData.profile;
   const far=groupFor(pipe,group,uniforms,false);
-  batches.push({near,mid,far,group,levels:mid?[near,mid,far]:[near,far]});
+  const boxes=group[0].role==='horse'?null:fitting(near.base);
+  batches.push({near,mid,far,profile,group,boxes,levels:[near,profile,mid,far].filter(Boolean)});
  }
  dyeTex.needsUpdate=true;
- const frustum=new T.Frustum(),vp=new T.Matrix4(),bounds=new T.Sphere();
+ const frustum=new T.Frustum(),expanded=new T.Frustum(),vp=new T.Matrix4(),bounds=new T.Sphere();
  return t=>{
   const lights=[],eye=pipe.camera.position;
   const camera=pipe.camera;
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  const portrait=pipe.mobile?8.83:12.91;
+  const zoom=clamp(.509525/Math.tan(camera.fov*Math.PI/360),.879,2.31);
+  const portrait=(pipe.mobile?8.83:12.91)*zoom;
+  const outer=34*Math.min(pipe.film?1.823:1.235,zoom);
+  const detail=(pipe.film?8.767:pipe.mobile?2.931:3.471)*zoom;
+  // At 1080p a face measures about 38 pixels at the second break.
+  // The offline camera keeps the denser expression mesh through it.
+  const faceMid=(pipe.film?Infinity:pipe.mobile?5.19:6.72)*zoom;
+  const faceNear=(pipe.mobile?2.633:3.06)*zoom;
   const inside=pipe.indoors?.();
-  for(const {near,mid,far,group,levels} of batches) {
+  const observer=pipe.raw?-2:observerChamber(eye.x,eye.y,eye.z);
+  let planes=frustum.planes;
+  if(!inside){
+   vp.copy(camera.projectionMatrix);
+   vp.elements[0]*=.9;vp.elements[5]*=.9;
+   planes=expanded.setFromProjectionMatrix(vp.multiply(camera.matrixWorldInverse)).planes;
+  }
+  for(const {near,mid,far,profile,group,boxes,levels} of batches) {
    for(let b of levels)b.g.instanceCount=0;
    for(let actor of group) {
     const movement=motion(actor,t),p=movement.point,horse=actor.role==='horse';
@@ -572,15 +731,29 @@ export function cast(w,pipe) {
     if(!inside&&!visible&&p[1]>-2){
      // Reflect position across the moat to test the mirrored camera too.
      bounds.center.y*=-1;
-     visible=frustum.intersectsSphere(bounds);
-    }
-    if(visible&&!(inside&&actor.band)){
-     const batch=d>34**2?far:mid&&d>portrait**2?mid:near;
-     batch.data.setXYZW(batch.g.instanceCount++,actor.id,+horse,+(actor.style==='sleep'),batch===near?speech(actor,t):0);
+     visible=expanded.intersectsSphere(bounds);
     }
     begin(actor,p,movement.angle);
     if(horse)horsePose(pose,actor,t,movement);
     else humanPose(pose,actor,t,movement,warning(t,p),lights);
+    const place=actor.band?-1:chamber(p[0],p[1]+.62,p[2]);
+    const inSight=observer===-2||shareRoom(observer,eye,place,p,horse);
+    if(visible&&inSight&&!(inside&&actor.band)){
+     const range=actor.role==='cook'||actor.role==='smith'||actor.role==='maid'||actor.style==='ride'||horse?
+      Math.max(detail,4.39*zoom):detail;
+     const batch=d>outer**2?far:mid&&d>portrait**2?mid:profile&&d>range**2&&actor.role!=='king'&&!pipe.allDetail?profile:near;
+     const full=batch===near,faces=(full||batch===profile)&&!horse;
+     const mouth=faces?speech(actor,t):0;
+     const offset=actor.id*192;
+     if(faces&&(pipe.raw||onFilm(portraitBox,bones,offset,planes,!inside))){
+      const facialDetail=pipe.film||actor.role==='king'?full:d<faceNear*faceNear;
+      heads?.add(actor,mouth,facialDetail,d>faceMid*faceMid);
+     }
+     if(!boxes||pipe.raw||batch===far||bodyVisible(boxes,bones,offset,planes,!inside)){
+      batch.data.setXYZW(batch.g.instanceCount++,actor.id,+horse,actor.bend?-actor.bend:+(actor.style==='sleep'),mouth);
+     }
+     if(horse&&batch===near)herd?.add(actor);
+    }
     if(!['sleep','ride'].includes(actor.style)&&!actor.stairs){
      if(actor.band){
       const x=p[0],z=p[2];
@@ -593,7 +766,7 @@ export function cast(w,pipe) {
     if(b.mesh.visible)b.data.needsUpdate=true;
    }
   }
-  shadow.commit();
+  heads?.commit();herd?.commit();shadow.commit();
   poseTex.needsUpdate=true;
   return lights;
  };

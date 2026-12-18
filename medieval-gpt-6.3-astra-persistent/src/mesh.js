@@ -1,7 +1,7 @@
 // All solids, curved masonry and figures are built into indexed, spatially batched meshes.
 import * as T from '../vendor/three.module.min.js';
-import {PI,TAU,sin,cos,cross,unit,sub,mul,add,hypot,lerp3,distance,tint} from './math.js';
-export const M={plain:0,stone:1,slate:2,oak:3,rock:4,dirt:5,grass:6,pave:7,cloth:8,iron:9,gold:10,glow:11,ember:12,stain:13,banner:14,enemy:15,plaster:16,leaf:17,plank:18,skin:19,carpet:20,map:21,black:22,water:23,glass:24,fur:25,mail:26,eye:27,stratum:28,grassBlade:29,quilt:30,lip:31,mouth:32,brocade:33,lid:34,face:35,rein:36,charcoal:37,scorched:38};
+import {PI,TAU,sin,cos,cross,unit,sub,mul,add,hypot,lerp3,distance,tint,hash} from './math.js';
+export const M={plain:0,stone:1,slate:2,oak:3,rock:4,dirt:5,grass:6,pave:7,cloth:8,iron:9,gold:10,glow:11,ember:12,stain:13,banner:14,enemy:15,plaster:16,leaf:17,plank:18,skin:19,carpet:20,map:21,black:22,water:23,glass:24,fur:25,mail:26,eye:27,stratum:28,grassBlade:29,quilt:30,lip:31,mouth:32,brocade:33,lid:34,face:35,rein:36,charcoal:37,scorched:38,cutStone:39,stoneTrim:40,wisp:45,ermine:46,gem:47,plume:48,steed:49,saddle:50,cloak:51,canvas:52,spruce:53,herbage:54,leather:55,wrought:56,billet:57,cinder:58,sawn:59,choir:60,unlit:61,enamel:62,vellum:63,nail:64,hart:65,crescent:66,shield:67,buckler:68,apple:69,pomegranate:70,pear:71,pitcher:72,pan:73,barrel:74,trencher:75,spoon:76,basket:77,jug:78,candlestick:79,wax:80,crust:81,glaze:82,broth:83,wineglass:84,linen:85,indexPad:86,indexNail:87,hanging:88,standard:89,roast:90,straw:91,cornea:92,muzzle:93,horseLid:94,firewood:95,castBronze:96,chased:97,bail:98,wristLinen:99,scorchedOak:100,flourHand:101,dough:102,roller:103,board:104,sleeve:105,barHand:106,bailHand:107,hemp:108,jerkin:109,staffHand:110,pitch:111,quiltEdge:112,wineLevel:113,verso:114,recto:115};
 export const C={stone:0xa7a39a, pale:0xcec6af, shadow:0x716d66, slate:0x526073, ridge:0x757d83, oak:0x8b5634, pine:0xc4905c, dark:0x503523, iron:0x655f55, steel:0xbec6cc, gold:0xecaf46, brass:0xbe8944, red:0xad2031, wine:0x741729, blue:0x23475c, linen:0xe1c9a3, light:0xffae4d, black:0x211b19};
 const O=[0,0,0],X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 function uvFor(p,n){
@@ -94,6 +94,79 @@ export class MeshWriter {
   if(mask&8)this.quad(B,G,I,E,col,m,null,X);
   if(mask&16)this.quad(D,E,I,H,col,m,null,Y);
   if(mask&32)this.quad(F,G,B,A,col,m,null,[0,-1,0]);
+ }
+ // Clip each corner in three planes. Each bevel joins its two actual
+ // endpoints, so the chips can vary without opening any triangle seams.
+ bevel(x,y,z,w,h,d,col=C.stone,m=M.stone,size=.025,wear=.31,uvRule=null) {
+  if(size<=0){this.box(x,y,z,w,h,d,col,m);return}
+  this.room(96);
+  const centre=[x,y,z],extent=[w*.5,h*.5,d*.5],world=this.point(centre);
+  const seed=Math.floor(world[0]*1351+world[1]*883+world[2]*2139);
+  // Only marked coping stones need the closed mesh again at impact.
+  const begin=this.indices.length;
+  size=Math.min(size,Math.min(...extent)*.68/(1.+wear));
+  if(!uvRule&&m===M.rock){
+   const offset=[hash(seed,33)*3.16,hash(seed,107)*3.16];
+   uvRule=(p,n)=>{
+    const uv=uvFor(p,n);
+    return [uv[0]*1.733+offset[0],uv[1]*1.733+offset[1]];
+   };
+  }
+  const corners=[],normals=[];
+  for(let i=0;i<8;i++){
+   const sign=[i&1?1:-1,i&2?1:-1,i&4?1:-1];
+   const gap=extent.map((half,j)=>Math.min(half*.84,size*(1.+wear*(hash(seed,i,j)*2-1))));
+   corners.push([0,1,2].map(f=>sign.map((s,k)=>centre[k]+s*(extent[k]-(f===k?0:gap[k])))));
+   normals.push(sign);
+  }
+  const poly=(nodes,dir,radial)=>{
+   const verts=nodes.map(([i,axis])=>corners[i][axis]);
+   let N=unit(cross(sub(verts[1],verts[0]),sub(verts.at(-1),verts[0])));
+   const reverse=N[0]*dir[0]+N[1]*dir[1]+N[2]*dir[2]<0;
+   if(reverse)N=mul(N,-1);
+   const j=this.count;
+   verts.forEach((p,l)=>{
+    const axis=nodes[l][1];
+    const n=radial?unit(lerp3(N,[axis===0?dir[0]:0,axis===1?dir[1]:0,axis===2?dir[2]:0],.32)):N;
+    this.vertex(p,n,uvRule?uvRule(p,N):uvFor(p,N),col,m);
+   });
+   for(let i=1;i<nodes.length-1;i++)
+    if(reverse)this.indices.push(j,j+i+1,j+i);
+    else this.indices.push(j,j+i,j+i+1);
+  };
+  for(let a=0;a<3;a++){
+   const b=(a+1)%3,c=(a+2)%3;
+   for(let side of [0,1]){
+    const j=side<<a,k=1<<b,l=1<<c;
+    poly([[j,a],[j|k,a],[j|k|l,a],[j|l,a]],normals[j],false);
+    for(let turn of [0,1]){
+     const u=j|turn<<b,v=u|l;
+     poly([[u,a],[u,b],[v,b],[v,a]],normals[u].map((d,k)=>k===c?0:d),true);
+    }
+   }
+  }
+  for(let j=0;j<8;j++)poly([[j,0],[j,1],[j,2]],normals[j],true);
+  this.courses?.push({begin,end:this.indices.length,col,centre:world,extent,axes:[this.ex,this.ey,this.ez]});
+ }
+ // Map the long side onto the grain, regardless of the orientation
+ // of the model. Each cut takes a different strip from the same timber.
+ timber(x,y,z,w,h,d,col=C.oak,chip=.011,wear=.49,material=M.sawn) {
+  const centre=[x,y,z],p=this.point(centre),dim=[w,h,d];
+  const a=dim.indexOf(Math.max(w,h,d)),b=(a+1)%3,c=(a+2)%3;
+  const seed=Math.round(p[0]*621+p[1]*3923+p[2]*573);
+  const u=(.098+Math.floor(hash(seed,33)*5)*.198)*1.15;
+  const v=hash(seed,715)*1.15;
+  this.bevel(x,y,z,w,h,d,col,material,chip,wear,(q,n)=>{
+   const k=Math.abs(n[b])>Math.abs(n[c])?c:b;
+   if(Math.abs(n[a])>.906)return [u+q[b]-centre[b],v+q[c]-centre[c]];
+   return [u+(q[k]-centre[k])*(Math.min(.771,.197/dim[k])),v+(q[a]-centre[a])*.583];
+  });
+ }
+ joinery(a,b,w,d=w,col=C.oak,chip=.009,wear=.37,material=M.sawn){
+  const length=distance(a,b);
+  if(length<.001)return;
+  const [x,y,z]=basis(a,b);
+  this.frame(a,x,y,z,()=>this.timber(0,length/2,0,w,length,d,col,chip,wear,material));
  }
  beam(a,b,w,d=w,col=C.oak,m=M.oak) {
   const h=distance(a,b);if(h<.001)return;

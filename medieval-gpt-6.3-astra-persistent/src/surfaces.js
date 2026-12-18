@@ -1,3 +1,9 @@
+import {antiphon} from './illumination-page.js';
+import {choirGlass,diamondGlass,roseGlass} from './glass.js';
+import {foliage} from './botany.js';
+import {probeSize,packProbes} from './reflectance.js';
+import {weave} from './ringmail.js';
+import {damask} from './textiles.js';
 import * as T from '../vendor/three.module.min.js';
 import {clamp,smooth,hash,random,mix,mod,TAU,sin,cos,abs,floor,min,max,hypot} from './math.js';
 
@@ -13,8 +19,9 @@ function noiseTile(n,f,seed) {
  }
  return a;
 }
-export function buildStone(N=512){
- const L=N*N,count=16, data=new Uint8Array(L*count*4);
+export function buildStone(N=512,maps=null){
+ const L=N*N,count=16+Math.ceil((maps?.length||0)/(4*L)),data=new Uint8Array(L*count*4);
+ if(maps?.length)packProbes(maps,data,16,N,probeSize);
  const [A,B,C,D,E,F,G]=[4,8,16,32,64,128,256].map((f,i)=>noiseTile(N,f,i*13));
  const heights=new Float32Array(L);
  function bake(layer,k,fn){
@@ -115,15 +122,7 @@ export function buildStone(N=512){
   c=.959+.541*fibre+.11*yarn+.154*g;
   v=fibre+.117*g;
  });
- // Staggered rows of interlocked wire with a dark padded ground underneath.
- bake(11,1.12,(i,x,y,g)=>{
-  const Y=y*32,j=floor(Y),dy=Y-j-.5;
-  const dx=mod(x*20+.5*(j%2)+.018*E[i],1)-.5;
-  const wire=1-smooth(.018,.146,abs(hypot(dx+(.5-j%2)*dy*.367,dy*.741)-.269));
-  h=.289*wire+g*.032+.04*G[i];
-  c=.46+.635*wire+.162*g+.133*D[i];
-  v=wire-.5;
- });
+ weave(N,data);
  // Bundles of hair, with a small waviness and occasional loose strands.
  bake(12,.56,(i,x,y,g)=>{
   let line=x*57+1.23*A[i]+B[i]*.6+.26*C[i]+.049*D[i];
@@ -191,10 +190,18 @@ export function buildStone(N=512){
 export function buildArt(N=512) {
  const cv=document.createElement('canvas');cv.width=cv.height=N;
  const ctx=cv.getContext('2d',{willReadFrequently:true});
- const L=4*N*N,art=new Uint8Array(L*6),r=random(2026);
+ const L=4*N*N,art=new Uint8Array(L*15),r=random(2026);
  function paint(layer,fn){
   ctx.save();ctx.scale(N/512,N/512);ctx.lineJoin='round';ctx.lineCap='round';fn();ctx.restore();
   const pixels=ctx.getImageData(0,0,N,N).data;
+  if(layer===10||layer===11){
+   // Area-weight the grey values before the hardware builds mip levels.
+   // In empty space around a seed head the unweighted colours of partial
+   // pixels otherwise bleach every leaf to white as it recedes.
+   for(let k=0;k<pixels.length;k+=4){
+    pixels[k]=pixels[k+1]=pixels[k+2]=pixels[k]*pixels[k+3]/255;
+   }
+  }
   for(let i=0;i<N;i++) art.set(pixels.subarray(i*N*4,(i+1)*N*4),layer*L+(N-i-1)*N*4);
  }
  const frame=(x,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.strokeRect(x,x,512-x*2,512-x*2)};
@@ -206,20 +213,8 @@ export function buildArt(N=512) {
  const disc=(x,y,d,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,d,0,TAU);ctx.fill()};
  const star=(x,y,d,N,c)=>poly(Array.from({length:N*2},(_,i)=>[x+sin(i*TAU/(N*2))*d*(i%2?.46:1),y+cos(i*TAU/(N*2))*d*(i%2?.46:1)]),c);
  const gold='#f3bf59',light='#ffe5a0',deep='#6a1318';
- paint(0,()=>{
-  bg('#0c111b');const colours=['#64c6db','#237bb7','#ed8743','#cf3241','#fadc75','#725bbb','#d7f3de'];
-  for(let i=0;i<18;i++)for(let j=0;j<23;j++){
-   let x=i*32+16*(j%2),y=j*24;
-   poly([[x-15,y],[x,y-23],[x+15,y],[x,y+23]],r.pick(colours));
-  }
-  for(let [w,c] of [[220,'#131623'],[213,'#ffd77b'],[206,'#131623'],[200,'#2463a2']])disc(256,256,w,c);
-  for(let i=0;i<12;i++){
-   ctx.save();ctx.translate(256,256);ctx.rotate(i*TAU/12);
-   disc(0,151,44,'#101324');disc(0,151,38,i%2?'#ffc05f':'#b52428');star(0,151,32,6,'#ffedad');
-   ctx.restore();
-  }
-  disc(256,256,106,'#0e1725');disc(256,256,99,'#dc3736');star(256,256,94,8,'#f8c24f');disc(256,256,37,'#eef9fb');
- });
+ paint(0,()=>roseGlass(ctx));
+ paint(12,()=>choirGlass(ctx));
  for(let k=0;k<2;k++)paint(k+1,()=>{
   let col=k?'#153750':'#a31327';bg(col);
   for(let y=0;y<512;y+=32)for(let x=0;x<512;x+=40)star(x+(y/32%2)*20,y,6,4,k?'#25516b':'#b6292d');
@@ -259,27 +254,12 @@ export function buildArt(N=512) {
   for(let [d,c] of [[185,gold],[173,deep],[151,'#243844'],[137,'#eca757'],[124,'#76222b']])star(256,256,d,8,c);
   disc(256,256,53,gold);star(256,256,46,12,deep);
  });
- paint(4,()=>{
-  bg('#ecd6a4');frame(13,3,'#77472d');frame(21,1,'#915125');
-  for(let i=0;i<42;i++) {
-   let x=r(29,483),y=r(36,477);
-   for(let j=0;j<r(5,15);j++){
-    poly([[x-6,y+6],[x,y-7],[x+6,y+6]],'#8e6243',true,1);x+=r(-12,11);y+=r(-5,10);
-   }
-  }
-  let river=Array.from({length:90},(_,i)=>[i*6,248+sin(i*.156)*46+sin(i*.55)*9-i*1.45]);
-  poly(river,'#447579',true,8);
-  for(let x=0;x<5;x++) for(let y=0;y<4;y++){
-   let a=50+x*97+r(-12,12),b=65+y*126+r(-20,29);
-   disc(a,b,4,'#8b3626');poly([[a+7,b],[a+27,b+2]],'#7b432d',true,2);
-  }
-  star(428,424,43,8,'#72503b');disc(428,424,7,'#ffce71');
-  ctx.strokeStyle='#9e3833';ctx.lineWidth=4;ctx.strokeRect(208,228,88,65);
- });
- paint(5,()=>{
-  bg('#ffda88');
-  for(let i=-8;i<=16;i++)for(let d of [-1,1])poly([[i*64,0],[i*64+512*d,512]],'#744934',true,6);
- });
- const t=new T.DataArrayTexture(art,N,N,6);
+ // The war chart has its own full-width sheet, preserving thin ink strokes.
+ paint(5,()=>diamondGlass(ctx));
+ paint(6,()=>damask(ctx));
+ for(let k=0;k<5;k++)paint(7+k,()=>foliage(ctx,k));
+ paint(13,()=>antiphon(ctx,false));
+ paint(14,()=>antiphon(ctx,true));
+ const t=new T.DataArrayTexture(art,N,N,15);
  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;
 }

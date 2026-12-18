@@ -107,7 +107,7 @@ export function hoofTarget(a,m,leg,positionAt){
  const q=local(a,m,leg,site);
  const arc=sin(swing*PI);
  const reach=q.z-(leg<2?.582:-.573);
- q.pitch=.164-atan2(reach,1.119)+arc*(leg<2?.678:.184)+.096*sin(TAU*swing);
- q.y+=(.114+.286*arc)*arc+.074*Math.abs(sin(q.pitch));
+ q.pitch=.147-atan2(reach,1.048)+arc*(leg<2?.718:.247)+.168*sin(TAU*swing);
+ q.y+=(.067+(leg<2?.284:.216)*arc)*arc*(1.+.258*sin(TAU*swing))+.078*Math.abs(sin(q.pitch));
  return q;
 }

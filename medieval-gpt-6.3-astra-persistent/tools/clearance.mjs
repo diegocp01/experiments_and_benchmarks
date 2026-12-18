@@ -1,7 +1,9 @@
 // Walk swept body boxes against the finished triangles. Test the full circumference
 // once per lane, then every programmed route at 10 Hz over an entire loop.
 import {buildWorld} from '../src/scene.js';
-import {motion,init} from '../src/cast.js';
+import {motion,init,poseWriter,humanPose} from '../src/cast.js';
+import {warning} from '../src/score.js';
+import {ironScale} from '../src/palm.js';
 import {trail} from '../src/field.js';
 import {roost,birdFlight} from '../src/roost.js';
 import {random,TAU} from '../src/math.js';
@@ -82,3 +84,87 @@ if(strikes.length||minSpacing<.6){
  console.log(strikes.slice(0,3),strikes.slice(-3));
  process.exitCode=1;
 }
+
+import {ascent} from '../src/tracking.js';
+import {alongside} from '../src/vistas.js';
+// Sweep the physical near plane and a narrow volume ahead of the lens
+// along the cavalry path. Cover one full revolution at 60 Hz.
+let blocked=0;
+for(const mode of ['rider','cavalry'])for(let j=0;j<2400;j++){
+ const [x,y,z,yaw,pitch,dist]=alongside(j/60,mode);
+ const X=Math.sin(yaw)*Math.cos(pitch),Y=Math.sin(pitch),Z=Math.cos(yaw)*Math.cos(pitch);
+ for(let d=dist;d>dist*.16;d-=.137){
+  const area=hit(x+d*X,y+d*Y,z+d*Z,.079,.079,-.079,.079);
+  if(!area)continue;
+  if(++blocked<=25)console.log(mode,(j/60).toFixed(3),area,'at',detail,(dist-d).toFixed(2),'metres ahead');
+  break;
+ }
+}
+console.log('Mounted camera clearances',4800,'obstructions',blocked);
+if(blocked)process.exitCode=1;
+
+// Sweep the viewing cone at both turns and under the roof brackets.
+const courier=w.cast.find(a=>a.treads&&a.lamp);
+let snag=0;
+for(let frame=0;frame<2400;frame++){
+ const t=frame/120;
+ const [x,y,z,a,b,d]=ascent(courier,t);
+ const dx=Math.cos(b)*Math.sin(a),dy=Math.sin(b),dz=Math.cos(b)*Math.cos(a);
+ for(let l=d;l>.041;l-=.051){
+  const area=hit(x+dx*l,y+dy*l,z+dz*l,.128,.128,-.128,.128);
+  if(!area)continue;
+  if(++snag<=5)console.log('Spiral',t,area,detail,d-l);
+  break;
+ }
+}
+console.log('Spiral camera clearances',2400,'obstructions',snag);
+if(snag)process.exitCode=1;
+
+import {inFlight} from '../src/flight.js';
+import {country} from '../src/valley.js';
+let blockedShots=0;
+for(let frame=0;frame<4800;frame++){
+ const [x,y,z,a,b,d]=inFlight(frame/60);
+ const X=Math.sin(a)*Math.cos(b),Y=Math.sin(b),Z=Math.cos(a)*Math.cos(b);
+ const u=x+d*X,v=z+d*Z,H=y+d*Y;
+ if(H<.73||H-country(u,v)<.99)blockedShots++;
+ for(let r=d;r>Math.min(1.2,d*.115);r-=.156){
+  const area=hit(x+r*X,y+r*Y,z+r*Z,.081,.081,-.081,.081);
+  if(!area)continue;
+  if(++blockedShots<=10)console.log('flight',frame/60,area,'at',detail);
+  break;
+ }
+}
+console.log('Flight camera clearances',4800,'obstructions',blockedShots);
+if(blockedShots)process.exitCode=1;
+
+// Carry the full torch hull through both turns, including the runner's
+// braking step at the landings. The wrist is checked against its socket
+// in the grip after solving the elbow, so an unreachable pose is visible.
+const bones=new Float32Array(192*w.cast.length),pose=poseWriter(bones);
+let torchStrikes=0,range=0,swings=0;
+for(const a of w.cast.filter(a=>a.role==='runner'&&a.lamp)){
+ const point=(joint,x,y,z)=>[0,4,8].map(row=>{
+  const k=192*a.id+12*joint+row;
+  return bones[k]*x+bones[k+1]*y+bones[k+2]*z+bones[k+3];
+ });
+ for(let i=0;i<4800;i++){
+  const t=i/60,m=motion(a,t);
+  pose.begin(a,m.point,m.angle);
+  humanPose(pose,a,t,m,warning(t,m.point),[]);
+  const wrist=point(6,0,-.291,0),target=point(14,.039*ironScale,0,-.081*ironScale);
+  range=Math.max(range,Math.hypot(...wrist.map((v,j)=>v-target[j])));
+  swings++;
+  for(let j=0;j<=28;j++){
+   const y=j<=23?-.25+.885*j/23:.635+.178*(j-23)/5;
+   const r=j<22?.03:.09;
+   const area=hit(...point(14,0,y,0),r,r,-r,r);
+   if(!area)continue;
+   if(++torchStrikes<=5)console.log('Torch',a.id,'at',t,area,detail);
+   break;
+  }
+ }
+}
+console.log('Moving torch samples',swings,'obstructions',torchStrikes,'maximum wrist error',range.toFixed(6),'m');
+if(swings!==9600||torchStrikes||!(range<.00001))process.exitCode=1;
+

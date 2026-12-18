@@ -1,11 +1,29 @@
+import {chalice,morsel} from './chalice.js';
+import {rollingPin,pastry} from './bakery.js';
+import {pointingHand,rollingHand,bars,ironScale,lanternHand} from './palm.js';
+import {cradle,ridingGlove,heft,bracedPalm,signet} from './hands.js';
+import {salver} from './setting.js';
+import {firebrand} from './firebrand.js';
+import {stableLantern} from './lantern.js';
+import {sheaf} from './straw.js';
+import {heater} from './harness.js';
+import {compactGroom} from './visibility.js';
+import {hammer} from './foundry.js';
+import {circlet,ermine,cap,livery} from './regalia.js';
+import {cloak} from './textiles.js';
+import {groom,cropped} from './groom.js';
+import {rein} from './reins.js';
+import {horseTack} from './tack.js';
 import {steed} from './steeds.js';
 import {helm,arm,leg} from './tailoring.js';
 import {face} from './portrait.js';
-import {plaits,collar,drape,hairDetail,coif,mantle,garb,armour,glove,sleeves,apron,royalCrown,grip,mitre,holdCup} from './costume.js';
+import {token,warrant} from './treasury.js';
+import {cowl,scapular} from './tailor.js';
+import {plaits,collar,drape,hairDetail,coif,garb,armour,glove,sleeves,apron,grip,mitre} from './costume.js';
 // Joint-local geometry for the cast. All colours marked with a palette index are per person.
 import {MeshWriter,M,C} from './mesh.js';
 import {PI,TAU,sin,cos,tint} from './math.js';
-import {crate,loaf,plate,cup} from './props.js';
+import {crate} from './props.js';
 const W=0xffffff;
 function frustum(g,y,z,r,d,R,D,h,col,m,n=10,off=0){
  for(let i=0;i<n;i++){
@@ -15,13 +33,13 @@ function frustum(g,y,z,r,d,R,D,h,col,m,n=10,off=0){
   if(R)g.tri(D0,C0,[0,y+h,z+off],col,m);
  }
 }
-function head(g,actor,rich){
+function head(g,actor,rich,portraits){
  const {role}=actor;
  const guard=role==='guard'||role==='raider';
  const woman=['villager','maid','cook'].includes(role);
  const n=rich?12:7;
  const ball=(x,y,z,a,b,d,col,m)=>g.ball(x,y,z,a,b,d,col,m,rich?9:6,rich?6:4);
- if(rich)g.detail(()=>face(g,actor),()=>{
+ if(rich)g.detail(()=>{if(!portraits)face(g,actor)},()=>{
   g.mark(2,1);
   g.ball(0,.132,.012,.101,.136,.115,W,M.skin,11,9);
   g.rod([0,.1,.139],[0,.152,.12],.015,0xf7ddd2,M.skin,6,.008);
@@ -30,9 +48,13 @@ function head(g,actor,rich){
    g.ball(.038*s,.142,.12,.011,.005,.003,0x654332,M.plain,5,3);
    g.rod([.021*s,.162,.124],[.065*s,.163,.096],.0046,0x58372b,M.fur,4,.0016);
   }
- });
+ },'portrait');
  else {g.mark(2,1);ball(0,.133,.012,.116,.145,.124,W,M.skin)}
- if(guard&&rich){helm(g,actor);return}
+ if(guard&&rich){
+  helm(g,actor);
+  if(actor.veteran&&portraits)g.detail(()=>cropped(g,actor,portraits),null,'hair');
+  return;
+ }
  if(guard){
   g.mark(2,6);
   ball(0,.026,-.027,.138,.151,.132,0xc4c0bb,M.iron);
@@ -84,15 +106,22 @@ function head(g,actor,rich){
   }
  }else{
   g.mark(2,2);
+  const beard=['noble','smith','king','prisoner','bishop','groom','monk','porter'].includes(role);
+  function shortHair(){
+  g.mark(2,2);
   // The gathered linen cap has a narrower interior above the temples.
   if(woman)ball(0,.201,-.023,.108,.081,.106,W,M.fur);
   else ball(0,.213,-.018,.128,.109,.133,W,M.fur);
   ball(0,.126,-.073,.123,.153,.093,W,M.fur);
   if(rich)for(let s of [-1,1])ball(.091*s,.159,.012,woman?.025:.039,woman?.061:.085,.072,W,M.fur);
-  const beard=['noble','smith','king','prisoner','bishop','groom','monk','porter'].includes(role);
-  if(rich&&!woman)hairDetail(g,role,beard);
-  if(beard&&!rich)frustum(g,-.026,.094,.045,.054,.105,.064,.114,W,M.fur,6,-.015);
-  if(role==='king'&&rich)royalCrown(g);
+  if(beard&&(!rich||portraits))frustum(g,-.026,.094,.045,.054,.105,.064,.114,W,M.fur,6,-.015);
+  }
+  if(rich&&portraits)g.detail(()=>groom(g,actor,portraits),shortHair,'hair');
+  else {
+   shortHair();
+   if(rich&&!woman)hairDetail(g,role,beard);
+  }
+  if(role==='king'&&rich)circlet(g);
   if(role==='king'&&!rich){
    g.mark(2);
    g.cyl(0,.251,0,.153,.159,.084,C.gold,M.gold,n);
@@ -109,7 +138,8 @@ function head(g,actor,rich){
    if(!rich||!actor.outfit)ball(0,.139,-.125,.113,.104,.072,0xc7b597,M.cloth);
    if(!rich&&role==='cook')ball(0,.311,0,.151,.099,.161,0xf1e5cb,M.cloth);
   }
-  if(role==='noble'||role==='minstrel'){
+  if(rich&&role==='noble')cap(g,actor);
+  else if(role==='noble'||role==='minstrel'){
    g.mark(2,3);ball(.022,.268,-.01,.157,.073,.141,W,M.cloth);
    g.mark(2);g.cyl(0,.229,0,.135,.144,.025,C.brass,M.gold,9);
   }
@@ -121,8 +151,11 @@ function head(g,actor,rich){
    g.box(0,.391,.092,.023,.158,.021,C.gold,M.gold);
   }
   if(role==='monk'){
-   g.mark(2,3);
-   ball(0,.131,-.066,.163,.21,.168,W,M.cloth);
+   if(rich)cowl(g,actor.style==='bless');
+   else {
+    g.mark(2,3);
+    ball(0,.131,-.066,.163,.21,.168,W,M.cloth);
+   }
   }
  }
 }
@@ -139,34 +172,34 @@ function shield(g,enemy,rich,kind) {
    if(rich)for(let i=0;i<10;i++)g.ball(.264*cos(i*PI/5),.264*sin(i*PI/5),.047,.014,.014,.009,C.brass,M.gold,6,4);
    return;
   }
+  if(rich){heater(g,enemy);return}
   const outline=[[-.264,.331],[.264,.331],[.227,-.073],[.128,-.236],[0,-.368],[-.128,-.236],[-.227,-.073]];
   for(let i=0;i<outline.length;i++){
    let [x,y]=outline[i],[a,b]=outline[(i+1)%outline.length];
    g.tri([x,y,0],[a,b,0],[0,.049,.084],col,M.plank);
-   if(rich)g.rod([x,y,0],[a,b,0],.018,C.brass,M.gold,5);
-  }
-  if(rich){
-   g.box(0,.048,.092,.051,.469,.024,C.brass,M.gold);
-   g.box(0,.121,.092,.297,.04,.02,C.brass,M.gold);
-   g.ball(0,.087,.114,.087,.087,.046,C.brass,M.gold,8,4);
   }
  });
 }
-export function humanModel(actor,rich) {
+export function humanModel(actor,rich,portraits=false) {
  const g=new MeshWriter({actor:true}),{role,style,carry,standard,lamp}=actor;
  // The two closer levels share the same vertex buffers. Only the index
  // lists differ. This preserves clothing, silhouette and pose at the switch.
  const alternate=[];
- g.detail=(close,middle)=>{
+ g.detail=(close,middle,kind)=>{
   const start=g.indices.length;
+  if(kind==='hair')g.groomRibbons=[];
+  if(kind==='hand')g.reducedHand=[];
   close();
   const end=g.indices.length;
   if(middle){
    const b=g.bone,p=g.palette;
    middle();g.mark(b,p);
   }
-  const replace=g.indices.splice(end);
-  alternate.push({start,end,replace});
+  const replace=kind==='hand'?g.reducedHand:g.indices.splice(end);
+  if(kind==='hand')delete g.reducedHand;
+  const medium=kind==='portrait'?[]:kind==='hair'?compactGroom(g.indices,start,end,g.groomRibbons):replace;
+  if(kind==='hair')delete g.groomRibbons;
+  alternate.push({start,end,replace,medium});
  };
  const guard=role==='guard'||role==='raider',king=role==='king',robe=king||role==='bishop'||role==='monk';
  const gown=['maid','cook','villager'].includes(role);
@@ -177,12 +210,7 @@ export function humanModel(actor,rich) {
   // stature keeps its scale identical to the carved pieces on the table.
   g.mark(15);
   g.at(0,0,0,0,()=>{
-   g.cyl(0,.014,0,.065,.058,.028,C.brass,M.gold,n);
-   g.cyl(0,.034,0,.058,.047,.023,C.red,M.plain,n);
-   g.cyl(0,.077,0,.042,.023,.066,C.red,M.plain,n);
-   g.cyl(0,.105,0,.031,.037,.014,C.gold,M.gold,n);
-   g.ball(0,.137,0,.031,.033,.031,C.red,M.plain,n,6);
-   g.cyl(0,.162,0,.019,.011,.009,C.gold,M.gold,n);
+   token(g,0,0,true,true,rich);
   },1/actor.size);
  }
  g.mark(1,3);
@@ -215,26 +243,33 @@ export function humanModel(actor,rich) {
   }
  }
  }
- g.mark(1,1);g.cyl(0,.502,0,gown?.071:.082,gown?.059:.069,.151,W,M.skin,n);
+ g.mark(1,1);
+ if(guard&&rich){
+  // The lower jaw and throat are already part of the portrait. A padded
+  // gorget finishes under the moving coif, clear of the spinning jaw.
+  g.mark(1);
+  drape(g,[[.409,.107,.094],[.448,.101,.092],[.466,.073,.068],[.48,.067,.057]],0x442e21,M.leather,16);
+ }else if(rich&&portraits){
+  const s=gown?.877:1;
+  drape(g,[[.408,.163*s,.121,-.004,.019],[.445,.123*s,.099,-.006,.03],[.486,.084*s,.074,-.002,.022],[.518,.071*s,.067,-.002,.019],[.55,.067*s,.064,.001,.015],[.568,.064*s,.061,.003,.011],[.581,.057*s,.056,.003,.018]],0xbdb8b7,M.skin,32,5);
+ }else g.cyl(0,.502,0,gown?.071:.082,gown?.059:.069,.151,W,M.skin,n);
  if(robe||role==='noble'){
   g.mark(1,4);
-  if(rich&&king)mantle(g);
-  else if(rich){
-   drape(g,[[.392,.216,.177,0,.028],[.405,.222,.181,0,.051],[.442,.182,.161,0,.043],[.502,.12,.125,0,.067],[.511,.108,.114,0,.019]],role==='noble'?0xb49a74:0xe2ce9c,M.brocade,27);
-   g.mark(1);
-   for(let j of [.39,.405])g.cyl(0,j,0,.219,.221,.007,C.brass,M.gold,22,false);
-  }else g.cyl(0,.442,0,.221,.147,.096,W,M.cloth,n);
-  if(rich){
-   g.mark(1);g.torus(0,.317,.143,.072,.013,C.gold,M.gold,9,4);
-   for(let d of [-1,1])g.rod([d*.14,.456,.063],[d*.051,.327,.157],.014,C.gold,M.gold,5);
-  }
+  if(rich&&king)ermine(g);
+  else if(rich&&(role==='noble'||role==='bishop'))livery(g,actor);
+  else if(rich)scapular(g,actor.style==='bless');
+  else g.cyl(0,.442,0,.221,.147,.096,W,M.cloth,n);
  }
  if((king||(guard&&actor.outfit!==2)||role==='runner'||role==='noble')&&(!sit||style==='ride')) {
-  g.mark(13,3);
-  let count=rich?18:6;
+  // His mantle is clasped to the shoulders. Binding it directly to
+  // the chest frees joint 13 for the wrist bearing his weight.
+  if(rich&&king)g.tilt(0,.451,-.105,.031,0,()=>cloak(g,actor));
+  else if(rich)cloak(g,actor);else {
+  g.mark(king?1:13,3);
+  let count=6;
   for(let i=0;i<count;i++){
    let a=i/count-.5,b=(i+1)/count-.5,d=king?1.241:style==='ride'?.713:.836;
-   const point=(u,v)=>[u*(.399+v*.243),-d*v+v*.026*sin(24*u),-.019-.036*cos(u*29)-v*.153-.066*sin(PI*v)];
+   const point=(u,v)=>[u*(.399+v*.243),(king?.451:0)-d*v+v*.026*sin(24*u),(king?-.124:-.019)-.036*cos(u*29)-v*.153-.066*sin(PI*v)];
    let rows=rich?5:1;
    for(let j=0;j<rows;j++)g.quad(point(a,j/rows),point(b,j/rows),point(b,(j+1)/rows),point(a,(j+1)/rows),king?0xe1bab3:0xbeb9ae,M.cloth);
    if(rich){
@@ -242,6 +277,7 @@ export function humanModel(actor,rich) {
     g.quad(point(a,.929),point(b,.929),point(b,.963),point(a,.963),0xc59255,M.gold);
     g.mark(13,3);
    }
+  }
   }
   if(king&&!rich){
    g.mark(1);
@@ -256,7 +292,7 @@ export function humanModel(actor,rich) {
   g.quad([-.211,-.399,.194],[.211,-.399,.194],[.173,.087,.168],[-.173,.087,.168],color,M.cloth);
  }
  if(rich&&style!=='sleep')collar(g,actor);
- g.at(0,.013,0,0,()=>head(g,actor,rich),role==='page'?.953:.906);
+ g.at(0,.013,0,0,()=>head(g,actor,rich,portraits),role==='page'?.953:.906);
  for(let i=0;i<2;i++){
   let s=i?1:-1;
   if(rich){if(guard)arm(g,actor,i);else sleeves(g,actor,i)}
@@ -278,15 +314,33 @@ export function humanModel(actor,rich) {
   g.cyl(0,-.24,0,.062,.072,.061,W,M.cloth,n);
   }
   g.mark(5+i,1);
-  if(rich&&(standard||lamp)&&style!=='tend'&&i)g.tilt(0,0,0,-PI/2,0,()=>grip(g,i));
+  if(rich&&i&&(lamp&&role==='runner'||style==='eat'||style==='toast')){
+   g.at(0,0,0,0,()=>g.detail(()=>bars(g,1,true,true),()=>bars(g,1,false,true)),ironScale);
+  }
+  else if(rich&&(standard||lamp)&&style!=='tend'&&i)g.tilt(0,0,0,-PI/2,0,()=>grip(g,i));
+  else if(style==='carry'||carry){
+   const support=role==='maid'?cradle:heft;
+   if(rich)g.detail(()=>support(g,i,true),()=>support(g,i,false));
+   else support(g,i,false);
+  }
+  else if(rich&&style==='tend'&&!i)g.detail(()=>lanternHand(g),()=>lanternHand(g,false));
   else if(rich&&(role==='smith'||style==='tend'||style==='stir'||(style==='grind'&&i)))grip(g,i);
-  else if(rich&&style==='roll')g.at(s*.237,0,0,PI*.5,()=>grip(g,i,14));
-  else if(rich&&king&&i)g.at(0,.279,0,0,()=>glove(g,14,false,true));
-  else if(rich&&(style==='eat'||style==='toast')&&i&&!actor.food)holdCup(g,guard);
-  else if(rich)g.detail(()=>glove(g,5+i,guard),()=>{
-   g.mark(5+i,guard?6:1);
-   g.ball(0,-.322,.002,.039,.072,.047,guard?0x918578:0xffefdf,guard?M.iron:M.skin,8,5);
-  });
+  else if(rich&&style==='plead'){
+   g.at(0,0,0,0,()=>g.detail(()=>bars(g,s),()=>bars(g,s,false)),ironScale/actor.size);
+  }
+  else if(rich&&style==='roll'){
+   g.at(0,0,0,0,()=>g.detail(
+    ()=>rollingHand(g,s,pastry.grip,pastry.bore),
+    ()=>rollingHand(g,s,pastry.grip,pastry.bore,false)
+   ),1/actor.size);
+  }
+  else if(rich&&actor.dispatch){
+   g.frame([s*.119,0,0],[0,-s,0],[0,0,1],[-s,0,0],()=>grip(g,i,14));
+  }
+  else if(rich&&king&&i)pointingHand(g,signet);
+  else if(rich&&(king||style==='eat'))g.at(0,-.067,0,0,()=>bracedPalm(g,king||role==='noble'));
+  else if(rich&&style==='ride')g.detail(()=>ridingGlove(g,i),null,'hand');
+  else if(rich)g.detail(()=>glove(g,5+i,guard),null,'hand');
   else g.ball(0,-.298,0,.062,.083,.061,guard?0xb59b79:W,M.skin,n,3);
   if(rich&&style!=='sleep'){leg(g,actor,i,guard,(!robe&&!gown)||sit);continue}
   if(!robe&&!gown||sit||actor.route) {
@@ -315,36 +369,14 @@ export function humanModel(actor,rich) {
  if(guard&&!sit&&!carry&&style!=='warm'){
   g.mark(15);shield(g,role==='raider',rich,actor.outfit);
  }
- if(role==='smith'){
-  g.mark(14);
-  g.rod([0,0,-.114],[0,0,.407],.026,C.pine,M.oak,7);
-  g.box(0,0,.357,.136,.247,.16,C.iron,M.iron);
-  if(rich){
-   g.rod([0,0,-.125],[0,0,-.094],.037,C.dark,M.oak,9);
-   for(let i=0;i<6;i++)g.rod([0,0,.081+i*.011],[0,0,.086+i*.011],.029,C.dark,M.oak,8);
-   for(let s of [-1,1])g.box(s*.069,0,.356,.006,.124,.117,0x584e41,M.iron);
-  }
-  g.box(0,-.122,.357,.141,.017,.168,C.steel,M.iron);
-  g.box(0,.119,.357,.12,.035,.135,0x837c73,M.iron);
-  g.mark(15);
-  for(let s of [-1,1]){
-   g.rod([s*.031,0,-.112],[0,0,.174],.014,C.iron,M.iron,5);
-   g.rod([0,0,.174],[-s*.039,0,.34],.013,C.iron,M.iron,5);
-  }
-  g.ball(0,0,.173,.024,.023,.029,C.brass,M.gold,6,3);
- }
+ if(role==='smith')hammer(g,rich);
+ if(actor.dispatch)warrant(g,rich);
  if(style==='eat'||style==='toast'){
-  g.mark(14);if(actor.food)loaf(g,0,-.012,.016,.392);else cup(g,0,-.061,0,.789);
+  const prop=actor.food?morsel:chalice;
+  if(rich)g.detail(()=>prop(g,true),()=>prop(g,false));
+  else prop(g,false);
  }
- if(style==='roll'){
-  g.mark(14);
-  g.rod([-.335,0,0],[.335,0,0],.025,C.oak,M.oak,9);
-  g.rod([-.179,0,0],[.179,0,0],.054,0xd9954a,M.oak,13);
-  for(let s of [-1,1]){
-   g.ball(s*.337,0,0,.018,.033,.033,C.pine,M.oak);
-   g.rod([s*.167,0,0],[s*.19,0,0],.053,C.pine,M.oak,9,.043);
-  }
- }
+ if(style==='roll')rollingPin(g,actor,rich);
  if(style==='grind'){
   g.mark(14);
   g.rod([0,0,-.153],[0,0,.242],.024,0xb7966d,M.stone,10,.036);
@@ -358,9 +390,22 @@ export function humanModel(actor,rich) {
  if(style==='carry'||carry) {
   g.mark(14);
   if(role==='maid') {
-   g.cyl(0,0,0,.318,.324,.039,C.pine,M.plank,10);
-   loaf(g,-.086,.026,0,.897);cup(g,.167,.026,0,.94);
-  }else crate(g,0,-.013,0,.468);
+   if(rich)g.detail(()=>salver(g,true),()=>salver(g,false));
+   else salver(g,false);
+  }else {
+   crate(g,0,-.013,0,.468);
+   if(rich)g.detail(()=>{
+    for(let side of [-1,1]){
+     for(let h of [.025,.339])for(let x of [-.214,.214]){
+      g.ball(x,h,side*.232,.0068,.0068,.0038,C.iron,M.iron,7,4);
+     }
+     for(let j=-2;j<=2;j++){
+      g.bevel(j*.081,.179,side*.211,.08,.256,.008,
+       tint(C.pine,.775+.14*sin(2.2*j)),M.sawn,.0021,.566);
+     }
+    }
+   },()=>{});
+  }
  }
  if(style==='music'){
   g.mark(1);
@@ -395,57 +440,42 @@ export function humanModel(actor,rich) {
   });
  }
  if(style==='tend'){
-  g.mark(15);
-  g.torus(0,-.073,0,.079,.011,C.iron,M.iron,12,4);
-  g.cyl(0,-.197,0,.151,.042,.11,C.brass,M.gold,8);
-  for(let h of [-.244,-.478])g.cyl(0,h,0,.147,.147,.031,C.iron,M.iron,8);
-  for(let j=0;j<8;j++){
-   let a=TAU*j/8;
-   g.cyl(.126*sin(a),-.361,.126*cos(a),.009,.009,.216,C.brass,M.gold,5);
-  }
-  g.cyl(0,-.427,0,.037,.034,.078,C.linen,M.plain,8);
+  stableLantern(g,rich);
   g.mark(14);
-  for(let j=0;j<(rich?37:9);j++){
-   let a=j*2.4;
-   const x=sin(a),y=cos(a);
-   let tip=[.076*x,.061*y,.343+.09*cos(j*13)];
-   g.rod([.034*x,.024*y,-.118],[.029*x,.019*y,.093],.007,0xac793d,M.oak,4);
-   g.rod([.029*x,.019*y,.093],tip,.007,0xd8a358,M.oak,4,.005);
-   g.rod(tip,[tip[0]+x*.021,tip[1]+y*.026-.037,tip[2]+.092],.012,0xd6ad5a,M.leaf,5,.002);
-  }
- }else if(standard||lamp){
+  sheaf(g,rich);
+ }else if(standard){
   g.mark(14);
-  g.at(-.292,0,-.138,0,()=>{
-  g.cyl(.292,standard?.723:.24,.138,.024,.023,standard?2.937:.849,C.oak,M.oak,9);
-  if(standard) {
-   g.cyl(.292,2.207,.138,.071,.004,.219,C.gold,M.gold,6);
-   for(let j=0;j<5;j++){
-    let a=j/5,b=(j+1)/5;
-    let p=(u,v)=>[.292+.184*u+.113*sin(u*7),2.052-.23*u-.873*(1-v),.138-1.392*u];
-    g.quad(p(a,0),p(b,0),p(b,1),p(a,1),W,M.enemy,[[a,0],[b,0],[b,1],[a,1]]);
-   }
-  }else {
-   g.cyl(.292,.626,.138,.038,.089,.163,C.iron,M.iron,9);
-   g.cyl(.292,.707,.138,.091,.086,.026,C.brass,M.gold,11);
-   g.cyl(.292,.751,.138,.067,.045,.123,0xff7621,M.ember,9);
+  g.cyl(0,.723,0,.024,.023,2.937,C.oak,M.oak,9);
+  g.cyl(0,2.207,0,.071,.004,.219,C.gold,M.gold,6);
+  for(let j=0;j<5;j++){
+   const a=j/5,b=(j+1)/5;
+   const p=(u,v)=>[.184*u+.113*sin(u*7),2.052-.23*u-.873*(1-v),-1.392*u];
+   g.quad(p(a,0),p(b,0),p(b,1),p(a,1),W,M.enemy,[[a,0],[b,0],[b,1],[a,1]]);
   }
-  });
+ }else if(lamp){
+  if(rich)g.detail(()=>firebrand(g,true),()=>firebrand(g,false));
+  else firebrand(g,false);
  }
  const geo=g.geometry();
  if(alternate.length){
-  const ids=[];
-  let from=0;
-  for(const {start,end,replace} of alternate){
-   for(let i=from;i<start;i++)ids.push(g.indices[i]);
-   for(let i of replace)ids.push(i);
-   from=end;
-  }
-  for(let i=from;i<g.indices.length;i++)ids.push(g.indices[i]);
-  geo.userData.middle=ids;
+  const indices=key=>{
+   const ids=[];
+   let from=0;
+   for(const a of alternate){
+    for(let i=from;i<a.start;i++)ids.push(g.indices[i]);
+    for(let i of a[key])ids.push(i);
+    from=a.end;
+   }
+   for(let i=from;i<g.indices.length;i++)ids.push(g.indices[i]);
+   return ids;
+  };
+  geo.userData.middle=indices('replace');
+  if(portraits)geo.userData.profile=indices('medium');
  }
  return geo;
 }
-export function horseModel(actor,rich){
+export function horseModel(actor,rich,skinned=false){
+ if(rich&&skinned)return horseTack(actor);
  const g=new MeshWriter({actor:true}),n=rich?11:7;
  function ball(x,y,z,w,h,d,c=W,m=M.fur){g.ball(x,y,z,w,h,d,c,m,n,rich?7:4)}
  if(rich)steed(g,actor);
@@ -512,8 +542,7 @@ export function horseModel(actor,rich){
    }
    if(rich){
     // End weights blend the rider's seat and the moving bridle in the vertex stage.
-    const rein=f=>[s*(.149+.081*sin(f*PI)),.508+.034*f-.091*sin(f*PI),.413+.713*f];
-    for(let j=0;j<9;j++)g.rod(rein(j/9),rein((j+1)/9),.009,0x4b2f1d,M.rein,6,.009,false);
+    rein(g,s,true);
     for(let j=0;j<12;j++){
      const z=-.493+j*.068;
      g.ball(s*.399,-.227,z,.009,.011,.011,0xc29252,M.gold,6,4);

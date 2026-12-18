@@ -1,0 +1,17 @@
+{
+  "geometry": "3ea1783878516778bc2cf3b2174415fc1ef682af79208f91c4c78fe99854bc3f",
+  "rays": 4096,
+  "lights": 335,
+  "files": [
+    {
+      "name": "lamps.bin.gz",
+      "bytes": 9738197,
+      "sha256": "2f64448e8806e66b15e2d4f2f295e4d38b3fb7cf9fe65afdb34a7e88e6cc31cf"
+    },
+    {
+      "name": "ambient.bin.gz",
+      "bytes": 3633740,
+      "sha256": "7fbff8e7c0d917c49b4de497d19cadeb229d543801781eceb0ecede17c577786"
+    }
+  ]
+}

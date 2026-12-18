@@ -1,10 +1,14 @@
+import {local} from './files.js';
 import {ambience} from './acoustics.js';
 import {bedLevel,loadRecordings,recordedLayers} from './soundscape.js';
 import {tour} from './direction.js';
 import {shots} from './score.js';
 import {loop,mod,max,abs,random} from './math.js';
 async function instruments(rate,detail=false,musicOnly=false) {
- const worker=new Worker(new URL('./composition.js',import.meta.url),{type:'module'});
+ const url=local('src/composition.js');
+ // On a file origin Chrome rejects even a self-contained module worker.
+ // The portable generator compiles the worker to a single classic script.
+ const worker=new Worker(url,{type:url.protocol==='blob:'?'classic':'module'});
  try {
   return await new Promise((resolve,reject)=>{
    worker.onmessage=event=>resolve(event.data);
@@ -98,6 +102,7 @@ function mixScene(ctx,master,score,film=false){
    local.start(when,offset);
    field?.start(when,offset,pose);
   },
+  stop(when){bed.stop(when);local.stop(when);field?.stop(when)},
   update(pose,t){
    local.update(pose,t);
    if(!field)return;
@@ -155,7 +160,31 @@ function prelude(ctx) {
  };
 }
 export function soundControl(button,clock,cameraPose) {
- let ctx,master,opening,layers,requested=false,muted=true,zero=0,token=0;
+ let ctx,master,opening,layers,requested=false,held=false,muted=true,zero=0,token=0,score,strip;
+ const listeners=new AbortController(),options={signal:listeners.signal};
+ // Rebuild time-indexed voices from their decoded buffers. Crossfade the
+ // two timelines on the audio clock and release even future one-shots.
+ function cue(offset){
+  const fader=ctx.createGain();
+  fader.connect(master);
+  const session=mixScene(ctx,fader,score);
+  const when=ctx.currentTime+.024,end=when+.049;
+  fader.gain.setValueAtTime(0,when);
+  fader.gain.linearRampToValueAtTime(1,end);
+  const start=offset+.024;
+  session.start(when,start,cameraPose());
+  if(layers){
+   if(strip.gain.cancelAndHoldAtTime)strip.gain.cancelAndHoldAtTime(when);
+   else{
+    strip.gain.cancelScheduledValues(when);
+    strip.gain.setValueAtTime(strip.gain.value,when);
+   }
+   strip.gain.linearRampToValueAtTime(0,end);
+   layers.stop(end+.003);
+  }
+  layers=session;strip=fader;
+  zero=when-start;
+ }
  function setLabel(){
   const label=requested?'Mute sound':'Enable sound';
   button.setAttribute('aria-pressed',String(requested));button.setAttribute('aria-label',label);
@@ -175,13 +204,7 @@ export function soundControl(button,clock,cameraPose) {
     if(!prepared&&!opening)opening=prelude(ctx);
     const buffer=await musicBuffer();
     if(!requested||token!==nonce)return;
-    if(!layers){
-     const session=mixScene(ctx,master,buffer);
-     const start=ctx.currentTime+.046,offset=clock()+.046;
-     zero=start-offset;
-     session.start(start,offset,cameraPose());
-     layers=session;
-    }
+    if(!layers){score=buffer;cue(clock())}
     opening?.();opening=null;
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(.89,ctx.currentTime,.046);muted=false;
@@ -191,12 +214,18 @@ export function soundControl(button,clock,cameraPose) {
    master?.gain.cancelScheduledValues(ctx.currentTime);master?.gain.setTargetAtTime(0,ctx.currentTime,.033);
   }
  }
- button.addEventListener('click',toggle);
- window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.metaKey&&!e.ctrlKey&&!e.repeat)toggle()});
- document.addEventListener('visibilitychange',()=>{
-  if(!ctx)return;
-  if(document.hidden)ctx.suspend();else ctx.resume().catch(()=>{});
- });
- return {position(t){if(layers)layers.update(cameraPose(),t)},now(fallback){return layers&&ctx.state==='running'?ctx.currentTime-zero:fallback},
+ button.addEventListener('click',toggle,options);
+ window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.metaKey&&!e.ctrlKey&&!e.repeat)toggle()},options);
+ function transport(){
+  if(!ctx||ctx.state==='closed')return;
+  if(document.hidden||held)ctx.suspend().catch(()=>{});
+  else ctx.resume().catch(()=>{});
+ }
+ document.addEventListener('visibilitychange',transport,options);
+ function dispose(){
+  listeners.abort();token++;requested=false;muted=true;
+  if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
+ }
+ return {dispose,hold(paused){held=paused;transport()},seek(t){if(layers)cue(t)},position(t){if(layers)layers.update(cameraPose(),t)},now(fallback){return layers&&ctx.state==='running'?ctx.currentTime-zero:fallback},
   get state(){return {requested,ready:!!layers,muted,context:ctx?.state,time:ctx?.currentTime,offset:zero,recordings:Object.keys(recordings).length}}};
 }

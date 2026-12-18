@@ -1,3 +1,5 @@
+import {reflectedPath} from './reflections.js';
+import {optics,grade} from './emulsion.js';
 import {scattering,cloudField} from './atmosphere.js';
 import * as T from '../vendor/three.module.min.js';
 
@@ -10,7 +12,7 @@ precision highp sampler2DArray;
 in vec2 v;
 uniform vec2 px;
 uniform sampler2D source,depth;
-uniform float time,flash;
+uniform float time,flash,noisePhase;
 out vec4 outColor;
 float sat(float v){return clamp(v,0.,1.);}
 float hash(vec2 p) {
@@ -39,7 +41,7 @@ void main(){
  vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
  float s=0.,r=clamp(-p.z*.021,.079,2.87);
  float rad=clamp(r/(-p.z*lens.y*px.y*2.),5.,75.);
- float theta=hash(gl_FragCoord.xy)*6.283185;
+ float theta=(hash(gl_FragCoord.xy)+noisePhase)*6.283185;
  vec2 dir=vec2(cos(theta),sin(theta));
  for(int i=0;i<15;i++){
   dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
@@ -78,13 +80,18 @@ void main(){
  outColor=vec4(ao*ao*.78+.22,metres);
 }`;
 const apply=`
-uniform sampler2D media;
-uniform float separated;
+uniform sampler2D media,sheen;
+uniform float separated,reflectOn;
 void main(){
  float occlusion=texture(source,v).r;
  vec4 cloud=separated>.5?texture(media,v):vec4(0.);
  // Premultiplied over, attenuating opaque surfaces only.
- outColor=vec4(cloud.rgb,1.-occlusion*(1.-cloud.a));
+ vec4 reflected=reflectOn>.5?texelFetch(sheen,ivec2(gl_FragCoord.xy),0):vec4(0.);
+ if(reflected.a<0.){
+  outColor=vec4(cloud.rgb+occlusion*reflected.rgb*(1.-cloud.a),1.);
+  return;
+ }
+ outColor=vec4(cloud.rgb+reflected.rgb*(1.-cloud.a)*(.627+.373*occlusion),1.-occlusion*(1.-cloud.a)*(1.-reflected.a));
 }`;
 const down=`
 uniform float first;
@@ -111,74 +118,6 @@ void main(){
  s+=texture(smaller,v-x-y).rgb+texture(smaller,v+x-y).rgb+texture(smaller,v-x+y).rgb+texture(smaller,v+x+y).rgb;
  outColor=vec4(texture(source,v).rgb+s*(.83/16.),1.);
 }`;
-const composite=`
-uniform sampler2D ambient,bloom,volume,heat;
-uniform float fogOn,focusD;
-uniform highp sampler2DArray relief;
-uniform vec4 lens;
-uniform float exposure,shadowing;
-vec3 filmic(vec3 c) {
- // Shoulder rolloff retains gold and blue in the light sources.
- c=max(vec3(0.),c-.002);
- vec3 f=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
- float y=dot(f,vec3(.25,.64,.11));
- return mix(vec3(y),f,1.04);
-}
-void main(){
- // Refract only the air above exposed flames. Occlusion is evaluated
- // during the heat pass so it cannot warp a person in front of the fire.
- float haze=fogOn>.5?texture(heat,v).r:0.;
- vec2 uvHot=v;
- if(haze>.014){
-  vec2 st=(v-.5)*vec2(px.y/px.x,1.);
-  vec2 r=texture(relief,vec3(st*vec2(5.21,3.16)-time*vec2(.0375,.575),9.)).rg-.5;
-  vec2 s=texture(relief,vec3(st*vec2(11.6,7.3)-time*vec2(.1125,1.2875)+.175*r,9.)).rg-.5;
-  uvHot+=vec2(px.x/px.y,.631)*(.00482*haze)*(r+.644*s);
- }
- vec4 sourceCol=texture(source,uvHot);
- float z=texture(depth,v).r;
- float dist=lens.z/(lens.w-z);
- // A small, depth-dependent circle of confusion for close inspection.
- float radius=clamp(abs(dist-focusD)/max(dist,.3)*.0024/px.y,0.,3.7)*(1.-smoothstep(4.,21.,focusD));
- // The background depth seen through a flame can be hundreds of metres
- // behind it. Retain detail in the filaments at room and camp distances.
- radius*=1.-.798*smoothstep(.332,1.061,sourceCol.r-sourceCol.b)*smoothstep(3.,10.,focusD);
- if(radius>.59){
-  vec4 outSum=sourceCol;
-  vec2 ray=vec2(1.,0.);
-  float weight=1.;
-  for(int i=0;i<13;i++){
-   ray=mat2(-.73737,.67549,-.67549,-.73737)*ray;
-   vec2 uv=uvHot+ray*px*radius*sqrt((float(i)+.5)/13.);
-   float dd=lens.z/(lens.w-texture(depth,uv).r);
-   float ok=dist<focusD?1.:smoothstep(.12,.39,abs(dd-focusD)/max(dd,.1));
-   outSum+=texture(source,uv)*ok;weight+=ok;
-  }
-  sourceCol=mix(sourceCol,outSum/weight,smoothstep(.59,1.79,radius)*.86);
- }
- vec2 st=v-.5;
- vec3 c=sourceCol.rgb;
- if(fogOn>.5){
-  // Reconstruct the quarter-resolution scattering field locally. A
-  // single lookup imprinted the ray jitter on bright smoke against sky.
-  vec2 stepUV=.679/vec2(textureSize(volume,0));
-  vec4 fog=texture(volume,v+stepUV)+texture(volume,v-stepUV);
-  stepUV.x=-stepUV.x;
-  fog+=texture(volume,v+stepUV)+texture(volume,v-stepUV);
-  fog*=.25;
-  c=c*(1.-fog.a)+fog.rgb;
- }
- c+=texture(bloom,v).rgb*.178;
- c*=exposure*(1.-.60*dot(st,st));
- float Y=dot(c,vec3(.232,.671,.097));
- // Preserve the chroma of a hot emitter through the film shoulder. Luma
- // mixed into the blue channel here otherwise turns every flame peach.
- c=mix(vec3(Y),c,mix(.793,.96,smoothstep(.312,1.36,c.r-c.b)));
- c=filmic(c);
- c=pow(max(c,vec3(.0)),vec3(1./2.2));
- c+=.017*(hash(gl_FragCoord.xy+floor(time*24.))-.5);
- outColor=vec4(c,1.);
-}`;
 const aa=`
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void main(){
@@ -203,10 +142,20 @@ function target(type=T.HalfFloatType) {
 }
 export function postProcess(renderer,u,hdr,options) {
  const type=hdr?T.HalfFloatType:T.UnsignedByteType;
- const U={...u,source:{value:null},depth:{value:null},ambient:{value:null},bloom:{value:null},smaller:{value:null},px:{value:new T.Vector2()},lens:{value:new T.Vector4()},first:{value:0},exposure:{value:1.05},shadowing:{value:1},cloudVolume:{value:cloudField()},volume:{value:null},toWorld:{value:new T.Matrix3()},lampTex:u.lightTable,fogOn:{value:1},focusD:{value:176}};
+ const U={...u,source:{value:null},depth:{value:null},ambient:{value:null},bloom:{value:null},smaller:{value:null},px:{value:new T.Vector2()},coc:{value:0},reciprocal:{value:1},noisePhase:{value:0},rayShift:{value:new T.Vector2()},halation:{value:null},lens:{value:new T.Vector4()},first:{value:0},exposure:{value:1.05},shadowing:{value:1},cloudVolume:{value:cloudField()},volume:{value:null},toWorld:{value:new T.Matrix3()},lampTex:u.lightTable,fogOn:{value:1},focusD:{value:176}};
  const camera=new T.Camera(),screen=new T.Mesh(new T.PlaneGeometry(2,2)); screen.frustumCulled=false;
- const stages=[ao,down,up,composite,aa,scattering,bilateral,apply].map(f=>new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader:intro+f,depthTest:false,depthWrite:false,glslVersion:T.GLSL3}));
+ U.diffusion={value:1};
+ const reflections='\n#define TISSUE_RINGS '+(options.realtime?7:11)+'\n#define REFLECT_STEPS '+(options.realtime?20:41)+'\n#define GROWTH_RATE '+(options.realtime?'1.216':'1.088')+'\n'+reflectedPath;
+ const stages=[ao,down,up,grade,aa,'\n#define VOLUME_STEPS '+(options.mobile?14:options.realtime?19:46)+'\n'+scattering,bilateral,apply,'\n#define BOKEH '+(options.mobile?12:options.realtime?18:25)+'\n'+optics,reflections].map(f=>new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader:intro+f,depthTest:false,depthWrite:false,glslVersion:T.GLSL3}));
  Object.assign(stages[7],{transparent:true,premultipliedAlpha:true});
+ Object.assign(stages[8],{transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor});
+ // In a long exposure the repeated addition, not the colour of one
+ // sample, dominates rounding error. Only the offline negative needs
+ // the extra precision. Keep live, touch and bloom buffers compact.
+ const fp32=!!(options.capture&&hdr&&renderer.extensions.get('EXT_float_blend')&&
+   renderer.extensions.get('OES_texture_float_linear'));
+ const negative=target(fp32?T.FloatType:type),sheen=target(type);
+ U.sheen={value:sheen.texture};U.reflectOn={value:0};
  let levels=5;
  const chain=Array.from({length:levels},()=>target(type)),merge=chain.slice(1).map(()=>target(type));
  const volume=target(type),media=target(type),heat=target(T.UnsignedByteType);
@@ -221,26 +170,30 @@ export function postProcess(renderer,u,hdr,options) {
   screen.material=stages[i]; renderer.setRenderTarget(dst);renderer.render(screen,camera);
  }
  return {
-  U,
-  resize(w,h) {
+  U,accumulatorBits:fp32?32:hdr?16:8,
+  resize(w,h,still=false) {
    for(let i=0;i<levels;i++){
     let x=Math.max(1,w>>(i+1)),y=Math.max(1,h>>(i+1));
     chain[i].setSize(x,y); merge[i]?.setSize(x,y);
    }
    heat.setSize(Math.ceil(w*.23),Math.ceil(h*.23));
-   volume.setSize(Math.ceil(w*.253),Math.ceil(h*.253));ambient.setSize(Math.ceil(w*.63),Math.ceil(h*.63));mask.setSize(w,h);ldr.setSize(w,h);
+   negative.setSize(w,h);
+   if(!options.mobile&&hdr)sheen.setSize(w,h);
+   const f=options.realtime&&!still?.254:.414;
+   volume.setSize(Math.ceil(w*f),Math.ceil(h*f));ambient.setSize(Math.ceil(w*.63),Math.ceil(h*.63));mask.setSize(w,h);ldr.setSize(w,h);
    // Match the full frame for offline capture. In real time the fog, smoke
    // and ray-marched fire share a reduced buffer, still clipped against the
    // actual depth at each sample. The rest of the image stays full size.
    const ratio=options.mobile?.54:Math.min(.76,Math.max(.596,Math.sqrt(1080000/(w*h))));
-   const separate=options.realtime&&hdr&&(options.mobile||w*h>960000);
+   const separate=options.realtime&&!still&&hdr&&(options.mobile||w*h>960000);
    if(separate)media.setSize(Math.ceil(w*ratio),Math.ceil(h*ratio));
    U.separated.value=separate?1:0;
   },
-  draw(src,cam,quality,drawTranslucent){
+  draw(src,cam,quality,drawTranslucent,sample=null){
    let k=Math.tan(cam.fov*Math.PI/360);
    U.lens.value.set(k*cam.aspect,k,cam.near*cam.far/(cam.far-cam.near),cam.far/(cam.far-cam.near));
    U.depth.value=src.depthTexture;
+   U.reflectOn.value=hdr&&!options.mobile&&quality>0?1:0;
    U.shadowing.value=quality>0?1:0;
    U.toWorld.value.setFromMatrix4(cam.matrixWorld);
    U.fogOn.value=quality>0?1:0;
@@ -248,6 +201,7 @@ export function postProcess(renderer,u,hdr,options) {
    U.volume.value=volume.texture;
    const separate=U.separated.value>0&&quality>0;
    if(quality>0){
+    if(U.reflectOn.value)pass(9,src,sheen);
     pass(0,src,ambient);
     pass(6,ambient,mask,src);
     u.softDepth.value=1;
@@ -266,11 +220,19 @@ export function postProcess(renderer,u,hdr,options) {
    }
    drawTranslucent(src,cam,separate?0:null);
    u.softDepth.value=0;
-   for(let i=0;i<levels;i++){U.first.value=i===0?1:0;pass(1,i?chain[i-1]:src,chain[i])}
+   // Integrate in scene-linear light before bloom and film response.
+   U.reciprocal.value=sample?1/sample.count:1;
+   renderer.autoClear=!sample||sample.index===0;
+   pass(8,src,negative);
+   renderer.autoClear=true;
+   if(sample&&!sample.final)return;
+   for(let i=0;i<levels;i++){U.first.value=i===0?1:0;pass(1,i?chain[i-1]:negative,chain[i])}
    let cur=chain[levels-1];
    for(let i=levels-2;i>=0;i--){U.smaller.value=cur.texture;pass(2,chain[i],merge[i],cur);cur=merge[i]}
    U.bloom.value=cur.texture;
-   pass(3,src,ldr);pass(4,ldr,null);
+   U.halation.value=chain[2].texture;
+   if(sample&&sample.count>=4)pass(3,negative,null);
+   else {pass(3,negative,ldr);pass(4,ldr,null)}
   }
  };
 }

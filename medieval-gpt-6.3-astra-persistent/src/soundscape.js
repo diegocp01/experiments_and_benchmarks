@@ -1,3 +1,4 @@
+import {local} from './files.js';
 // Original ElevenLabs Sound Effects v3 takes. Leading silence is measured
 // from each recording so the audible attack lands on the simulation cue.
 import {abs,cos,sin,clamp,hypot,loop,max,min,mix,mod,PI,smooth} from './math.js';
@@ -16,7 +17,7 @@ export async function loadRecordings(ctx){
  const bank={};
  await Promise.all(Object.keys(trims).map(async name=>{
   try{
-   const response=await fetch(new URL('../audio/'+name+'.mp3',import.meta.url));
+   const response=await fetch(local('audio/'+name+'.mp3'));
    if(!response.ok)throw Error('HTTP '+response.status);
    const raw=await ctx.decodeAudioData(await response.arrayBuffer());
    const mono=ctx.createBuffer(1,raw.length,raw.sampleRate);
@@ -145,7 +146,7 @@ export function recordedLayers(ctx,output,bank,{film=false}={}){
  bus.type='highpass';bus.frequency.value=39;bus.Q.value=-1;
  bus.connect(output);
  const voices=new Set();
- let previous=-1;
+ let previous=-1,retired=false;
  function place(v,when,pose,t,immediate){
   const values=perspective(v.cue,pose,t);
   v.params.forEach((p,i)=>{
@@ -172,7 +173,7 @@ export function recordedLayers(ctx,output,bank,{film=false}={}){
     if(time+cue.attack>begin)amp.linearRampToValueAtTime(1,time+cue.attack);
     if(end-cue.release>begin)amp.setValueAtTime(1,end-cue.release);
     amp.linearRampToValueAtTime(0,end);
-    const v={begin,end,cue,params:[gain.gain,stereo.pan,filter.frequency]};
+    const v={begin,end,cue,source,params:[gain.gain,stereo.pan,filter.frequency]};
     if(film){
      const length=min(end,ctx.length/ctx.sampleRate)-begin,steps=max(2,Math.ceil(length*30)+1);
      const curves=v.params.map(()=>new Float32Array(steps));
@@ -187,7 +188,7 @@ export function recordedLayers(ctx,output,bank,{film=false}={}){
      source.onended=()=>{
       voices.delete(v);
       source.disconnect();env.disconnect();filter.disconnect();gain.disconnect();stereo.disconnect();
-      if(repeat)queue(time+loop,true);
+      if(repeat&&!retired)queue(time+loop,true);
      };
     }
     source.start(begin,trim+(begin-time)*cue.speed);
@@ -207,5 +208,11 @@ export function recordedLayers(ctx,output,bank,{film=false}={}){
    place(v,max(v.begin,now),pose,t,v.begin>=now);
   }
  }
- return {start,update};
+ // Cancelling the current cut must also cancel the sources waiting
+ // for later cues. Their onended callbacks must not schedule the next lap.
+ function stop(at){
+  retired=true;
+  for(const v of voices)v.source.stop(at);
+ }
+ return {start,update,stop};
 }

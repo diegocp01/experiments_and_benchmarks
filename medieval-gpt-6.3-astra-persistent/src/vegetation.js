@@ -3,27 +3,7 @@
 import {TAU,random,hash,sin,cos,mix,lerp3,tint,fbm} from './math.js';
 import {M,C} from './mesh.js';
 import {shore,terrainHeight} from './terrain.js';
-const twigUV=[[0,.01],[1,.08],[.49,1]];
-export function bough(g,p,tip,u,v,l,col) {
- const w=sin(p[0]*13.71+p[2]*3.9+l);
- const local=(k,a,h)=>[p[0]+l*(u*k+v*a),mix(p[1],tip[1],k)+l*h,p[2]+l*(v*k-u*a)];
- const first=local(0,0,.003),peak=local(.93,0,.046);
- // Inner needles and a small highlight at the crown of each branch.
- for(let s of [-1,1]){
-  g.tri(first,local(.416,.231*s,-.121),peak,tint(col,.73),M.leaf);
-  for(let j=0;j<6;j++){
-   const k=.089+j*.142,flip=(j+s+1)%2;
-   const spread=(.306-.197*k)*(.944+.196*w);
-   const rise=.11+.03*sin(j+.761*w);
-   const a=local(k,.028*s,rise*.31),b=local(k+.29,.046*s,0);
-   const c=local(k+.16,spread*s,-(.023+j*.012+.104*flip));
-   let f=tint(col,.816+.34*hash(j,s,l*117)+j*.058);
-   g.tri(a,b,c,f,M.grassBlade,twigUV);
-   g.tri(a,local(k+.23,.081*s,.033),local(k+.294,.206*s*(1.-k),rise+.063*w),tint(f,1.146),M.grassBlade,twigUV);
-  }
- }
- g.tri(local(.554,.071,.056),local(.579,-.104,.028),local(1.07,0,.089),tint(col,1.152),M.grassBlade,twigUV);
-}
+export {bough} from './botany.js';
 export function reedbed(w){
  const g=w.g,r=random(91787);
  for(let i=0;i<219;i++){

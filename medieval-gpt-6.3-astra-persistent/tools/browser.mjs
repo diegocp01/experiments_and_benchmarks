@@ -15,7 +15,7 @@ export async function browser() {
       '--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']
   });
 }
-if(process.argv[1].endsWith('/browser.mjs')) {
+if(process.argv[1]?.endsWith('/browser.mjs')) {
  const b=await browser(), p=await b.newPage();
  console.log(await p.evaluate(()=>{let gl=document.createElement('canvas').getContext('webgl2');return [navigator.userAgent,gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),gl?.getSupportedExtensions()]})); await b.close()
 }

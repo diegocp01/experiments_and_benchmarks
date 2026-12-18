@@ -4,30 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050912">
-<title>Vesper Keep · Siege of the Valley</title>
+<title>Vesper Keep · Nightfall</title>
+<link rel="stylesheet" href="src/views.css">
 <link rel="icon" href="data:,">
 <style>
 :root {color-scheme:dark;background:#050912;color:#dfc899;font-family:Georgia,serif}
 body{margin:0;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 canvas:active{cursor:grabbing}
-button{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));background:rgba(6,10,16,.46);display:grid;place-items:center;width:44px;height:44px;border-radius:100%;border:1px solid #d8c29555;color:#f5deb8;cursor:pointer;transition:opacity .25s,background .25s;opacity:.8;touch-action:manipulation}
-button:hover,button:focus-visible{opacity:1;background:#4a3828}
+button{appearance:none;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 [aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
-#veil{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#111b29,#04060b);transition:opacity .55s ease-out}
-#veil p {letter-spacing:.38em;font-size:clamp(14px,1.55vw,25px);font-weight:400;text-align:center;animation:rise 2s ease-in-out infinite alternate}
-#veil p::after{content:"";display:block;height:1px;margin:24px auto;background:linear-gradient(90deg,transparent,#cfa264,transparent);width:74%}
-@keyframes rise{from{opacity:.55}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#veil p{animation:none}}
+#veil{
+ position:fixed;inset:0;display:grid;place-content:center;justify-items:center;
+ pointer-events:none;isolation:isolate;background:#050912;color:#f8ecd5;
+ transition:opacity .61s cubic-bezier(.33,.1,.35,1);
+}
+#veil picture,#veil img,#veil::before{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#veil picture{z-index:-2}
+#veil::before{
+ content:"";z-index:-1;background:linear-gradient(#04070e12 0%,#04071047 45%,#02030692 100%),
+ radial-gradient(ellipse at 50% 47%,#090c109c 3%,#05080e09 57%,#02030783);
+}
+#veil svg{
+ width:clamp(54px,min(6vw,11svh),98px);height:auto;fill:currentColor;stroke:none;
+ color:#e4bc7e;filter:drop-shadow(0 3px 9px #000b);margin-bottom:clamp(14px,2.18svh,29px);
+}
+#veil h1{
+ margin:0;padding-left:.213em;
+ font:400 clamp(22px,min(5.99vw,7.3svh),76px)/1.16 'Baskerville','Times New Roman',serif;
+ letter-spacing:.213em;text-shadow:0 2px 15px #0009;
+}
+#veil .rule{width:54%;height:1px;background:linear-gradient(90deg,transparent,#e2b87775 26% 74%,transparent);overflow:hidden;margin:clamp(20px,3.8svh,49px) auto 6.3svh}
+#veil .rule:after{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent 30%,#ffe1a6,transparent 70%);animation:polish 2.1s ease-in-out infinite alternate}
+#veil[role="alert"]{pointer-events:auto}
+#veil[role="alert"]::before{background:#010710cc}
+#veil p{margin:0 8vw;text-align:center;max-width:26em;font:18px/1.5 Georgia,serif}
+#veil button{pointer-events:auto;border:1px solid #dbbb80aa;padding:9px 23px;border-radius:24px;margin-top:24px}
+@keyframes polish{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
+@media(max-width:760px){#veil h1{font-size:clamp(23px,7vw,41px);letter-spacing:.17em}}
+@media(prefers-reduced-motion:reduce){#veil .rule:after{animation:none}#veil{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="stage" tabindex="0" aria-label="Vesper Keep, a medieval castle under siege. Includes lightning flashes. Drag to orbit. Scroll or pinch to zoom. Double-click or double-tap to approach a place or follow a person. L follows the cavalry. Y goes to the burning camp. Shift-drag or use two fingers to pan. Use WASD to walk, Shift to run, and G to switch between walking and orbit. Press Home for the opening view, Space for automatic orbit, C for the cinematic tour and M for sound."></canvas>
+<canvas id="stage" tabindex="0" aria-label="Vesper Keep, a medieval castle under siege. Includes lightning flashes. Drag to orbit. Scroll or pinch to zoom. Double-click or double-tap to approach a place or follow a person. L follows the cavalry. Y goes to the burning camp. Shift-drag or use two fingers to pan. Use WASD to walk, Shift to run, and G to switch between walking and orbit. Press O for the view selector, P for a highlight where available, I to take a photo, Home for the opening view, Space for automatic orbit, C for the cinematic tour and M for sound."></canvas>
+<div id="controls" hidden>
+<section id="angles" aria-label="Choose a view" hidden>
+ <header>
+  <div id="filters" role="group" aria-label="Show views"></div>
+  <button id="dismiss" aria-label="Close views" title="Close · Esc">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+ </header>
+ <div id="frames" role="group" aria-label="Camera views"></div>
+</section>
+<div id="bar" role="group" aria-label="Scene controls">
+ <button id="moment" aria-keyshortcuts="P" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.2 8.2 0 1 1 1.6 7M4 5v5h5"/><path fill="currentColor" d="m10.6 9.1 4.7 3-4.7 3Z"/></svg>
+  <span></span>
+ </button>
+ <button id="choose" aria-label="Views" aria-controls="angles" aria-expanded="false" aria-keyshortcuts="O" title="Choose a view · O">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/>
+   <circle cx="12" cy="12" r="4.4"/>
+  </svg>
+  <span>Views</span>
+  <svg id="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 10 4.5-4.5 4.5 4.5"/></svg>
+ </button>
+ <button id="tour" aria-label="Cinematic tour" aria-pressed="false" aria-keyshortcuts="C" title="Cinematic tour · C">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path class="off" fill="currentColor" d="M7.5 5.5v13l11-6.5Z"/>
+   <path class="on" d="M8.7 6v12m6.6-12v12" stroke-width="3.5"/>
+  </svg>
+ </button>
+ <button id="shutter" aria-label="Take a photo" title="Take a photo · I" aria-haspopup="dialog" aria-keyshortcuts="I">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+   <path d="M4 6.6h2.96l1.9-2.7h6.28l1.9 2.7H20a2 2 0 0 1 2 2v9.8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.6a2 2 0 0 1 2-2Z"/>
+   <circle cx="12" cy="13" r="4.15"/>
+  </svg>
+ </button>
 <button aria-label="Enable sound" aria-pressed="false" aria-keyshortcuts="M" title="Sound · M" id="sound">
 <svg viewBox="0 0 24 24" aria-hidden="true">
 <path d="M3.5 9h4l5-4v14l-5-4h-4Z"/><path class="on" d="M16 8.6a5 5 0 0 1 0 6.8m2.6-9.5a8.6 8.6 0 0 1 0 12.2"/><path class="off" d="m16.8 9.8 4.4 4.4m0-4.4-4.4 4.4"/>
 </svg></button>
-<div id="veil" role="status"><p>VESPER KEEP</p></div>
-<script type="module" src="src/main.js"></script>
+</div>
+<span id="current-view" role="status"></span>
+</div>
+<dialog id="photograph" aria-label="Still photograph">
+ <canvas id="print" role="img" aria-label="A still from the current camera"></canvas>
+ <div class="print-bar">
+  <button id="resume" type="button" title="Return to the scene · Esc" autofocus>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+   Resume
+  </button>
+  <span id="develop" role="status" aria-live="polite">Exposing</span>
+  <a id="save" download="Vesper-Keep.png" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+   Save photo
+  </a>
+ </div>
+</dialog>
+<div id="veil" role="status">
+ <picture>
+  <source media="(max-aspect-ratio: 4/5)" srcset="assets/view-portrait.jpg">
+  <img src="assets/view-landscape.jpg" fetchpriority="high" alt="">
+ </picture>
+ <svg viewBox="-198 62 396 341" aria-hidden="true">
+  <defs>
+   <path id="antler" fill-rule="evenodd" d="M0 235L51 220 97 209 154 177 189 119 185 166 160 202 116 222 71 234 37 263 30 318 16 341 15 372 0 390ZM0 370L12 364 0 381Z"/>
+   <g id="hart">
+    <use href="#antler"/>
+    <path d="M67 224L92 168 91 138 114 82 108 141 111 166 91 222ZM103 186L152 128 148 155 103 204ZM120 211L157 165 147 210ZM40 240L57 186 52 134 74 181 63 232Z"/>
+    <path fill="#f9e8c6" d="M21 262L93 237 72 270 39 280ZM0 238L34 260 16 318 0 355Z"/>
+    <path fill="#362615" d="M12 295L32 287 22 299Z"/>
+   </g>
+  </defs>
+  <use href="#hart"/><use transform="scale(-1 1)" href="#hart"/>
+  <path fill="#fff1d1" d="M0 65L7 100 27 88 14 109 42 116 14 123 27 144 7 132 0 167 -7 132 -27 144 -14 123 -42 116 -14 109 -27 88 -7 100Z"/>
+ </svg>
+ <h1>VESPER KEEP</h1>
+ <div class="rule" aria-hidden="true"></div>
+</div>
+<script>
+// Keep recording controls separate from the scene clock. On the local
+// file the view picker writes to the hash, on the server it uses search.
+(()=>{
+ const args=new URLSearchParams(location.protocol==='file:'?location.hash.slice(1):location.search);
+ if(args.has('clean')||args.has('review'))return;
+ const controls=document.getElementById('controls'),panel=document.getElementById('angles');
+ const photo=document.getElementById('photograph');
+ let present=args.has('present'),timer;
+ function wake(){
+  clearTimeout(timer);
+  document.body.classList.remove('idle-shot');
+  if(present)timer=setTimeout(()=>{
+   if(!controls.hidden&&panel.hidden&&!photo.open&&!controls.querySelector(':focus-visible'))
+    document.body.classList.add('idle-shot');
+  },1750);
+ }
+ function mode(){
+  document.body.classList.toggle('present',present);
+  wake();
+ }
+ window.addEventListener('keydown',event=>{
+  if(event.code==='KeyU'&&!event.repeat&&!event.altKey&&!event.metaKey&&!event.ctrlKey&&!photo.open){
+   present=!present;mode();
+  }else if(present)wake();
+ },true);
+ for(const name of ['pointermove','pointerup','pointerdown','wheel','focusin'])
+  window.addEventListener(name,()=>{if(present)wake()},{passive:true,capture:true});
+ new MutationObserver(()=>{if(present)wake()}).observe(controls,{attributes:true,attributeFilter:['hidden']});
+ mode();
+})();
+</script>
+<script>
+if (location.protocol === 'file:') {
+ const message=document.createElement('p');
+ message.textContent='Run npm start from the Vesper Keep folder, then open the local address printed in the terminal.';
+ document.getElementById('veil').replaceChildren(message);
+} else {
+ const script=document.createElement('script');
+ script.type='module';
+ script.src='./src/main.js';
+ script.onerror=()=>{
+  const message=document.createElement('p');
+  message.textContent='The scene files could not be loaded. Check the local server, then reload the page.';
+  document.getElementById('veil').replaceChildren(message);
+ };
+ document.head.append(script);
+}
+</script>
 </body></html>

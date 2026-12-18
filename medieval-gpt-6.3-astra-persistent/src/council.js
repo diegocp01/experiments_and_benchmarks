@@ -52,13 +52,14 @@ export function counsel(a,time){
  const angle=atan2(observe.x-x,observe.z+court[0][2]-z)-azimuth;
  const focus=observe.reach*(1-smooth(.871,1.,observe.slide)*.17);
  const look=mix(glance*listening,atan2(sin(angle),cos(angle)),focus);
- return {look,attention:mix(listening,0,focus),speaking,focus};
+ return {look,attention:mix(listening,0,focus),speaking,focus,peerX:sx-x,peerZ:sz-z};
 }
+export const indexContact=[.0005347,-.164874,.0335022];
 export function decreeHand(size,t) {
  const {x,z,reach,lift}=playCounter(t);
  const angle=-.61;
- // Tip of the extended finger in wrist space.
- const [u,v,w]=[.0014,-.1327,.0407];
- const y=(.946+.17+.0095)/size-(v*cos(angle)-w*sin(angle));
+ // Lowest point on the extended finger pad in the angled wrist frame.
+ const [u,v,w]=indexContact;
+ const y=(.946+.17+.00007)/size-(v*cos(angle)-w*sin(angle));
  return {reach,lift,x:x/size-u,y:y+.108*lift,z:z/size-(v*sin(angle)+w*cos(angle)),angle};
 }

@@ -37,7 +37,7 @@ export async function audioFrom(p,{musicOnly=false}={}) {
  await mkdir('review/work',{recursive:true});
  await writeFile(musicOnly?'review/work/score.wav':'review/work/mix.wav',Buffer.concat([header,pcm]));
 }
-if(process.argv[1].endsWith('/export-audio.mjs')){
+if(process.argv[1]?.endsWith('/export-audio.mjs')){
  const b=await browser();
  try{
  let p=await b.newPage({viewport:{width:1024,height:640}});

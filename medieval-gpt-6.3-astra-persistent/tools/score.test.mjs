@@ -77,3 +77,41 @@ test('all spatial loops divide the cycle and attenuate with distance',()=>{
   assert.ok(g>=0&&g<=.2&&Math.abs(p)<=1);
  }
 });
+
+import {bellPose,clearanceOfBell,hangBell} from '../src/belfry.js';
+import {Mesh} from '../vendor/three.module.min.js';
+test('the clapper strikes the inner sound bow once per toll and the casting clears the frame',()=>{
+ const hits=[];
+ for(let frame=0;frame<loop*240;frame++){
+  const t=frame/240,gap=clearanceOfBell(bellPose(t)[1]);
+  assert.ok(gap>=-1e-7);
+  if(gap<.0001)hits.push(t);
+ }
+ assert.deepEqual(hits,bells);
+ for(const t of bells){
+  const distance=u=>clearanceOfBell(bellPose(t+u)[1]);
+  assert.ok(distance(-.001)>.0003&&distance(.001)>.00015);
+ }
+ const solids=[],swing=hangBell({addSolid(g){
+  const mesh=new Mesh(g);solids.push(mesh);return mesh;
+ }});
+ // The two directions of pull are mirror images. Sweep all the
+ // vertices of a full stroke against the timber posts, sill and lintel.
+ let side=1,top=1,base=1;
+ for(let i=-80;i<219;i++){
+  swing(bells[0]+i/120);
+  for(const mesh of solids){
+   const p=mesh.geometry.attributes.position,e=mesh.matrix.elements;
+   for(let j=0;j<p.count;j++){
+    const x=Math.abs(e[0]*p.getX(j)+e[4]*p.getY(j));
+    const y=e[1]*p.getX(j)+e[5]*p.getY(j)+e[13]-31.788,z=p.getZ(j);
+    const dz=Math.min(Math.abs(z+.563),Math.abs(z-.489))-.0745;
+    if(x>.94&&dz<side)side=Math.min(side,Math.hypot(Math.max(0,1.056-.0735-x),Math.max(0,dz)));
+    top=Math.min(top,.1705-y);
+    base=Math.min(base,1.406+y);
+   }
+  }
+ }
+ assert.ok(side>.029&&top>.019&&base>.075);
+});
+

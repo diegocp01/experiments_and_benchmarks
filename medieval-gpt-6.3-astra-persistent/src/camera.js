@@ -1,9 +1,12 @@
-import {subjectAt,subjectPoint,chaseAngle} from './tracking.js';
+import {inFlight} from './flight.js';
+import {stills,alongside} from './vistas.js';
+import {subjectAt,subjectPoint,chaseAngle,portrait,ascent} from './tracking.js';
 import {reach,roomAt} from './section.js';
 import {pedestrian} from './walk.js';
 import {country} from './valley.js';
 import * as T from '../vendor/three.module.min.js';
-import {tour} from './direction.js';
+import {gate} from './optics.js';
+import {tour,glass} from './direction.js';
 import {mix,clamp,PI,TAU,cos,sin,hypot,mod,smooth} from './math.js';
 export const views={
  home:[0,21,0,.52,-.109,78],
@@ -16,7 +19,7 @@ export const views={
  tunnel:[0,-4.19,26.24,.037,.006,9.846],
  stair:[-12.717,16.89,16.916,.392,.727,2.074],
  chapel:[3.02,22.541,-3.55,.348,-.052,4.195],
- sleep:[-4.463,21.995,-2.34,.624,.202,3.54],
+ quarters:[-4.463,21.995,-2.34,.624,.202,3.54],
  forge:[4.219,8.78,15.822,-.644,.112,3.648],
  kitchen:[-4.761,8.957,14.883,-.202,.211,4.271],
  stable:[10.74,9.034,15.201,.252,.112,4.285],
@@ -29,7 +32,10 @@ export const views={
  camp:[-34,3.646,28,-.6,.067,8.34],
  fire:[35.32,5.276,35.71,.618,-.029,9.82],
  bell:[0,31.66,1.544,.309,.149,8.19],
- bird:[0,5,0,.22,1.14,151]
+ bird:[0,5,0,.22,1.14,151],
+ // Curated camera marks keep their own focus, even if an old room
+ // shortcut is added with the same name later.
+ ...stills
 };
 const widenLens=aspect=>clamp((1.16/aspect)**.53,1,1.625);
 
@@ -40,10 +46,18 @@ export function frameOverview(pose,aspect){
 }
 export function navigator3d(canvas,pipeline,{manual=false,world,director=false}={}) {
  const camera=pipeline.camera;
+ const portraits=new Map();
+ const courier=world.cast.find(a=>a.lamp&&a.treads);
+ function lensOn(key){
+  if(!['knight','watchman','king'].includes(key))return null;
+  if(!portraits.has(key))portraits.set(key,portrait(world,stills[key]));
+  return portraits.get(key);
+ }
  const state=views.home.slice(),goal=state.slice();
  const startupCinema=director;
  const walk=pedestrian(world);
- let room,tracking,heading,clock=0,lag=0;
+ let room,tripod,tracking,heading,clock=0,lag=0;
+ let focal=0,stop=0,focusOffset=0,mark=null,locked=false;
  let last=performance.now(),quiet=true,home=true,automatic=!matchMedia('(prefers-reduced-motion:reduce)').matches;
  const pointers=new Map();
  const identity=new T.Matrix4();
@@ -69,17 +83,29 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
     Math.abs(p.x)<26&&Math.abs(p.z)<18&&y>=7.4?7.836:.7;
    p.y=Math.max(minY,p.y);
   }
-  camera.fov=360/PI*Math.atan(Math.tan((walk.active?33:27)*PI/180)*widen()*(walk.active?walk.fov:1));
+  const slope=walk.active?Math.tan(33*PI/180)*walk.fov:focal?(500*gate/focal):Math.tan(27*PI/180);
+  camera.fov=360/PI*Math.atan(slope*widen());
+  camera.userData.fStop=stop;
   camera.near=clamp(r*.003,.032,.325);
   camera.far=2100;camera.updateProjectionMatrix();
   camera.lookAt(target);camera.updateMatrixWorld();
  }
  function pause(){
   if(director)room=state[5]<19?roomAt(state):null;
-  last=performance.now();quiet=false;director=false;
+  last=performance.now();quiet=false;director=false;mark=null;tripod=null;locked=false;
  }
- function aim(v,instant=false){
+ function hold(){
   pause();
+  locked=true;
+  goal.splice(0,6,...state);
+ }
+ function aim(v,instant=false,pin=false){
+  if(typeof v==='string'&&v!=='walk'&&v!=='tour'&&!Object.hasOwn(views,v))return;
+  pause();
+  mark=typeof v==='string'?v:null;
+  locked=pin||Object.hasOwn(stills,mark);
+  focal=stop=focusOffset=0;
+  tripod=lensOn(mark);
   tracking=null;zoomPoint=null;home=v==='home';
   if(v==='walk'){
    walk.enter();
@@ -92,8 +118,9 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   const named=typeof v==='string';
   if(named)v=views[v];
   if(!v)return;
-  room=v[5]<19?roomAt(v):null;
-  v=v.slice();if(home)frameOverview(v,camera.aspect);else if(named)v[5]=frameDistance(v[5]);
+  room=v[5]<19&&mark!=='rider'&&mark!=='cavalry'&&mark!=='flight'&&mark!=='spiral'?roomAt(v):null;
+  if(v.length>6)[focal,stop=0,focusOffset=0]=v.slice(6);
+  v=v.slice(0,6);if(home)frameOverview(v,camera.aspect);else if(named)v[5]=frameDistance(v[5]);
   v[3]=state[3]+mod(v[3]-state[3]+PI,TAU)-PI;
   goal.splice(0,6,...v);
   if(instant||prior||room||named){state.splice(0,6,...goal);project()}
@@ -225,10 +252,10 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   e.preventDefault();pause();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?.036:e.ctrlKey?.009:.00152),-.55,.55)),e.clientX,e.clientY);
  },{passive:false});
  window.addEventListener('keydown',e=>{
-  if(e.metaKey||e.altKey||e.ctrlKey||e.target.tagName==='BUTTON'&&e.code==='Space')return;
+  if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.target.tagName==='BUTTON'&&e.code==='Space')return;
   const v=/^[0-9]$/.test(e.key)&&['home','council','supper','craft','cells','passage','chapel','bridge','ward','camp'][Number(e.key)];
   if(v||e.key==='Home'||e.key==='Escape'){aim(v||'home');return}
-  const room={KeyR:'sleep',KeyF:'forge',KeyK:'kitchen',KeyH:'stable',KeyV:'store'}[e.code];
+  const room={KeyR:'quarters',KeyF:'forge',KeyK:'kitchen',KeyH:'stable',KeyV:'store'}[e.code];
   if(room){aim(room);return}
   if(e.code==='KeyL'&&!e.repeat){
    const riders=world.cast.filter(a=>a.style==='gallop');
@@ -245,7 +272,7 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   }
   if(e.code.startsWith('Shift'))walk.keys.add(e.code);
   if(e.code==='KeyJ'){aim('stair');return}
-  if(e.code==='KeyC'){if(!e.repeat){if(director)pause();else aim('tour')}return}
+  if(e.code==='KeyC'){if(!e.repeat){if(director)hold();else aim('tour')}return}
   if(e.code==='Space'){if(e.repeat)return;automatic=!automatic;pause();e.preventDefault();return}
   let keys={ArrowUp:[0,24],ArrowDown:[0,-24],ArrowLeft:[24,0],ArrowRight:[-24,0]};
   if(keys[e.key]){pause();(e.shiftKey?pan:orbit)(...keys[e.key]);e.preventDefault()}
@@ -260,11 +287,23 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
    walk.step(dt,state,goal);
   }else if(director) {
    const v=tour(t);
+   let subject;
+   [focal,stop,focusOffset,subject]=glass(t);
    v[5]=frameDistance(v[5]);
+   if(subject)focusOffset=lensOn(subject)(t,v,true);
+   state.splice(0,6,...v);goal.splice(0,6,...v);
+  }else if(tripod){
+   focusOffset=tripod(t,state);
+   for(let i=0;i<6;i++)goal[i]=state[i];
+  }else if(mark==='spiral'){
+   const v=ascent(courier,t);
+   state.splice(0,6,...v);goal.splice(0,6,...v);
+  }else if(mark==='cavalry'||mark==='rider'||mark==='flight'){
+   const v=mark==='flight'?inFlight(t):alongside(t,mark);
    state.splice(0,6,...v);goal.splice(0,6,...v);
   }else if(!manual){
    const d=(performance.now()-last)/1000;
-   if(automatic&&!pointers.size&&d>(quiet?2.3:9)){
+   if(automatic&&!locked&&!pointers.size&&d>(quiet?2.3:9)){
     goal[3]+=smooth(0,2,d-(quiet?2.3:9))*dt*.027*clamp(goal[5]/88,.19,1);
    }
    if(tracking){
@@ -285,5 +324,5 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   project();
  }
  aim('home',true);quiet=true;director=startupCinema;home=!director;
- return {update,resize,aim,state,goal,get focusDistance(){return camera.position.distanceTo(target)},get following(){return tracking?.id??null},get walking(){return walk.active},get active(){return pointers.size>0||walk.keys.size>0},get automatic(){return automatic},get director(){return director}};
+ return {update,resize,aim,hold,state,goal,get selected(){return director?'tour':mark},get focusDistance(){return Math.max(.139,camera.position.distanceTo(target)+focusOffset)},get following(){return tracking?.id??null},get walking(){return walk.active},get active(){return pointers.size>0||walk.keys.size>0},get automatic(){return automatic},get director(){return director}};
 }

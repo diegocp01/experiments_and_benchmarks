@@ -1,5 +1,9 @@
 // Small-scale objects tell the story of the rooms. Nothing here uses an image:
 // the coins, reeds, hammered shoes, letters and charcoal are indexed geometry.
+import {missal,frontal} from './missal.js';
+import {headcollar} from './halter.js';
+import {manger,loft} from './straw.js';
+import {token,coinage} from './treasury.js';
 import {C,M} from './mesh.js';
 import {PI,TAU,cos,sin,random,tint,lerp3} from './math.js';
 import {boulder} from './terrain.js';
@@ -81,17 +85,9 @@ export function campaign(g,x,y,z) {
   ];
   for(let i=0;i<units.length;i++){
    const [a,b]=units[i],red=i<7,col=red?C.red:C.blue;
-   g.cyl(a,.014,b,.065,.058,.028,C.brass,M.gold,12);
-   g.cyl(a,.034,b,.058,.047,.023,col,M.plain,12);
-   g.cyl(a,.077,b,.042,.023,.066,col,M.plain,12);
-   g.cyl(a,.105,b,.031,.037,.014,C.gold,M.gold,12);
-   if(i===7||i===15){
-    g.cyl(a,.127,b,.028,.021,.032,col,M.oak,10);
-    pennant(a,b,.297,col,i===7?1:-1);
-   }else{
-    g.ball(a,.137,b,.031,.033,.031,col,M.plain,10,6);
-    g.cyl(a,.162,b,.019,.011,.009,C.gold,M.gold,8);
-   }
+   const leader=i===7||i===15;
+   token(g,a,b,red,!leader);
+   if(leader)pennant(a,b,.297,col,i===7?1:-1);
   }
  });
 }
@@ -111,47 +107,8 @@ export function chapelDetails(g,x,y) {
    g.ball(u,v,.083,.063,.067,.03,v||u?0x94181a:0x265f66,M.gold,9,5);
   }
  });
- for(let i=0;i<21;i++) {
-  let u=x+(i-10)*.052;
-  g.rod([u,y+.62,-4.018],[u+.005,y+.534+r(-.022,.037),-4.043],.009,C.gold,M.gold,5,.016);
- }
- for(let s of [-1,1]){
-  g.box(x+s*.489,y+1.053,-3.989,.032,.871,.022,C.brass,M.gold);
-  g.box(x+s*.444,y+1.053,-3.989,.012,.871,.022,C.gold,M.gold);
- }
- for(let j=0;j<8;j++){
-  let a=j*TAU/8;
-  if(j%2)g.rod([x+.113*sin(a),y+1.166+.113*cos(a),-3.977],[x+.241*sin(a),y+1.166+.241*cos(a),-3.977],.026,C.gold,M.gold,6,.003);
- }
- // The pages curl out from a stitched spine with a red ribbon between them.
- g.at(x+.079,y+1.527,-4.36,-.095,()=>{
-  g.tilt(0,0,0,.077,0,()=>{
-   for(let s of [-1,1]){
-    g.tilt(0,.04,0,0,s*.14,()=>{
-     g.box(s*.172,0,0,.357,.031,.492,0x722719,M.oak);
-     g.box(s*.172,.048,0,.333,.066,.462,C.linen,M.plaster);
-     for(let j=0;j<5;j++)g.box(s*.172,.022+.012*j,.232,.333,.003,.006,0xa38952,M.plaster);
-     g.box(s*.171,.086,0,.336,.012,.467,0xe6cd99,M.plaster);
-     for(let j=0;j<14;j++){
-      let a=j<3?.114:.042,b=r(.258,.31);
-      g.box(s*(a+b)*.5,.094,-.175+j*.027,b-a,.003,j%5?.008:.011,j%5?0x553921:C.red,M.plain);
-     }
-     g.box(s*.073,.095,-.152,.048,.004,.073,C.red,M.plain);
-     g.box(s*.072,.098,-.144,.023,.004,.046,C.gold,M.gold);
-     g.box(s*.319,.094,0,.004,.003,.411,C.brass,M.gold);
-    });
-   }
-   g.box(.004,.139,.104,.024,.008,.363,C.red,M.cloth);
-   g.beam([.004,.14,.282],[.021,-.024,.309],.021,.008,C.red,M.cloth);
-  });
- });
- g.at(x-.528,y+1.527,-4.388,0,()=>{
-  g.cyl(0,.027,0,.121,.075,.05,C.brass,M.gold,13);
-  g.cyl(0,.143,0,.023,.028,.211,C.gold,M.gold,9);
-  g.ball(0,.135,0,.051,.042,.051,C.brass,M.gold,9,5);
-  g.cyl(0,.286,0,.031,.121,.131,C.gold,M.gold,16);
-  g.cyl(0,.354,0,.119,.119,.011,C.wine,M.plain,16);
- });
+ frontal(g,x,y,-4.589);
+ missal(g,x+.079,y+1.527,-4.36);
  for(let s of [-1,1])for(let j=0;j<3;j++){
   let u=x+s*2.321,v=-2.706+j*1.293;
   g.box(u,y+.927,v+.321,2.855,.067,.142,0x934a20,M.oak);
@@ -166,7 +123,7 @@ export function chapelDetails(g,x,y) {
  }
 }
 export function royalDetails(g,y) {
- const r=random(18973),b=y+.997;
+ const r=random(18973),b=y+.979;
  // Counters, an unsealed message and dark oak leaves carved in the edge.
  for(let s of [-1,1])for(let t of [-1,1]){
   let x=-4.36+2.134*s,z=15.997+t*.931;
@@ -180,35 +137,17 @@ export function royalDetails(g,y) {
   if(i%3===0)g.ball(x,b-.082,17.314,.028,.03,.009,C.brass,M.gold,8,4);
  }
  for(let h of [-.137,-.026])g.box(-4.36,b+h,17.291,5.1,.017,.016,0xdaa648,M.gold);
- for(let i=0;i<21;i++){
-  let x=-6.398+r(-.182,.126),z=15.502+r(-.202,.251);
-  g.cyl(x,b+.006+r(.001,.018),z,.043,.043,.011,i%3?C.brass:C.steel,i%3?M.gold:M.iron,8);
- }
+ coinage(g,-6.411,b,15.507);
  g.at(-2.295,b+.003,16.61,-.232,()=>{
   g.box(0,.003,0,.347,.009,.358,0xe7cda0,M.plaster);
   g.cyl(.064,.017,.103,.036,.034,.015,C.red,M.plain,8);
   for(let i=0;i<8;i++)g.box(-.024,.011,i*.022-.128,r(.094,.246),.003,.005,C.iron,M.plain);
  });
  quill(g,-2.024,b,16.409);
- // Tufted velvet, newel caps and gilded braid.
- for(let i=0;i<5;i++)for(let j=0;j<7;j++){
-  const x=-4.27+(i-2)*.232,u=y+1.267+j*.244;
-  g.ball(x,u,11.094,.153,.161,.058,(i+j)%2?0x951928:0x8d1d28,M.cloth,8,5);
-  if(i<4&&j<6)g.ball(x+.116,u+.121,11.132,.021,.021,.012,C.gold,M.gold,7,4);
- }
- for(let s of [-1,1]){
-  for(let h of [.49,1.016,1.22,3.166,3.392])g.cyl(-4.27+s*.851,y+h,10.965,.145,.149,.083,h<1?C.dark:C.gold,M.gold,11);
-  g.box(-4.27+s*.612,y+2.018,11.128,.06,2.058,.048,C.gold,M.gold);
- }
 }
 export function hotShop(g,y){
  const r=random(9906);
- // Banked coals are partly lit and partly grey. Spots of scale collect
- // around the anvil, with a clear path left for the apprentice.
- for(let i=0;i<117;i++){
-  const s=r(.043,.127),x=r(3.004,5.516),z=r(11.081,12.065);
-  boulder(g,r,x,y+1.008,z,s,s*r(.492,1.18),s,r.pick([0x2e231d,0x70604c,0xa34522,0x3a2721]),5);
- }
+ // Scale scattered around the block and under the brick cheek.
  for(let i=0;i<224;i++){
   const a=r(0,TAU),d=r(.402,1.976),x=4.18+d*sin(a),z=16.574+d*cos(a);
   if(i%3){
@@ -260,22 +199,12 @@ export function stableDetails(g,y){
    g.box(x+s*.819,y+1.002,17.418,.219,.224,.043,C.iron,M.iron);
    for(let h of [.482,1.002])g.ball(x+s*.854,y+h,17.444,.034,.034,.018,C.brass,M.gold,6,4);
   }
-  for(let j=0;j<143;j++){
-   const px=r(-.891,.891),u=r(3.25,4.207),k=r(.042,.272);
-   const a=[x+px,y+u,11.18];
-   g.tri(a,[x+px-.058,y+u+.01,11.195],[x+px+r(-.144,.172),y+u-k,11.23+r(0,.112)],r.pick([0x997139,0xf3c672,0xb87623,0x936524]),M.leaf);
-  }
+  loft(g,x,y,i);
   g.box(x,y+.729,16.682,1.216,.444,.427,0x734729,M.plank);
   g.box(x,y+.978,16.682,1.282,.076,.486,C.dark,M.oak);
   g.box(x,y+1.017,16.682,1.181,.013,.39,0x977739,M.dirt);
-  for(let j=0;j<79;j++){
-   const a=r(0,TAU),px=x+r(-.554,.554),pz=r(16.49,16.886);
-   g.tri([px,y+1.021,pz],[px+.016,y+1.022,pz-.035],[px+.088*cos(a),y+r(1.056,1.164),pz+.079*sin(a)],0xc89841,M.leaf);
-  }
-  if(i===1||i===2){
-   pin(g,x+.98,y+1.74,17.467);
-   loop(g,x+.98,y+1.453,17.576,.239,i===1?C.pine:C.dark);
-  }
+  manger(g,x,y,i);
+  if(i===1||i===2)headcollar(g,x+.997,y+1.737,17.468,i===1);
  }
  // Loose straw caught on the aisle floor.
  for(let j=0;j<141;j++){
@@ -286,40 +215,11 @@ export function stableDetails(g,y){
 // A tucked-in edge around the mattress and softer folds around the feet.
 // The upper seam follows the shoulders. Its facing folds back on itself,
 // leaving the head resting on the pillow.
-export function coverPoint(i,j){
- const u=i/36-.5,v=j/44;
- const peak=(x,c,r)=>Math.exp(-(((x-c)/r)**2));
- const hem=.011*sin(39*u+2.1*v)+.0075*sin(49*v+47*u);
- const shoulders=.066*peak(v,.09,.19)*peak(u,0,.281);
- const knees=.045*peak(v,.606,.138)*peak(u,0,.23);
- const feet=.147*peak(v,.887,.124)*(peak(u,.082,.092)+peak(u,-.082,.087));
- const middle=.292*peak(u,0,.317)*(1-.278*v);
- const end=.114*v**27;
- const x=u*1.54,z=-.523+1.615*v+.022*sin(15*u+2*v)+.085*peak(u,0,.131)*(1-v)**9;
- return [x,.831+middle+shoulders+knees+feet+hem-.223*(2*u)**10-end,z];
-}
+export {coverPoint} from './linen.js';
+import {blanket} from './linen.js';
 export function nightWatch(g,y){
- for(let [x,z,a,col] of [[-6.326,-.298,PI,0x476987],[-3.496,-4.651,0,0x404e69]]){
-  g.at(x,y,z,a,()=>{
-   const point=coverPoint;
-   for(let i=0;i<36;i++)for(let j=0;j<44;j++){
-    let edge=j===1||j===3||j===40||j===42||i===2||i===33;
-    g.quad(point(i,j+1),point(i+1,j+1),point(i+1,j),point(i,j),edge?0xc49254:col,M.quilt);
-   }
-   for(let i=0;i<36;i++){
-    for(let j=0;j<2;j++){
-     const a=point(i,0),b=point(i+1,0);
-     const fold=(p,k)=>[p[0],p[1]-.043*k-.055*k*k,p[2]+.024*k*k];
-     g.quad(fold(a,j),fold(b,j),fold(b,j+1),fold(a,j+1),j?col:0xead5a3,M.quilt);
-    }
-   }
-   for(let i=0;i<=17;i++){
-    const x=(i-8.5)*.077;
-    const edge=point((x/1.54+.5)*36,44);
-    g.rod(edge,[edge[0]+.023,edge[1]-.143,edge[2]+.059],.012,0xbb996c,M.cloth,4);
-   }
-  });
- }
+ blanket(g,-6.326,y,-.298,PI,0x476987);
+ blanket(g,-3.496,y,-4.651,0,0x404e69);
  const r=random(4223);
  g.box(-2.146,y+.885,-2.835,.653,.043,.713,0xc8b697,M.cloth);
  g.cyl(-2.136,y+.975,-2.602,.142,.217,.16,0xb68352,M.plaster,14);

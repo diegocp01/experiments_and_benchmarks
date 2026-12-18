@@ -50,7 +50,7 @@ for(let j=0;j<takes.length;j++){
  }
 }
 for(let e of shots) {
- let source=w.flyers[e.from],last=arc(e,source,.06);
+ let source=e.source,last=arc(e,source,.06);
  let hit=false;
  const segments=96;
  for(let i=2;i<=segments;i++){

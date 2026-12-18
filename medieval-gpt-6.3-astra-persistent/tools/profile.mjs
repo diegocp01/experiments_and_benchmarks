@@ -5,8 +5,9 @@ import {browser} from './browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const base=process.env.VESPER_URL||'http://127.0.0.1:4174/';
 const b=await browser();
+const width=Number(process.env.W||1920),height=Number(process.env.H||1080);
 try{
- const p=await b.newPage({viewport:{width:2263,height:1414}});
+ const p=await b.newPage({viewport:{width,height}});
  p.on('pageerror',console.error);
  p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,250))});
  await p.goto(base+'?review&scale=1&live');
@@ -25,8 +26,8 @@ try{
    if((scene===pipe.fx||scene===pipe.scene)&&cam!==pipe.camera&&trial==='noMirror')return;
    if(trial==='noLightMaps'&&scene!==pipe.scene&&scene!==pipe.fx&&scene.isScene)return;
    if(scene===pipe.fx&&trial==='noFX')return;
-   if(scene===pipe.scene&&trial==='noPeople'){
-    const visible=characters.filter(m=>m.visible);
+   if(scene===pipe.scene&&['noPeople','noHeads','noCostume'].includes(trial)){
+    const visible=characters.filter(m=>m.visible&&(trial==='noPeople'||!!m.material.defines.PORTRAIT===(trial==='noHeads')));
     for(let m of visible)m.visible=false;
     show(scene,cam);
     for(let m of visible)m.visible=true;
@@ -37,19 +38,21 @@ try{
    orbit.aim('tour',true);
    trial='full';
    for(let i=0;i<10;i++){draw(t+i/180,0);await wait()}
-   let row={t};
+   let row={t,tris:(vesper.info().render.triangles/1000000).toFixed(2),
+     faces:characters.filter(m=>m.visible&&m.material.defines.PORTRAIT).map(m=>m.geometry.instanceCount).join('/'),
+     people:Math.round(characters.reduce((sum,mesh)=>sum+(mesh.visible?mesh.geometry.instanceCount*mesh.geometry.index.count/3:0),0)/1000)};
    for(let m of cases){
-    trial=m;
+    trial=m;pipe.earlyZ=m!=='baseline'&&m!=='standard';
     for(let mesh of fire)mesh.visible=m!=='noVolume';
     for(let mesh of shadows)mesh.visible=m!=='noPeople';
-    if(m==='halfSize')pipe.resize(2263,1414,.71,2);
+    if(m==='halfSize')pipe.resize(innerWidth,innerHeight,.71,2);
     draw(t,0);await wait();fence();
     let start=performance.now();
     for(let i=0;i<reps;i++)draw(t+.012+i/450,0);
     fence();
     row[m]=+((performance.now()-start)/reps).toFixed(2);
     for(let mesh of fire.concat(shadows))mesh.visible=true;
-    if(m==='halfSize')pipe.resize(2263,1414,1,2);
+    if(m==='halfSize')pipe.resize(innerWidth,innerHeight,1,2);
     await wait();
    }
    rows.push(row);

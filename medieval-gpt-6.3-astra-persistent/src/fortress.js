@@ -1,3 +1,4 @@
+import {drawbridge,deckHeight,reveals,portcullis,seal} from './gate.js';
 import {ivy} from './vegetation.js';
 import {bellFrame} from './belfry.js';
 import {M,C} from './mesh.js';
@@ -52,9 +53,7 @@ function gatehouse(w){
   for(let s of [-1,1]){
    g.box(s*3.82,5.29,0,2.58,10.58,6.3,C.stone);
    g.at(0,0,0,s===1?0:PI,()=>{
-    g.arch(0,0,3.225,5.06,5.7,.47,.63,C.pale,M.stone,15);
-    g.arch(0,0,2.781,4.82,5.58,.25,.47,0x817a69,M.stone,11);
-    g.box(0,6.44,3.214,7.26,.296,.282,C.pale);
+    reveals(g);
     for(let x of [-1.82,-.93,0,.93,1.82])lancet(w,x,7.11,3.16,.57,1.93,true);
     for(let x of [-2.33,2.33])w.torch(x,3.209,3.897,1.24,true,13);
     battlement(w,8.53,10.54,3.22,.78);
@@ -68,48 +67,14 @@ function gatehouse(w){
   }
   g.box(0,8.31,0,5.08,4.53,6.29,C.stone);
   g.box(0,-.22,0,6.76,.44,6.3,0x756553,M.pave);
-  for(let i=-6;i<=6;i++){
-   let x=i*.349;
-   let y=2.88-.17*(i%2);
-   g.box(x,y+1.41,2.44,.14,2.86,.13,C.iron,M.iron);
-   g.cyl(x,y-.18,2.44,.01,.112,.39,C.iron,M.iron,4);
-  }
-  for(let i=0;i<4;i++)g.box(0,3.19+i*.44,2.52,4.81,.106,.099,C.iron,M.iron);
-  for(let s of [-1,1]){
-   g.box(s*2.33,1.6,.49,.27,3.22,3.58,C.dark,M.plank);
-   for(let i=0;i<3;i++)g.box(s*2.26,.46+i*1.2,.49,.28,.168,3.67,C.iron,M.iron);
-  }
+  portcullis(g);
   g.box(0,11.58,-.58,5.26,2.05,4.04,C.stone,M.stone);
   for(let x of [-1.63,0,1.63])lancet(w,x,10.81,1.455,1,1.42,x!==0,true);
   hipped(w,0,12.61,-.58,6.29,5.14,3.68,.5);
   w.pennant(0,16.24,-.58,3.53,3.4);
-  g.torus(0,6.35,3.494,.566,.097,C.gold,M.gold,16,6);
-  g.panel(0,5.893,3.485,.94,.98,0xffffff,M.banner,8);
-  // Board deck, trussed approach, handrails and hanging links.
-  let first=2.9,last=18.19;
-  const yAt=t=>.044-(t-first)*.377;
-  let step=(last-first)/42;
-  for(let i=0;i<42;i++){
-    let t=first+(i+.5)*step;
-    g.tilt(0,yAt(t),t,.361,0,()=>g.box(0,-.085,0,5.21,.23,step*1.057,tint(C.oak,.88+(i*31%17)*.018),M.oak));
-  }
-  for(let s of [-1,1]){
-   g.beam([s*2.27,-.236,first],[s*2.27,yAt(last)-.236,last],.36,.49,C.dark,M.oak);
-   for(let i=0;i<7;i++){
-    let t=3.53+i*2.351, y=yAt(t);
-    g.cyl(s*2.31,y*.5-3.33,t,.28,.209,y+8.88,C.oak,M.oak,9);
-    for(let j=0;j<2;j++)g.cyl(s*2.31,y+.919-.72*j,t,.259,.263,.106,C.iron,M.iron,9);
-    if(i===2||i===6)w.torch(s*2.31,y+2.02,t,.84);
-    if(i<6)g.beam([s*2.31,y-3.16,t],[s*2.31,yAt(t+2.35)-.53,t+2.35],.18,.245,C.dark,M.oak);
-   }
-   g.beam([s*2.34,yAt(3.43)+.88,3.43],[s*2.34,yAt(17.75)+.88,17.75],.19,.18,C.oak,M.oak);
-   for(let i=0;i<38;i++){
-    let k=i/37,z=3.57+6.96*k,y=mix(6.28,yAt(z)+.15,k)-.74*sin(k*PI);
-    g.tilt(s*2.438,y,z,-.685,0,()=>g.at(0,0,0,i%2?0:1.57,()=>g.torus(0,0,0,.189,.041,C.iron,M.iron,9,4)));
-   }
-   w.person('guard',s*1.672,.058,2.433,s*.23,'watch');
-  }
-
+  seal(g);
+  drawbridge(w);
+  const yAt=deckHeight;
   for(let i=0;i<6;i++){
    let x=(i%2?1:-1)*(.273+.466*Math.floor(i/2));
    w.person(i%3===0?'guard':'villager',x,0,0,0,'route',{route:[g.point(x,.004,-3.4),g.point(x,.004,2.72),g.point(x,yAt(2.91)+.037,2.91),g.point(x,yAt(15.7)+.037,15.7)],trips:4,offset:i/6});
@@ -184,7 +149,22 @@ function keep(w){
   for(let h of [33.615,37.3])g.box(0,h,0,9.77,.292,8.99,C.pale);
   g.box(0,39.14,0,6.59,3.3,6.32,C.stone);
   for(let j=0;j<4;j++)g.at(0,0,0,j*PI/2,()=>{
-    for(let x of [-1.82,0,1.82])lancet(w,x,38.55,j%2?3.309:3.168,1,1.96,true,true);
+    const d=j%2?3.309:3.168;
+    for(let x of [-1.82,0,1.82])lancet(w,x,38.55,d,1,1.96,true,true);
+    // Cut back the eaves with small lucarnes. Slate and lead flashing
+    // overlap the pitch above each of the two viewing galleries.
+    if(j%2===0){
+     const front=3.362;
+     g.box(0,42.976,front-.882,1.339,1.892,1.769,0x938472,M.stone);
+     g.bevel(0,42.088,front-.509,1.497,.212,1.323,0x7e7565,M.rock,.028);
+     for(const s of [-1,1])g.bevel(s*.582,42.971,front,.16,1.624,.218,C.stone,M.rock,.018);
+     lancet(w,0,42.354,front+.009,.664,1.283,j===0,false,.286);
+     gable(w,0,43.814,front-1.148,1.253,2.382,1.072,{frame:false,wall:0x948471});
+    }
+    for(let i=-4;i<=4;i++){
+     g.bevel(i*.767,40.672,d+.068,.156,.212,.403,0x978f84,M.rock,.019);
+     g.box(i*.767,40.77,d+.119,.236,.101,.537,0x776e59,M.rock);
+    }
   });
   hipped(w,0,40.76,0,7.94,7.61,7.3,.19);
   w.pennant(0,47.97,0,3.95,5.86);
@@ -243,7 +223,7 @@ export function fortress(w){
   const config=[[3.22,20.73,8.63,3.22],[3.3,18.83,0,3.64],[3.38,21.53,8.77,0],[3.56,22.27,0,3.49],[3.5,20.86,8.9,2.79],[3.57,19.95,0,3.65]];
   for(let i=0;i<6;i++){
    const [r,top,roof,flag]=config[i];
-   roundTower(w,...outer[i],r,top,{roof,flag,banner:i!==3,windowRows:2,rich:i===0});
+   roundTower(w,...outer[i],r,top,{roof,flag,banner:i!==3,windowRows:2,rich:i===0,partyWall:i===0?2:null});
   }
   roundTower(w,-.92,-18.88,3.46,21.25,{roof:7.28,banner:true,windowRows:2});
  });
