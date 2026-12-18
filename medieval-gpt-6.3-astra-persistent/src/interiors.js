@@ -1,3 +1,11 @@
+import {newel,tread,baluster} from './newel.js';
+import {barRadius} from './palm.js';
+import {bakeboard} from './bakery.js';
+import {highSeat} from './seat.js';
+import {andirons} from './hearth.js';
+import {wares,place} from './wares.js';
+import {chartSheet,writingBoard,dispatches} from './treasury.js';
+import {anvil,firebox} from './foundry.js';
 import {campaign,chapelDetails,royalDetails,hotShop,stableDetails,nightWatch,gaol} from './dressing.js';
 import {underpass} from './underpass.js';
 import {court} from './council.js';
@@ -47,9 +55,10 @@ function gallery(w){
   }
  }
  // Rear and side walls, facing the inner ward.
- g.box(0,10.46,9.766,29.24,17.81,.577,C.stone);
+ // The masonry sits below the floorboards, including the lowest slab.
+ g.box(0,10.185,9.766,29.24,18.36,.577,C.stone);
  for(let s of [-1,1]) {
-  g.box(14.345*s,10.42,14.54,.61,17.96,10.43,C.stone);
+  g.box(14.345*s,10.196,14.54,.61,18.408,10.43,C.stone);
   g.at(s*14.661,0,14.231,s*PI/2,()=>{
    for(let i of [-1,1]) {
     lancet(w,i*1.94,8.82,0,.827,2.31,i>0);
@@ -125,9 +134,7 @@ function gallery(w){
 }
 function stairs(w){
  const g=w.g,x=-11.81,z=16.822;
- g.cyl(x,7.073,z,.247,.234,26.194,C.stone,M.stone,12);
- g.cyl(x,20.331,z,.141,.12,1.525,C.brass,M.gold,9);
- g.ball(x,21.11,z,.229,.261,.229,C.gold,M.gold,9,6);
+ newel(g,x,z);
  const land=[];
  for(let i=-1;i<3;i++){
   let a=i===-1?-5.906:levels[i],b=levels[i+1];
@@ -135,19 +142,14 @@ function stairs(w){
   let prev,seq=[];
   for(let j=0;j<=steps;j++){
    let y=mix(a,b,j/steps),theta=TAU*j/steps+PI*.5;
+   const track=i===1||i===-1?1.524:1.021;
    g.at(x,y,z,theta,()=>{
     let h=1.991*Math.tan(PI/steps)*1.017;
-    const pt=(s,k,v)=>[s*h*k/1.991,v,k];
-    for(let s of [-1,1]) {
-     g.quad(pt(s,.216,-.253),pt(s,2.006,-.253),pt(s,2.006,0),pt(s,.216,0),C.shadow,M.stone);
-    }
-    g.quad(pt(-1,.217,0),pt(-1,2.01,0),pt(1,2.01,0),pt(1,.217,0),C.pale,M.pave);
-    g.box(0,-.124,1.994,h*2,.249,.085,C.shadow,M.stone);
-    g.quad(pt(-1,2.01,-.25),pt(-1,.217,-.25),pt(1,.217,-.25),pt(1,2.01,-.25),C.shadow,M.stone);
-    if(j>0&&j<steps-1)g.rod([0,0,1.966],[0,.809,1.966],.036,C.iron,M.iron,5);
+    tread(g,h,i*97+j,track);
+    if(j>0&&j<steps-1)baluster(g,i===2||j%3===1);
     let q=g.point(0,.821,1.966);
     if(prev&&j>1&&j<steps)land.push([prev,q]);prev=q;
-    seq.push(g.point(0,.008,(i===1||i===-1)?1.524:1.021));
+    seq.push(g.point(0,.008,track));
    });
   }
   // Step off the fan of narrow treads before turning on the flat landing.
@@ -164,7 +166,7 @@ function stairs(w){
   if(i>0)g.box(-11.86,a+.34,14.133,4.65,.678,.26,C.dark,M.oak);
  }
  g.box(-9.642,levels[3]-.137,16.822,.738,.27,.711,C.pale,M.stone);
- for(let [a,b] of land)g.rod(a,b,.056,C.oak,M.oak,6);
+ for(let [a,b] of land)g.rod(a,b,.056,0x825031,M.oak,12);
 }
 function hearth(w,x,y,z,width=3.4,forge=false){
  let g=w.g;
@@ -172,17 +174,30 @@ function hearth(w,x,y,z,width=3.4,forge=false){
   const d=width*.71,h=forge?1.35:1.81;
   g.box(0,h*.5,0,d,h,.423,0x321e16,M.black);
   g.arch(0,0,.17,d,h,.275,.911,0x938374,M.stone,11);
-  g.box(0,h+.39,.14,width,.312,1.173,C.pale,M.stone);
-  g.box(0,h+.69,.028,width*.833,.31,.82,C.stone);
+  g.bevel(0,h+.39,.14,width,.312,1.173,C.pale,M.stoneTrim,.046);
+  g.bevel(0,h+.69,.028,width*.833,.31,.82,C.stone,M.stone,.036);
   g.box(0,h+1.859,0,width*.587,2.19,.805,0x8c7260);
   g.box(0,.084,.51,width,.171,1.56,C.stone);
   for(let j=-1;j<=1;j++){
-   g.rod([j*.532-.4,.232,.381],[j*.532+.457,.341,.981],.129,0x643423,M.oak,7);
-   w.fire(g.point(j*.498,.294,.697),(j===0?1.43:.974)*(forge?.61:1),0,j?0:(forge?5.2:12.4),6.53);
+   if(!forge&&j===0)andirons(g);
+   if(forge)w.fire(g.point(j*.578,1.053,1.163),j===0?.721:.484,0,j?0:3.6,5.37);
+   else {
+    w.fire(g.point(j*.382,.332,.691),j===0?.875:.693,0,j?0:12.4,6.53,5);
+    w.flames.at(-1).vessel=g.point(0,.734,.823);
+    // Place the light behind the back log. Keep the pan's base outside
+    // the shadow tracer's emitter radius so the broth stays in shade.
+    if(j===0)w.lamps.at(-1).p=g.point(-.406,.679,.508);
+   }
   }
   if(!forge){
-   g.rod([-d*.55,1.62,.812],[d*.55,1.62,.812],.036,C.iron,M.iron,7);
-   g.rod([0,1.62,.812],[0,1.03,.812],.022,C.iron,M.iron,6);
+   g.rod([-d*.55,1.62,.812],[d*.55,1.62,.812],.032,C.iron,M.wrought,18);
+   g.rod([0,1.62,.812],[0,1.466,.812],.018,C.iron,M.wrought,8);
+   for(let sign of [-1,1])for(let j=0;j<13;j++){
+    const k=(j+.437)/13;
+    g.at(.452*k*sign,1.521-.544*k,.823-.039*k*sign,j%2?.84:-.312,()=>{
+     g.tilt(0,0,0,0,sign*.695,()=>g.torus(0,0,0,.037,.0081,C.iron,M.wrought,20,7));
+    });
+   }
    pot(g,0,.734,.823,1.22);
   }
  });
@@ -193,33 +208,23 @@ function council(w){
  // Royal map table. Scrolls, brass markers and the rival standards.
  const x=-4.36,z=15.997;
  table(g,x,y+.034,z,5.09,2.58,.945,0x9a5730);
- let b=y+.996;
- g.quad([x-1.694,b,z+1.003],[x+1.694,b,z+1.003],[x+1.694,b,z-1.003],[x-1.694,b,z-1.003],0xffffff,M.map,[[0,0],[1,0],[1,1],[0,1]]);
+ const b=y+.996,rail=y+.979;
+ writingBoard(g,x,rail,z);
+ chartSheet(g,x,b,z);
  for(let s of [-1,1]){
-  g.rod([x+s*1.688,b+.084,z-1.038],[x+s*1.688,b+.084,z+1.038],.071,0xdbc390,M.plaster,9);
   for(let d of [-1,1]){
    let a=x+s*2.134,c=z+d*.931;
-   w.candle(a,b,c,1.17,1.125);
+   w.candle(a,rail+.079,c,1.17,1.125);
    g.box(a,b-.191,c,.128,.391,.14,C.brass,M.gold);
   }
  }
  campaign(g,x,b,z);
- for(let side of [-1,1])cup(g,x+side*2.025,b,z+.149,.958);
- for(let j=0;j<3;j++)g.at(x+1.94,b+.06+.093*j,z-.321,j*.11,()=>g.box(0,0,0,.372,.083,.487,j===2?C.wine:C.dark,M.oak));
- // A raised, canopied seat below the house standard.
+ for(let side of [-1,1])cup(g,x+side*2.025,rail,z+.149,.958);
+ dispatches(g,x+2.109,rail,z-.302);
+ // The raised high seat below the house standard.
  g.box(-4.27,y+.122,11.57,4.928,.241,2.89,0x7d6a53,M.plank);
  carpet(g,-4.27,y+.25,11.718,3.32,2.608);
- g.box(-4.27,y+1.64,10.89,1.52,2.96,.247,C.dark,M.oak);
- g.box(-4.27,y+1.72,11.031,1.252,2.581,.126,C.red,M.cloth);
- for(let s of [-1,1]){
-  let px=-4.27+s*.851;
-  g.cyl(px,y+1.953,10.965,.103,.123,3.427,C.brass,M.gold,9);
-  g.cyl(px,y+3.757,10.965,.186,.01,.591,C.gold,M.gold,7);
-  g.box(px,y+1.09,11.531,.247,.227,1.284,C.brass,M.gold);
-  g.ball(px,y+1.184,12.014,.173,.211,.172,C.gold,M.gold);
- }
- g.box(-4.27,y+.634,11.487,1.7,.482,1.16,C.dark,M.oak);
- g.box(-4.27,y+.961,11.593,1.573,.21,1.034,C.red,M.cloth);
+ highSeat(g,y);
  tapestry(w,-4.27,y+6.298,10.49,2.991,3.483);
  for(let x of [-6.382,-2.146]){
    lancet(w,x,y+1.116,10.09,1.343,4.679,true,true,.51);
@@ -246,9 +251,9 @@ function banquet(w) {
  for(let i=0;i<9;i++){
   let xx=x+(i-4)*.928;
   for(let s of [-1,1]){
-   plate(g,xx,t,z+s*.582,.916);
-   if(r()<.52)produce(g,xx,t+.073,z+s*.58,5,.712,r);
-   else loaf(g,xx,t+.064,z+s*.563,.712);
+   plate(g,xx,t-.018,z+s*.582,.916);
+   if(r()<.52)produce(g,xx,t+.002,z+s*.58,5,.87,r);
+   else loaf(g,xx,t+.002,z+s*.563,.713);
    const diner=guest(i,s),food=(i+s+3)%3===0;
    placeSetting(g,xx,t-.016,z+s*.581,s,i);
    if(!diner||food)cup(g,xx+s*.278,t-.015,z+s*.61,.76);
@@ -262,8 +267,8 @@ function banquet(w) {
   if(i%3===0)jug(g,xx,t+.012,z,.923+.126*cos(i),[0x964428,0x416a58,0x8c4121][i/3]);
   else if(i===4)platter(g,xx,t+.012,z);
   else if(i%3===1){
-   plate(g,xx,t+.022,z,1.42);produce(g,xx,t+.097,z,10,1.29,r);
-  }else w.candle(xx,t+.039,z,1.128,1.381);
+   plate(g,xx,t+.013,z,1.42);produce(g,xx,t+.043,z,10,1.29,r);
+  }else w.candle(xx,t+.013,z,1.128,1.381);
  }
  hearth(w,7.7,y,10.241,3.712);
  for(let i=0;i<4;i++){
@@ -275,7 +280,7 @@ function banquet(w) {
  for(let X of [4.757,10.621]) {
   chandelier(w,X,19.241,15.836,2.47,1.136,8);
   table(g,X,y,10.962,2.846,1.029,.95);
-  for(let i=-1;i<=1;i++)jug(g,X+i*.619,y+.972,10.955,1+r(-.08,.22),r.pick([C.pine,C.wine,C.brass]));
+  for(let i=-1;i<=1;i++)jug(g,X+i*.619,y+.95,10.955,1+r(-.08,.22),r.pick([C.pine,C.wine,C.brass]));
  }
  tapestry(w,7.711,18.883,10.94,1.83,2.58);
  w.person('maid',2.82,y,15.702,1.39,'carry');
@@ -299,10 +304,10 @@ function kitchens(w) {
  table(g,-3.989,y,15.29,6.196,1.703,.9,0xb57946);
  for(let i=0;i<7;i++){
   let x=-6.59+i*.853,z=15.173+r(-.253,.321);
-  if(i===1)pot(g,x,y+.929,z);
-  else if(i===5)jug(g,x,y+.917,z);
-  else if(i%2===0){plate(g,x,y+.911,z,1.414);produce(g,x,y+.984,z,9,1.41,r)}
-  else loaf(g,x,y+.983,z,1.53);
+  if(i===1){pot(g,x,y+.901,z);w.simmer=g.point(x,y+1.099,z);}
+  else if(i===5)jug(g,x,y+.901,z);
+  else if(i%2===0){place(g,wares.basket,x,y+.899,z,1.574,r(-.31,.31));produce(g,x,y+.933,z,9,1.351,r)}
+  else loaf(g,x,y+.9,z,1.53);
  }
  for(let j=0;j<3;j++)loaf(g,-6.42+j*.398,y+.907,15.896,.851);
  g.rod([-6.24,y+3.52,12.012],[-1.37,y+3.52,12.012],.034,C.iron,M.iron,7);
@@ -323,13 +328,13 @@ function kitchens(w) {
  door(w,-9.3,y,10.087,1.728,3.056);
  w.torch(-9.62,y+2.766,13.724,.94,false,7.9,2.78);
  // Flour, dough, board and a stone mortar. Their places match the hands.
- g.box(-5.006,y+.916,14.707,.894,.029,.516,C.pine,M.oak);
- const flour=random(501);
- for(let j=0;j<132;j++){
-  const u=flour(-.395,.402),v=flour(-.232,.241);
-  g.ball(-5.006+u,y+.932,14.707+v,flour(.006,.036),.003,flour(.005,.025),0xf4d7a5,M.plaster,5,3);
- }
- g.ball(-5.016,y+.949,14.674,.239,.044,.206,0xe7b879,M.plaster,15,7);
+ bakeboard(g,-5.016,y,14.674);
+ // The baker works by one candlestick, in the space behind the stockpot.
+ // Preserve the flicker phases of the rest of the keep.
+ const sequence=w.seed;
+ w.seed=random(10349);
+ w.candle(-5.62,y+.901,14.704,.927,1.48);
+ w.seed=sequence;
  g.at(-3.378,y+.901,15.93,0,()=>{
   g.cyl(0,.034,0,.138,.119,.067,C.pale,M.stone,14);
   g.cyl(0,.12,0,.121,.181,.153,C.pale,M.stone,14,false);
@@ -347,20 +352,11 @@ function kitchens(w) {
 function smithy(w){
  const y=levels[1],g=w.g;
  hearth(w,4.227,y,10.578,3.837,true);
- g.box(4.264,y+.446,11.52,2.923,.864,1.257,0x653528,M.stone);
- g.box(4.26,y+.929,11.57,2.62,.111,1.069,0xb92d07,M.glow);
- for(let k=-2;k<=2;k++)w.fire([4.26+.473*k,y+.977,11.48],.697,0,k===0?6.5:0,5.93);
+ firebox(w,y);
+ for(let k=-2;k<=2;k++)w.fire([4.26+.493*k,y+1.041,11.402],.516+.167*cos(k*.981),0,k===0?6.5:0,5.93);
  w.lamps.at(-1).aim=[0,.045,1];
  let ax=4.18,az=16.574;
- g.cyl(ax,y+.326,az,.441,.376,.682,C.dark,M.oak,11);
- for(let h of [.15,.559])g.cyl(ax,y+h,az,.452-.087*h,.455-.087*h,.092,C.iron,M.iron,11);
- g.box(ax,y+.711,az,.754,.095,.492,0x62584d,M.iron);
- g.box(ax,y+.854,az,.316,.261,.253,0x716b63,M.iron);
- g.box(ax,y+1.073,az,.835,.197,.413,0x888174,M.iron);
- g.rod([ax+.341,y+1.091,az],[ax+.817,y+1.117,az],.163,0x78716a,M.iron,8,.026);
- g.box(ax-.041,y+1.189,az,.562,.057,.084,0xe55714,M.glow);
- w.light([ax,y+1.33,az],1.05,2.3);
- w.anvil=[ax,y+1.229,az];
+ anvil(w,ax,y,az);
  table(g,6.42,y,13.618,1.035,3.935,.914);
  for(let i=0;i<4;i++){
   let z=12.184+i*.751;
@@ -375,24 +371,32 @@ function smithy(w){
  w.person('smith',ax-.222,y,az-.719,.023,'smith');
  w.person('page',5.628,y,17.661,-2.341,'watch');
 }
+import {bed as strawBed} from './straw.js';
 function stable(w){
- const g=w.g,y=levels[1],r=random(972);
+ const g=w.g,y=levels[1];
  for(let i=0;i<3;i++){
   let x=8.917+i*1.994;
   g.box(x,y+.164,10.856,1.841,.348,1,0xa97932,M.plank);
   w.person('horse',x,y+.019,15.44,i%2?-.078:.06,'stable',{coat:i});
-  for(let j=0;j<72;j++){
-   let X=x+r(-.924,.924),Z=r(11.482,17.322);
-   g.tri([X,y+.026,Z],[X+.052,y+.043,Z-.12],[X+r(-.261,.267),y+r(.052,.154),Z+.264],r.pick([0xbc923a,0xe1ac46,0x927535]),M.leaf);
+  strawBed(g,x,y,i);
+  for(let s of i?[1]:[-1,1]){
+   // One shared partition per pair of stalls. The exposed end stays
+   // flush with the centre of the mortise in the post.
+   const U=x+s*.997;
+   for(let j=0;j<27;j++){
+    const v=10.32+(j+.5)*.257;
+    g.timber(U,y+.692,v,.113,1.363,.254,tint(0x915f3b,.83+.171*sin(7.252*j+i)),.004);
+   }
+   g.timber(U,y+2.45,17.369,.191,4.961,.202,0x725038,.011);
+   g.timber(U,y+1.466,13.912,.194,.214,7.109,0xb57c4a,.011);
+   g.joinery([U,y+3.317,17.39],[U,y+4.797,15.678],.138,.144,C.dark);
+   for(const h of [.514,.999,1.466]){
+    g.bevel(U,y+h,17.474,.147,.061,.012,0x544a3e,M.wrought,.004);
+    for(let side of [-1,1])g.ball(U+side*.046,y+h,17.481,.012,.012,.008,C.iron,M.iron,10,6);
+   }
   }
-  for(let s of [-1,1]){
-   g.box(x+s*.978,y+.688,13.894,.12,1.365,7.216,C.oak,M.plank);
-   g.box(x+s*.97,y+2.45,17.369,.157,4.961,.167,C.dark,M.oak);
-   g.box(x+s*.97,y+1.466,13.947,.194,.214,7.219,C.pine,M.oak);
-   g.beam([x+s*.965,y+3.317,17.39],[x+s*.965,y+4.797,15.678],.138,.144,C.dark,M.oak);
-  }
-  g.box(x,y+.514,17.312,1.937,.173,.179,C.pine,M.oak);
-  g.box(x,y+.999,17.312,1.937,.148,.157,C.pine,M.oak);
+  g.timber(x,y+.514,17.312,1.9,.173,.179,0x9e6c41,.009);
+  g.timber(x,y+.999,17.312,1.9,.148,.157,0xbc8650,.009);
   g.box(x,y+3.15,10.697,1.945,.163,.924,C.dark,M.oak);
   g.box(x,y+3.749,10.734,1.814,.981,.881,0xc59e54,M.plaster);
  }
@@ -400,7 +404,8 @@ function stable(w){
  w.person('groom',10.516,y,17.816,2.976,'tend',{lamp:true});
  w.torch(8.105,y+2.663,18.037,.945,false,10.271,2.669);
  w.lamps.at(-1).aim=[.51,-.25,-1];
- w.torch(13.403,y+2.946,11.601,.966,false,8.974,2.961);
+ w.torch(13.833,y+2.714,17.791,.924,false,11.838,2.74);
+ w.lamps.at(-1).aim=[-.889,-.32,-.451];
  for(let i=0;i<2;i++)sack(g,12.411+i*.67,y,18.712);
 }
 function store(w){
@@ -436,54 +441,71 @@ function prison(w){
    g.box(x+s*2.038,y+2.662,z,.422,5.29,.484,0x827762,M.stone);
   }
   g.box(x,y+4.396,z,4.11,2.072,.54,0x7c6e5d,M.stone);
-  for(let k=-5;k<=5;k++)g.cyl(x+k*.352,y+1.733,z,.045,.046,3.476,C.iron,M.iron,6);
-  for(let h of [.298,2.219,3.366])g.box(x,y+h,z+.031,4.078,.114,.142,C.iron,M.iron);
-  for(let s of [-1,1])g.box(x+s*.727,y+1.727,z+.025,.064,3.456,.11,C.iron,M.iron);
-  g.box(x+.588,y+1.111,z+.137,.391,.397,.114,0x66503b,M.iron);
-  g.torus(x+.571,y+1.277,z+.179,.136,.033,C.brass,M.gold,7,4);
+  for(let k=-5;k<=5;k++){
+   const u=x+k*.352;
+   g.cyl(u,y+1.733,z,barRadius,barRadius,3.476,0x75665b,M.wrought,j===0?34:13);
+   for(const h of [.029,.264,.358,2.143,2.297,3.291]){
+    g.cyl(u,y+h,z,.0366,.0364,.041,0x776456,M.wrought,10);
+    g.cyl(u,y+h+.021,z,.0393,.0398,.0107,0x9c7552,M.wrought,10);
+   }
+  }
+  for(let h of [.298,2.219,3.366])g.bevel(x,y+h,z+.031,4.078,.114,.142,C.iron,M.wrought,.012,.541);
+  for(let s of [-1,1]){
+   const X=x+s*.881;
+   g.bevel(X,y+1.727,z+.025,.062,3.456,.092,0x665d56,M.wrought,.009,.478);
+   for(let h of [.298,2.219,3.366]){
+    g.cyl(X,y+h,z+.109,.049,.049,.218,0x785d46,M.wrought,12);
+    g.cyl(X,y+h+.114,z+.109,.059,.056,.024,C.iron,M.wrought,14);
+    g.cyl(X,y+h-.112,z+.109,.055,.059,.022,C.iron,M.wrought,14);
+   }
+  }
+  // A boxed ward lock and a loose pull on the hinge stile. The first
+  // two bars to its right are clear all the way down to the cross rail.
+  g.at(x-.841,y+.997,z+.125,0,()=>{
+   g.bevel(0,0,0,.339,.263,.109,0x67513d,M.wrought,.021,.336);
+   g.bevel(0,0,.049,.287,.218,.033,0x957559,M.wrought,.011,.431);
+   for(let a of [-1,1])for(let b of [-1,1])g.ball(.114*a,b*.082,.063,.016,.016,.011,0xa88a6c,M.wrought,9,5);
+   g.torus(-.043,.013,.066,.029,.007,C.brass,M.gold,19,6);
+   g.ball(-.043,.013,.056,.024,.023,.014,C.black,M.black,12,7);
+   g.box(-.043,-.019,.067,.017,.047,.004,C.black,M.black);
+   g.rod([.059,.048,.067],[.059,.048,.111],.019,0xa18869,M.wrought,13);
+   g.torus(.059,-.013,.095,.058,.011,0xc5a881,M.wrought,29,8);
+  });
   g.box(x,y+.136,11.471,2.843,.246,1.28,C.oak,M.plank);
   g.box(x,y+.332,11.521,2.736,.195,1.14,0x9f7d43,M.cloth);
-  w.person('prisoner',x+.521,y,14.863,j===0?.52:-.19,j===0?'plead':'watch');
+  if(j===0)w.person('prisoner',x+.528,y,z-.498,0,'plead',{gate:z,bar:.176});
+  else w.person('prisoner',x+.521,y,14.863,-.19,'watch');
   if(j!==1)w.person('prisoner',x-.469,y,12.124,.28,'sit');
   for(let s of [-1,1])g.torus(x+s*1.337,y+2.121,10.507,.194,.039,C.iron,M.iron,8,5);
   if(j===1)w.torch(x-.865,y+2.786,10.548,.813,true,6.897);
-  else w.light([x,y+1.674,13.392],2.748,4.573,.734);
+  else w.light([x,y+1.674,13.392],j===0?4.938:2.748,4.573,j===0?.986:.734);
  }
  gaol(g,y);
+ // Raking light across the two iron bars held by the prisoner. Keep
+ // a dim light behind him to separate his shoulders from the next cot.
+ w.torch(5.287,y+2.108,16.597,.921,true,10.863);
+ w.lamps.at(-1).aim=[-1,-.391,-.717];
+ // The light on the opposite wall returns through the bars.
+ w.light([3.072,y+1.885,17.204],4.856,4.106,.846,.122);
  w.torch(9.554,y+2.635,16.396,1.033,true,9.62);
  w.lamps.at(-1).aim=[-.24,-.3,-1];
  w.person('guard',2.35,y,18.549,-.56,'watch');
  w.person('guard',0,y,0,0,'route',{route:[[3.612,y,17.227],[12.074,y,17.512]],trips:4});
  stool(g,12.888,y,18.669,true,1,-2.599);
- cask(g,13.713,y,18.041);w.candle(13.713,y+1.15,18.041,1.137);
+ cask(g,13.713,y,18.041);w.candle(13.713,y+1.054,18.041,1.137);
 }
 export function interiors(w) {
- w.section('vaults, stairs and hall',()=>{gallery(w);stairs(w);council(w);banquet(w)});
+ w.section('vaults and stairs',()=>{gallery(w);stairs(w)});
+ w.section('hall furnishings',()=>{council(w);banquet(w)});
  w.section('workshops',()=>{kitchens(w);smithy(w);stable(w)});
  w.section('undercroft',()=>{store(w);prison(w)});
- w.section('chapel and ward',()=>{upper(w);courtyard(w)});
+ w.section('upper chambers',()=>upper(w));
+ w.section('courtyard',()=>courtyard(w));
  w.section('escape passage',()=>passage(w));
  w.section('under the moat',()=>underpass(w));
 }
 
-function bed(g,x,y,z,sheet,side=1){
- g.at(x,y,z,side===1?0:PI,()=>{
-  g.box(0,.317,0,1.568,.283,2.479,C.oak,M.plank);
-  g.box(0,.559,0,1.517,.257,2.391,0xccb287,M.cloth);
-  g.ball(0,.711,-.831,.568,.151,.341,0xf2dfb7,M.cloth,9,6);
-  g.box(0,.723,.387,1.59,.164,1.812,sheet,M.cloth);
-  g.box(0,.827,-.372,1.628,.132,.272,0xcdc095,M.cloth);
-  g.box(0,.774,-1.187,1.624,.813,.127,C.oak,M.plank);
-  for(let s of [-1,1]) {
-   g.box(s*.764,.56,.412,.096,.397,1.766,sheet,M.cloth);
-   for(let d of [-1,1]){
-    let h=d===-1?1.49:.922;
-    g.cyl(s*.766,h*.5,d*1.205,.091,.083,h,C.dark,M.oak,8);
-    g.ball(s*.766,h,d*1.205,.117,.116,.114,C.brass,M.gold,6,4);
-   }
-  }
- },.94);
-}
+import {cot as bed} from './linen.js';
 function upper(w){
  let g=w.g,y=20.454;
  g.box(0,y-.102,-2.572,17.958,.203,7.858,0x957662,M.plank);
@@ -500,6 +522,8 @@ function upper(w){
   bed(g,u,y,-.298,i?C.wine:0x305469,-1);
   lancet(w,u,y+2.216,-6.566,1.233,3.946,i===1,true,.53);
   crate(g,u-.125,y,-3.139,.618);
+  // At pillow height, reflected candlelight catches a closed eyelid.
+  w.light([u+(i?-.358:.571),y+1.936,i?-4.816:.273],i?2.793:3.412,2.91,.92,.114);
   w.torch(u+1.176,y+3.171,-6.172,.811,true,7.731);
  }
  g.box(-4.271,y+5.341,-2.644,6.133,.302,7.502,C.dark,M.plank);
@@ -512,7 +536,7 @@ function upper(w){
  w.candle(-2.577,y+.875,-2.842,1.26,3.742);
  w.torch(-1.601,y+2.539,.354,.7,false,5.291,2.537);
  w.light([-5.401,y+2.117,-1.364],1.73,4.522,.71).aim=[0,-1,0];
- w.person('maid',-5.501,y,-2.057,.71,'carry');
+ w.person('maid',-5.501,y,-2.057,.71,'carry',{bedside:[-6.269,21.488,.408]});
  w.person('villager',-3.473,y+.752,-4.653,0,'sleep');
  w.person('page',-6.323,y+.773,-.239,PI,'sleep');
  w.person('page',-3.566,y,-1.632,1.482,'sit');
@@ -535,7 +559,7 @@ function upper(w){
  rose(x,y+5.633,z,1.641);
  for(let s of [-1,1]){
   let X=x+s*2.796;
-  g.panel(X,y+2.047,z,1.556,4.346,0xffffff,M.stain,12,.589);
+  g.panel(X,y+2.047,z,1.556,4.346,0xffffff,M.choir,12,.589);
   g.arch(X,y+2.047,z+.043,1.547,4.336,.178,.311,C.pale,M.stone,12,.589);
   g.box(X,y+3.613,z+.036,.092,3.119,.178,C.shadow,M.stone);
   pier(g,x+s*1.902,y,z+.12,7.904,.213);
@@ -544,13 +568,10 @@ function upper(w){
  }
  for(let j=0;j<3;j++)g.box(x,y+.093+j*.17,-4.876-.19*j,7.133-j*.43,.18,3.294-j*.386,C.pale,M.stone);
  table(g,x,y+.54,-4.589,3.047,1.114,.936,C.pine);
- g.box(x,y+1.495,-4.589,3.19,.058,1.182,C.linen,M.cloth);
- g.box(x,y+1.063,-4.034,1.102,.897,.073,C.red,M.cloth);
+ // The hem and embroidered frontal are continuous with the altar cloth.
  for(let d of [-1,1])for(let j=0;j<3;j++)w.candle(x+d*(.78+.287*j),y+1.521,-4.653,.81+j*.218,.759);
  g.box(x,y+2.529,-5.51,.176,2.731,.148,C.brass,M.gold);
  g.box(x,y+3.017,-5.503,1.493,.153,.151,C.gold,M.gold);
- g.box(x,y+1.093,-3.985,.068,.579,.061,C.gold,M.gold);
- g.box(x,y+1.165,-3.983,.37,.067,.068,C.gold,M.gold);
  for(let s of [-1,1])for(let i=0;i<3;i++){
   let X=x+s*2.321,Z=-2.706+i*1.293;
   g.box(X,y+.39,Z,2.77,.167,.579,C.oak,M.plank);

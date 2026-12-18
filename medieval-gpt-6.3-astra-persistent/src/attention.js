@@ -1,4 +1,4 @@
-import {shots,relative,flare,storms} from './score.js';
+import {shots,relative,flare,storms,arc} from './score.js';
 import {mod,sin,cos,atan2,hypot,smooth,phase,clamp} from './math.js';
 
 // Individual fixations have a short acquisition, a dwell and a relaxed
@@ -49,5 +49,31 @@ export function attention(person,m,t){
    nod+=(-.322+.539*recoil)*(1-focus);
   }
  }
- return {yaw,nod,flinch,focus,recoil};
+ // A tower lookout sees a heavy stone rising over the nearer wall.
+ // The eyes lead the turn. Update the fixation along the actual arc
+ // until the guard has to duck behind his shield.
+ let stone=null,follow=0,eyes=0;
+ if(patrol&&person.role==='guard'&&y>14){
+  for(const e of shots){
+   if(e.power<1.7||!e.source||e.water)continue;
+   const dt=relative(t,e.launch);
+   if(dt<.7||dt>e.flight)continue;
+   const d=hypot(e.to[0]-x,e.to[1]-y-1.61,e.to[2]-z);
+   if(d>20)continue;
+   const p=arc(e,e.source,dt);
+   const a=atan2(p[0]-x,p[2]-z)-m.angle;
+   const bearing=atan2(sin(a),cos(a));
+   const alert=(1-smooth(1.693,2.37,Math.abs(bearing)))*(1-smooth(12,20,d));
+   const acquire=dt-.734-latency;
+   const release=1-smooth(-.782,-.29,dt-e.flight);
+   const intent=alert*release;
+   eyes=intent*smooth(-.106,.044,acquire);
+   if(!eyes)continue;
+   stone=p;
+   follow=intent*smooth(.008,.569,acquire);
+   yaw+=(clamp(bearing,-1.555,1.555)-yaw)*follow;
+   focus=Math.max(focus,eyes);
+  }
+ }
+ return {yaw,nod,flinch,focus,recoil,stone,follow,eyes};
 }

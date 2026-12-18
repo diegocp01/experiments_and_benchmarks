@@ -1,6 +1,7 @@
 // Each lamp has a small frustum. Crop the big scenery batches once, then only
 // resubmit the triangles and skinned characters that can cast into that frustum.
 import * as T from '../vendor/three.module.min.js';
+import {chamber} from './section.js';
 
 function staticSlice(geo,area) {
  if(!area.intersectsBox(geo.boundingBox))return;
@@ -20,19 +21,19 @@ function staticSlice(geo,area) {
  return result;
 }
 export function lampShadows(world,u,renderer,mobile) {
- const tile=mobile?256:512,full=tile*3;
+ const tile=mobile?256:512,full=tile*4;
  const atlas=new T.WebGLRenderTarget(full,full);
  atlas.depthTexture=new T.DepthTexture(full,full,T.UnsignedIntType);
  atlas.depthTexture.compareFunction=T.LessEqualCompare;
  atlas.depthTexture.minFilter=atlas.depthTexture.magFilter=T.LinearFilter;
- const transforms=Array.from({length:9},()=>new T.Matrix4());
+ const transforms=Array.from({length:16},()=>new T.Matrix4());
  Object.assign(u,{lampVP:{value:transforms},lampMap:{value:atlas.depthTexture},lampTexel:{value:1/full}});
  const lamps=[];
  for(const l of world.lamps){
-  if(!l.aim||lamps.length===9)continue;
+  if(!l.aim||lamps.length===16)continue;
   const index=lamps.length;
   l.shadow=index+1;
-  const camera=new T.PerspectiveCamera(136,1,.22,l.range+.2);
+  const camera=new T.PerspectiveCamera(136,1,l.basket?.423*l.basket:.22,l.range+.2);
   camera.position.set(...l.p);
   if(l.aim[1]===-1)camera.up.set(0,0,-1);
   const target=new T.Vector3(...l.aim).normalize();
@@ -42,7 +43,8 @@ export function lampShadows(world,u,renderer,mobile) {
   const area=new T.Box3().setFromCenterAndSize(camera.position,new T.Vector3().setScalar(l.range*2+.22));
   if(l.aim[1]===-1)area.max.y=camera.position.y;
   const scene=new T.Scene();
-  lamps.push({camera,scene,center,area,index,light:l,frame:-20});
+  const volume=new T.Sphere(camera.position.clone(),l.range+.284);
+  lamps.push({camera,scene,center,area,index,light:l,frame:-20,seen:-2,volume,room:chamber(...l.p)});
  }
  function addGeometry(geometry,depth){
   if(!depth)return;
@@ -78,21 +80,39 @@ export function lampShadows(world,u,renderer,mobile) {
    l.scene.add(copy);
   }
  }
- const temp=new T.Vector3();
- function draw(frame,camera,force){
+ const temp=new T.Vector3(),active=[];
+ let tick=0;
+ function draw(frame,camera,force,frustum,observer,raw){
   if(!lamps.length)return;
-  const n=force?lamps.length:1;
-  // Prefer the room being inspected, but refresh all the others too.
-  for(let l of lamps){
+  if(!tick){
+   renderer.setRenderTarget(atlas);
+   renderer.clear();
+  }
+  tick++;
+  active.length=0;
+  // Only the full shading pass uses moving lamp shadows. The reflection
+  // uses the baked shell. Warm every newly exposed tile before drawing it.
+  for(const l of lamps){
+   if(!raw){
+    if(!frustum.intersectsSphere(l.volume))continue;
+    if(!camera.userData.opening&&observer!==6&&observer!==9){
+     const sameFloor=observer>=0&&observer<=1&&l.room<=1||
+        observer>=2&&observer<=4&&l.room>=2&&l.room<=4;
+     if(!sameFloor&&observer!==l.room)continue;
+    }
+   }
+   active.push(l);
    const p=temp.copy(l.center).project(camera);
    const visible=Math.max(Math.abs(p.x),Math.abs(p.y))<1.14&&p.z<1;
    const d=l.center.distanceTo(camera.position);
-   l.priority=(frame-l.frame)*(visible?1:.26)/Math.max(4,d);
+   l.priority=l.seen!==tick-1?Infinity:(frame-l.frame)*(visible?1:.26)/Math.max(4,d);
+   l.seen=tick;
   }
-  lamps.sort((a,b)=>b.priority-a.priority);
+  active.sort((a,b)=>b.priority-a.priority);
   atlas.scissorTest=true;
-  for(let i=0;i<n;i++){
-   const spot=lamps[i],id=spot.index;
+  for(let i=0;i<active.length;i++){
+   const spot=active[i],id=spot.index;
+   if(!force&&i>0&&Number.isFinite(spot.priority))break;
    // Move a shadow projection only when its tile is actually redrawn.
    // This keeps lamp coordinates and depth in agreement between updates.
    if(spot.light.suspended){
@@ -100,7 +120,7 @@ export function lampShadows(world,u,renderer,mobile) {
     spot.camera.updateMatrixWorld();
     transforms[id].multiplyMatrices(spot.camera.projectionMatrix,spot.camera.matrixWorldInverse);
    }
-   atlas.viewport.set((id%3)*tile,Math.floor(id/3)*tile,tile,tile);
+   atlas.viewport.set((id%4)*tile,Math.floor(id/4)*tile,tile,tile);
    atlas.scissor.copy(atlas.viewport);
    renderer.setRenderTarget(atlas);
    renderer.render(spot.scene,spot.camera);

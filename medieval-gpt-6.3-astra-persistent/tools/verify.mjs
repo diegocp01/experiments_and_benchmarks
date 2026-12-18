@@ -1,5 +1,6 @@
 // Real desktop events, a pair of touch pointers through Chrome, and the Web
 // Audio clock. This test also rejects external requests or failed shader builds.
+import {gallery} from '../src/vistas.js';
 import {browser} from './browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {strict as assert} from 'node:assert';
@@ -28,7 +29,13 @@ async function start(p,query=''){
  assert(await p.evaluate(()=>!!window.vesper),'Scene failed to start');
  const initial=await snapshot(p);
  assert.equal(initial.mix.requested,false);
- assert.equal(await p.locator('button').count(),1);
+ const controls=await p.locator('#bar button:visible').evaluateAll(rows=>rows.map(row=>row.id));
+ assert.deepEqual(controls,['choose','tour','shutter','sound']);
+ assert.equal(await p.locator('#moment').isHidden(),true);
+ assert.equal(await p.locator('#shutter').getAttribute('aria-haspopup'),'dialog');
+ assert.equal(await p.locator('#choose').getAttribute('aria-expanded'),'false');
+ assert.equal(await p.locator('#frames [data-view]').count(),gallery.length);
+ assert.equal(await p.locator('#tour').getAttribute('aria-pressed'),'false');
  assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'false');
  return initial;
 }
@@ -36,7 +43,10 @@ async function drag(p,x,y,u,v,button='left'){
  await p.mouse.move(x,y);await p.mouse.down({button});
  await p.mouse.move(u,v,{steps:9});await p.mouse.up({button});
 }
-const rest=p=>p.waitForTimeout(594);
+async function rest(p){
+ await p.waitForFunction(()=>!vesper.orbit.transitioning,null,{timeout:18000});
+ await p.waitForTimeout(594);
+}
 try{
  const p=await b.newPage({viewport:{width:1320,height:810},deviceScaleFactor:1.25,reducedMotion:"no-preference"});
  const initial=await start(p);

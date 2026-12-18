@@ -119,7 +119,7 @@ export function bank(ctx) {
   });
  }
  function noise(kind,idx=0) {
-  const length={wind:10.63,flame:9.19,crack:.186,stone:.821,crash:3.32,flight:2.12,release:1.24,water:3.25,thunder:7.31,crowd:6.5,shout:2.186}[kind];
+  const length={wind:10.63,flame:9.19,crack:.186,stone:.821,crash:3.32,flight:2.12,release:1.24,report:3.651,water:3.25,thunder:7.31,crowd:6.5,shout:2.186}[kind];
   return make(kind+idx,length,(v,n,r)=>{
    let a=0,b=0,c=0,d=0,p=0,g=0,h=0;
    const timbre=r(.876,1.21);
@@ -151,6 +151,16 @@ export function bank(ctx) {
      let pan=smooth(0,.81,f)*smooth(1,.86,f);
      p+=TAU*(392-157*f+8.8*sin(7*t))*timbre/rate;
      v[i]=pan*(body+.62*air+.61*rumble+.06*sin(p));
+    }
+    if(kind==='report'){
+     // A short report, then two quieter returns from the stone wall.
+     p+=TAU*(43+86*Math.exp(-t*22))*timbre/rate;
+     let pulse=Math.exp(-t*3.87);
+     const back=(delay)=>t>delay?Math.exp(-(t-delay)*5.41):0;
+     const slap=.624*back(.181)+.41*back(.382)+.299*back(.776);
+     v[i]=(.619*body+1.497*rumble+.56*sin(p)*pulse)*(pulse+slap)
+          +(1.55*hi+.971*air+body)*Math.exp(-t*26.9)
+          +.421*air*slap+.296*rumble*Math.exp(-t*1.6);
     }
     if(kind==='release'){
      p+=TAU*(111+281*f)*timbre/rate;

@@ -82,11 +82,14 @@ export function instances(geo,list){
  const inst=new T.InstancedBufferGeometry().copy(geo);
  inst.instanceCount=list.length;
  inst.setAttribute('forest',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(t=>t.slice(0,4))),4));
- inst.setAttribute('spread',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(t=>t.slice(4))),2));
+ const width=list[0].length-4;
+ inst.setAttribute('spread',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(t=>t.slice(4))),width));
  let box=new T.Box3();
- for(let [x,y,z,h] of list){
-  box.expandByPoint(new T.Vector3(x-.3*h,y-.18*h,z-.3*h));
-  box.expandByPoint(new T.Vector3(x+.3*h,y+h*1.17,z+.3*h));
+ for(let [x,y,z,h,yaw,w,sx,sz] of list){
+  const reach=width===4?(.692*w+.145)*h:.3*h;
+  const rise=width===4?reach*(Math.abs(sx)+Math.abs(sz)):0;
+  box.expandByPoint(new T.Vector3(x-reach,y-.18*h-rise,z-reach));
+  box.expandByPoint(new T.Vector3(x+reach,y+h*1.17+rise,z+reach));
  }
  inst.boundingBox=box;inst.boundingSphere=box.getBoundingSphere(new T.Sphere());
  return inst;

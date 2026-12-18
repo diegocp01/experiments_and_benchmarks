@@ -1,0 +1,122 @@
+[
+  {
+    "id": "masonry",
+    "source": "castle_wall_varriation",
+    "repeat": 5.46,
+    "strength": 1.27,
+    "depth": 0.093,
+    "url": "https://polyhaven.com/a/castle_wall_varriation"
+  },
+  {
+    "id": "slates",
+    "source": "roof_slates_02",
+    "repeat": 4.58,
+    "strength": 1.12,
+    "depth": 0.051,
+    "url": "https://polyhaven.com/a/roof_slates_02"
+  },
+  {
+    "id": "timber",
+    "source": "rough_wood",
+    "repeat": 1.15,
+    "strength": 1.01,
+    "depth": 0.016,
+    "url": "https://polyhaven.com/a/rough_wood"
+  },
+  {
+    "id": "outcrop",
+    "source": "rock_face_03",
+    "repeat": 3.22,
+    "strength": 1.31,
+    "depth": 0.086,
+    "url": "https://polyhaven.com/a/rock_face_03"
+  },
+  {
+    "id": "soil",
+    "source": "brown_mud_03",
+    "repeat": 2.13,
+    "strength": 1.33,
+    "depth": 0.049,
+    "url": "https://polyhaven.com/a/brown_mud_03"
+  },
+  {
+    "id": "earth",
+    "source": "forest_ground_04",
+    "repeat": 2.18,
+    "strength": 1.21,
+    "depth": 0.025,
+    "url": "https://polyhaven.com/a/forest_ground_04"
+  },
+  {
+    "id": "flags",
+    "source": "monastery_stone_floor",
+    "repeat": 2.59,
+    "strength": 1.21,
+    "depth": 0.044,
+    "url": "https://polyhaven.com/a/monastery_stone_floor"
+  },
+  {
+    "id": "boarding",
+    "source": "dark_wooden_planks",
+    "repeat": 2.44,
+    "strength": 1.46,
+    "depth": 0.032,
+    "url": "https://polyhaven.com/a/dark_wooden_planks"
+  },
+  {
+    "id": "dress",
+    "source": "medieval_blocks_03",
+    "repeat": 2.25,
+    "strength": 1.08,
+    "depth": 0.019,
+    "url": "https://polyhaven.com/a/medieval_blocks_03"
+  },
+  {
+    "id": "lichen",
+    "source": "mossy_rock",
+    "repeat": 2.22,
+    "strength": 1.12,
+    "depth": 0.015,
+    "url": "https://polyhaven.com/a/mossy_rock"
+  },
+  {
+    "id": "rubble",
+    "source": "castle_wall_slates",
+    "repeat": 3.16,
+    "strength": 1.09,
+    "depth": 0.089,
+    "url": "https://polyhaven.com/a/castle_wall_slates"
+  },
+  {
+    "id": "linen",
+    "source": "rough_linen",
+    "repeat": 0.45,
+    "strength": 1.22,
+    "depth": 0.001,
+    "url": "https://polyhaven.com/a/rough_linen"
+  },
+  {
+    "id": "setts",
+    "source": "cobblestone_floor_05",
+    "repeat": 2.51,
+    "strength": 1.15,
+    "depth": 0.058,
+    "url": "https://polyhaven.com/a/cobblestone_floor_05"
+  },
+  {
+    "id": "vellum",
+    "source": "brown_leather",
+    "repeat": 0.413,
+    "strength": 1.18,
+    "depth": 0.001,
+    "url": "https://polyhaven.com/a/brown_leather"
+  },
+  {
+    "id": "oxide",
+    "source": "metal_plate_02",
+    "repeat": 0.742,
+    "strength": 0.79,
+    "depth": 0.002,
+    "url": "https://polyhaven.com/a/metal_plate_02"
+  }
+]

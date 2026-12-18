@@ -27,12 +27,12 @@ void main(){
  float m=cloud(p*4.0).b;
  float q=abs(coord.x+(f.x-.5)*(.243+.46*a)+(n-.5)*.14);
  float shape=(1.-q*1.72)-a*.69+(f.b-.5)*.53+(n-.5)*.336+(m-.5)*.191;
- float fade=pow(1.-a,1.43)*smoothstep(-.23,.51,shape);
+ float fade=pow(1.-a,1.831)*smoothstep(-.086,.676,shape)*(.74+.396*m);
  float core=smoothstep(.54,1.,shape)*exp(-a*3.38);
  vec3 c=mix(vec3(.622,.042,.002),vec3(2.314,.523,.017),smoothstep(-.077,.887,shape));
  c+=core*vec3(3.3,1.906,.39);
  if(fade<.001)discard;
- fragColor=vec4(c,fade);
+ fragColor=vec4(c,fade*.321);
 }`;
 export function streaks(pipe){
  const n=42,total=2*(n+1)*14;
@@ -49,14 +49,14 @@ export function streaks(pipe){
  g.setIndex(indices);
  const m=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,glslVersion:T.GLSL3,side:T.DoubleSide,
    transparent:true,depthWrite:false,forceSinglePass:true,blending:T.AdditiveBlending,uniforms:pipe.u});
- const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=8;pipe.fx.add(mesh);
+ const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=7.92;pipe.fx.add(mesh);
  let count=0;
  function draw(e,from,u,t){
   // Residual light fades from the point of contact outward. Steam and
   // drifting sparks outlast the luminous ribbon.
   const elapsed=max(0,u-e.flight);
-  const length=e.water?1.16:1.397;
-  const fade=Math.max(0,1-elapsed/(e.water?.315:.599));
+  const length=e.water?.884:1.058;
+  const fade=Math.max(0,1-elapsed/(e.water?.184:.370));
   if(fade===0)return;
   const lo=max(0,u-e.flight),hi=min(u,length);
   if(hi<=lo||count>=14)return;
@@ -71,7 +71,7 @@ export function streaks(pipe){
    p[1]+=k*(.964+.432*sin(omega*.715+key*.285));
    p[2]+=.445*k*cos(omega);
    let dy=e.to[1]-from[1]+4.905*e.flight*(e.flight-2*(u-d));
-   let width=(1.042+.475*e.power)*(.983+.191*sin(omega))*(1.019-.25*k)*fade;
+   let width=(.658+.308*e.power)*(.8+.294*sin(omega))*(.779+.457*k)*fade;
    for(let s of [-1,1]){
     centers.setXYZ(i,...p);axis.setXYZW(i,dx,dy,dz,width*s);
     uvs.setXYZ(i,s,1-(1-k)*fade,e.id*.163);i++;

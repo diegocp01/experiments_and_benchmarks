@@ -1,17 +1,20 @@
 // Large flames occupy actual volumes. Integrate density from front to back in
 // the local frame of the fire, advecting three scales of noise with the wind.
 import * as T from '../vendor/three.module.min.js';
+import {burnerGrid,burnerTime,burnerLight} from './combustion.js';
 import {softDepth} from './shading.js';
 const vertex=`
 in vec4 volume;
-in vec2 fuel;
+in vec4 fuel;
 uniform vec3 eye;
 uniform float softDepth;
 out vec3 pointer;
 flat out vec4 source;
-flat out vec2 burn;
+flat out vec4 burn;
+in vec3 kettle;
+flat out vec3 vessel;
 void main(){
- source=volume;burn=fuel;
+ source=volume;burn=fuel;vessel=kettle;
  vec4 center=viewMatrix*vec4(source.xyz+CENTER*source.w,1.);
  center.xy+=position.xy*2.08*source.w;
  pointer=vec3(center.xyz)*mat3(viewMatrix);
@@ -20,11 +23,13 @@ void main(){
 }`;
 const fragment=softDepth+`
 uniform highp sampler3D draft;
+${burnerGrid}
 uniform vec3 eye;
-uniform float time,clipWater;
+uniform float time,clipWater,fibrePhase;
 in vec3 pointer;
 flat in vec4 source;
-flat in vec2 burn;
+flat in vec4 burn;
+flat in vec3 vessel;
 out vec4 fragColor;
 float randomScreen(vec2 xy){return fract(52.982*fract(dot(xy,vec2(.06711056,.00583715))));}
 void main(){
@@ -33,6 +38,7 @@ void main(){
  vec3 pos=(eye-source.xyz)/source.w;
  float base=burn.x;
  float clock=time/80.;
+ ${burnerTime}
  #ifdef DUST
  vec3 q=pos;
  vec3 dir=ray;
@@ -40,7 +46,7 @@ void main(){
  // Shear the sampling domain in the direction of the prevailing wind.
  // Intersect a close-fitting ellipsoid so that most samples cross the fire.
  float lean=.218+.081*sin(144.51326*clock+.064*source.x)+.042*sin(282.74334*clock+base);
- vec2 wind=vec2(lean,-.036);
+ vec2 wind=mix(vec2(lean,-.036),vec2(.011,-.089),burn.w);
  vec3 q=pos;
  q.xz-=wind*pos.y;
  vec3 dir=ray;
@@ -65,7 +71,7 @@ void main(){
  if(clipWater>.5)count=MIN_STEPS;
  #endif
  float ds=(end-start)/float(count);
- float offset=randomScreen(gl_FragCoord.xy);
+ float offset=fract(randomScreen(gl_FragCoord.xy)+max(0.,fibrePhase));
  vec3 p=pos+ray*(start+offset*ds);
  vec3 color=vec3(0.);
  float opacity=0.;
@@ -73,21 +79,42 @@ void main(){
   vec3 v=p;
   p+=ray*ds;
   #ifdef DUST
-  vec3 st=v*vec3(.077,.109,.077)+vec3(base,0.,base*.161);
-  float n=texture(draft,st+vec3(-clock*2.,-clock*3.,0.)).r;
-  float m=texture(draft,st*2.47+vec3(-clock*2.,-clock*6.,base*.28)).r;
-  float fine=texture(draft,st*5.21+vec3(-clock*6.,-clock*17.,0.)).r;
-  float noise=n*.544+m*.301+fine*.155;
-  float alpha=(1.-smoothstep(.16,.973,length(v*vec3(1.,1.105,1.))+.36*(.5-noise)))*smoothstep(.134,.729,noise);
-  float sky=clamp(.52+.739*v.y-.213*v.x,0.,1.);
-  vec3 rgb=mix(vec3(.039,.036,.041),vec3(.211,.191,.161),sky);
-  rgb*=.939+1.27*(noise-.5);
-  float weight=(1.-opacity)*min(.94,ds*7.133*alpha);
+  // Wind rolls over broken coping, entraining fines. Shear the plume
+  // upwards and break up the bright, downwind edge into short curls.
+  v.x-=.251*v.y;
+  vec3 st=v*vec3(.064,.082,.067)+vec3(base,0.,base*.161);
+  vec3 gust=vec3(-clock*5.,-clock*2.,clock);
+  float n=texture(draft,st+gust).r-.5;
+  float m=texture(draft,st*2.61+.032*n+2.*gust).r-.5;
+  float fine=texture(draft,st*6.12+.033*m+4.*gust).r-.5;
+  float eddy=n+.718*m+.401*fine;
+  float envelope=length(v*vec3(.934,1.128,1.04));
+  float alpha=(1.-smoothstep(.268,.97,envelope+.551*eddy))*(1.-smoothstep(.764,1.,envelope));
+  float sky=clamp(.395+.846*v.y-.161*v.x+.329*eddy,0.,1.);
+  vec3 rgb=mix(vec3(.021,.023,.026),vec3(.115,.116,.126),sky);
+  rgb*=.922+.749*eddy;
+  float weight=(1.-opacity)*(1.-exp(-ds*9.183*alpha));
   #else
   float y=v.y;
   if(y<-.055||y>1.45)continue;
+  float flow=1.;
+  if(burn.w>.5){
+   // Divert the plume along the underside of the cauldron. Its wake
+   // clears the mouth of the pot even in a view looking down into it.
+   vec3 local=source.xyz+v*source.w-vessel;
+   float rim=.283+.104*smoothstep(-.046,.231,local.y);
+   float radius=length(local.xz);
+   float rise=smoothstep(-.082,.009,local.y);
+   float near=1.-smoothstep(.0,.233,radius-rim);
+   flow=1.-rise*(1.-smoothstep(rim-.031,rim+.046,radius));
+   if(flow<.003)continue;
+   v.xz-=.128*near*rise*local.xz/max(.071,radius*source.w);
+  }
   v.xz-=wind*y;
   if(dot(v.xz,v.xz)>.245-.115*y)continue;
+  #ifdef BURNER
+  ${burnerLight}
+  #else
   // Carry a pair of rolling eddies up the column. All translations wind
   // through integral texture periods over the 80 second cycle.
   vec3 origin=vec3(base,base*.613,base*.773);
@@ -119,6 +146,8 @@ void main(){
   float density=bed*envelope*(gas*(1.49+3.93*temp)+sheet*4.96);
   float weight=(1.-opacity)*(1.-exp(-ds*density));
   #endif
+  weight*=flow;
+  #endif
   color+=rgb*weight;opacity+=weight;
   if(opacity>.982)break;
  }
@@ -130,14 +159,16 @@ export function fireVolumes(pipe,dust=false){
  geo.index=plane.index;geo.setAttribute('position',plane.attributes.position);
  const capacity=dust?166:356;
  const data=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
- const fuel=new T.InstancedBufferAttribute(new Float32Array(capacity*2),2);
+ const fuel=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
+ const kettle=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3);
+ kettle.setUsage(T.DynamicDrawUsage);geo.setAttribute('kettle',kettle);
  data.setUsage(T.DynamicDrawUsage);fuel.setUsage(T.DynamicDrawUsage);
  geo.setAttribute('volume',data);geo.setAttribute('fuel',fuel);
  const mat=new T.ShaderMaterial({
   glslVersion:T.GLSL3,transparent:true,depthWrite:false,side:T.FrontSide,
   vertexShader:vertex,fragmentShader:fragment,
   uniforms:{...pipe.u,draft:pipe.post.U.cloudVolume},
-  defines:{STEPS:pipe.mobile?14:dust?19:pipe.realtime?25:38,MIN_STEPS:pipe.mobile?10:pipe.realtime?13:17,CENTER:dust?'vec3(0.)':'vec3(.096,.57,0.)',...(dust?{DUST:1}:{})}
+  defines:{...(!dust&&pipe.u.hearth?{BURNER:1}:{}),STEPS:pipe.mobile?14:dust?19:pipe.realtime?25:38,MIN_STEPS:pipe.mobile?10:pipe.realtime?13:17,CENTER:dust?'vec3(0.)':'vec3(.096,.57,0.)',...(dust?{DUST:1}:{})}
  });
  const mesh=new T.Mesh(geo,mat);mesh.renderOrder=dust?6:7;mesh.frustumCulled=false;
  mesh.layers.set(1);
@@ -149,7 +180,7 @@ export function fireVolumes(pipe,dust=false){
    depthTest:false,blending:T.AdditiveBlending,
    vertexShader:`
     in vec4 volume;
-    in vec2 fuel;
+    in vec4 fuel;
     out vec2 q;
     out float strength;
     void main(){
@@ -174,13 +205,15 @@ export function fireVolumes(pipe,dust=false){
  }
  let i=0;
  return {
-  put(x,y,z,size,seed,opacity){
+  put(x,y,z,size,seed,opacity,kind=0,vessel){
    if(size<.04||opacity<.01||i>=capacity)return;
-   data.setXYZW(i,x,y,z,size);fuel.setXY(i,seed,opacity);i++;
+   data.setXYZW(i,x,y,z,size);const cycles=(kind===3?19:kind===4?28:34)+Math.floor(4.63*Math.sin(seed*4.21));
+   if(vessel)kettle.setXYZ(i,...vessel);
+   fuel.setXYZW(i,seed,opacity,cycles,+!!vessel);i++;
   },
   commit(){
    geo.instanceCount=i;
-   data.needsUpdate=true;fuel.needsUpdate=true;
+   data.needsUpdate=true;fuel.needsUpdate=true;kettle.needsUpdate=true;
    i=0;
   }
  };

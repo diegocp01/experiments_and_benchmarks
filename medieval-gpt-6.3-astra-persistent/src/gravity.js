@@ -2,21 +2,40 @@ import * as T from '../vendor/three.module.min.js';
 import {shots,relative} from './score.js';
 import {random,sin,cos,clamp,mix,floor,TAU,smooth,max,min,abs,hypot} from './math.js';
 import {waterline,terrainHeight} from './terrain.js';
+import {fragment,splitStone} from './rupture.js';
 import {MeshWriter,M} from './mesh.js';
 
 // Rasterize the upper surfaces of the set once. Debris can land on roofs,
 // steps, battlements and shores without live per-fragment raycasts.
-export function contactField(world) {
- const density=5,W=401,H=321,cells=new Float32Array(W*H);
+export function contactField(world,open=false) {
+ const density=6,extentX=69,extentZ=56,W=2*extentX*density+1,H=2*extentZ*density+1,cells=new Float32Array(W*H);
+ // A roof, a projecting ledge and the ground can cover the same cell.
+ // Keep the lower surfaces for debris entering from a neighbouring bay.
+ const ledges=new Map();
+ function record(i,y){
+  if(y<=0)return;
+  const top=cells[i];
+  if(Math.abs(y-top)<.034){if(y>top)cells[i]=y;return}
+  if(y>top)cells[i]=y;
+  if(!top)return;
+  let stack=ledges.get(i);
+  if(!stack)ledges.set(i,stack=[]);
+  const lower=Math.min(y,top);
+  for(let j=0;j<stack.length;j++)if(Math.abs(lower-stack[j])<.094){
+   stack[j]=Math.max(stack[j],lower);return;
+  }
+  stack.push(lower);
+ }
  for(const geo of world.static) {
   let b=geo.boundingBox;
-  if(b.max.y<0||b.min.x>40||b.max.x< -40||b.min.z>32||b.max.z< -32)continue;
+  if(geo.userData.area==='pines and meadow'||b.max.y<0||b.min.x>extentX||b.max.x< -extentX||b.min.z>extentZ||b.max.z< -extentZ)continue;
   const p=geo.attributes.position.array,ix=geo.index.array;
   for(let j=0;j<ix.length;j+=3){
+   if(open&&geo.attributes.piece?.array[ix[j]*4+3])continue;
    const a=ix[j]*3,b=ix[j+1]*3,c=ix[j+2]*3;
    const y=p[a+1],Y=p[b+1],T=p[c+1];
    if(max(Y,y,T)<.01)continue;
-   const x=(p[a]+40)*density,z=(p[a+2]+32)*density,u=(p[b]+40)*density,v=(p[b+2]+32)*density,q=(p[c]+40)*density,h=(p[c+2]+32)*density;
+   const x=(p[a]+extentX)*density,z=(p[a+2]+extentZ)*density,u=(p[b]+extentX)*density,v=(p[b+2]+extentZ)*density,q=(p[c]+extentX)*density,h=(p[c+2]+extentZ)*density;
    const dx=u-x,dz=v-z,ex=q-x,ez=h-z,area=dx*ez-dz*ex;
    if(abs(area)<.039)continue;
    const left=max(0,Math.ceil(min(x,u,q))),right=min(W-1,max(x,u,q)),low=max(0,Math.ceil(min(z,v,h))),high=min(H-1,max(z,v,h));
@@ -24,18 +43,26 @@ export function contactField(world) {
     let A=((i-x)*ez-(k-z)*ex)/area,B=((k-z)*dx-(i-x)*dz)/area;
     if(A>=-.0001&&B>=-.0001&&A+B<=1.0001){
      const idx=i+k*W;
-     cells[idx]=max(cells[idx],y+A*(Y-y)+B*(T-y));
+     record(idx,y+A*(Y-y)+B*(T-y));
     }
    }
   }
  }
- return (x,z)=>{
-  let i=Math.round((x+40)*density),j=Math.round((z+32)*density);
-  if(i<0||i>=W||j<0||j>=H)return max(0,terrainHeight(x,z));
-  return cells[i+W*j];
+ return (x,z,ceiling=Infinity)=>{
+  let i=Math.round((x+extentX)*density),j=Math.round((z+extentZ)*density);
+  if(i<0||i>=W||j<0||j>=H){
+   const h=max(0,terrainHeight(x,z));
+   return h>ceiling?0:h;
+  }
+  const index=i+W*j;
+  if(cells[index]<=ceiling)return cells[index];
+  let floor=0;
+  const stack=ledges.get(index);
+  if(stack)for(let k=0;k<stack.length;k++)if(stack[k]<=ceiling)floor=Math.max(floor,stack[k]);
+  return floor;
  };
 }
-const rate=40,steps=rate*5;
+const rate=40,steps=rate*12;
 export function fall(field,origin,velocity,radius,spin){
  const poses=new Float32Array((steps+1)*4),contacts=[];
  let [x,y,z]=origin,[dx,dy,dz]=velocity;
@@ -55,20 +82,23 @@ export function fall(field,origin,velocity,radius,spin){
    if(field(X,Z)>y+radius){dx*=-.6;dz*=-.6;X=x;Z=z}
    ground=field(X,Z);spin*=-.79;
   }
-  if(Y<radius&&ground>y+radius+.52){
-   // In a deep overhang the highest surface may be well above the fragment.
-   // The base is still solid, or water where the fragment is over the moat.
-   ground=waterline(X,Z)<0?0:radius;
+  if(ground>y+radius+.52){
+   ground=field(X,Z,y-radius+.127);
+   if(!ground&&waterline(X,Z)>=0)ground=Math.max(radius,Math.min(y-radius,terrainHeight(X,Z)));
   }
   if(Y<ground+radius&&dy<0&&ground<y+radius+.52){
    if(dy< -2.61&&contacts.length<3)contacts.push({x:X,y:ground,z:Z,t:i*dt,wet:ground<=0,power:min(1,abs(dy)*.052)});
    if(ground<=0){
-    y=0;wet=true;end=i;put(i);break;
+    x=X;z=Z;y=0;wet=true;end=i;put(i);break;
    }
    Y=ground+radius;
-   dx*=.62;dz*=.62;dy*=-.353;spin*=-.63;
-   if(abs(dy)<.62&&hypot(dx,dz)<.48)rest++;
-  }
+   const loss=abs(dy)>1.7?.492:.318;
+   dx*=loss;dz*=loss;dy*=-.267;spin*=-.436;
+   if(abs(dy)<.48&&hypot(dx,dz)<.293){
+    dy=dx=dz=spin=0;
+    rest++;
+   }else rest=0;
+  }else rest=0;
   x=X;y=Y;z=Z;
   put(i);
   if(rest>=3){end=i;break}
@@ -82,7 +112,7 @@ export function sample(track,t,out){
  return out;
 }
 export function fractures(world){
- const field=contactField(world),r=random(87361),pieces=[],chips=[],loose=new Map();
+ const r=random(87361),shells=[],pieces=[],chips=[],loose=new Map();
  const box=new T.Box3(),pt=new T.Vector3(),size=pt.clone();
  for(const group of world.breaks){
   const {first,last}=group,geo=world.static[group.group];
@@ -101,22 +131,57 @@ export function fractures(world){
   if(support)match=support.e;
   if(!match)continue;
   if(!geo.attributes.piece)geo.setAttribute('piece',new T.BufferAttribute(new Float32Array(4*geo.attributes.position.count),4));
-  for(let i=first;i<last;i++)geo.attributes.piece.setXYZW(i,pt.x,pt.y,pt.z,pieces.length+1);
-  const angle=Math.atan2(pt.x,pt.z)+r(-.88,.88),force=r(2.11,5.623)*match.power;
+  for(let i=first;i<last;i++)geo.attributes.piece.setXYZW(i,pt.x,pt.y,pt.z,shells.length+1);
   const origin=pt.toArray();
-  const track=fall(field,origin,[force*sin(angle),r(2.74,6.718),force*cos(angle)],min(.33,size.y*.49),r(-6.9,7.1));
-  const delay=support?support.delay*.98:r(.01,.112)+.026*dist;
+  const delay=support?support.delay*.98:r(.008,.051)+.021*dist;
   const recover=support?support.recover+.248:r(5.645,6.716);
-  const body={origin,track,e:match,delay,tilt:r(),recover,height:size.y,support};
-  pieces.push(body);loose.set(group,body);
+  const shell={origin,e:match,dist,delay,recover,height:size.y,support,group};
+  shells.push(shell);loose.set(group,shell);
  }
- const data=new Float32Array(max(1,pieces.length)*8),tex=new T.DataTexture(data,2,max(1,pieces.length),T.RGBAFormat,T.FloatType);
+ const field=contactField(world,true),writer=new MeshWriter(),transforms=[];
+ // Reuse the original blocks until the instant the stress wave reaches
+ // them. A separate draw contains the broken pieces, including cut faces.
+ for(let [j,shell] of shells.entries()){
+  const {e,group,dist,delay,support}=shell;
+  const scatter=random(19113+617*j);
+  const pressure=(1-smooth(.26,4.38,dist))*e.power;
+  for(let [k,block] of group.blocks.entries()){
+   const amount=3+Math.round(pressure*2.703)+scatter.int(0,3);
+   const {cells}=splitStone(world.static[group.group],block,amount,715+131*j+23*k);
+   const radial=Math.atan2(block.centre[0],block.centre[2]);
+   const spread=Math.atan2(block.centre[0]-e.to[0],block.centre[2]-e.to[2]);
+   const azimuth=radial+.524*Math.atan2(sin(spread-radial),cos(spread-radial));
+   const speed=(1.393+2.591*pressure)*scatter(.653,1.372);
+   const lift=(support?2.316:1.407)+scatter(-.63,2.19)*pressure;
+   for(const cell of cells){
+    const {origin,volume}=cell;
+    const massSize=Math.cbrt(volume);
+    const dim=massSize*.465;
+    const push=scatter(.843,1.476)*speed;
+    const impulse=(i)=>(origin[i]-block.centre[i])*(3.451+2.7*pressure)+scatter(-.474,.474);
+    const angle=azimuth+scatter(-.266,.266);
+    const v=[push*sin(angle)+impulse(0),lift+impulse(1),push*cos(angle)+impulse(2)];
+    const track=fall(field,origin,v,dim,scatter(-2.238,2.238)/massSize);
+    const first=writer.count,begin=writer.indices.length;
+    fragment(writer,cell,block.col,scatter.int(1,1e6));
+    const id=shells.length+pieces.length+1;
+    for(let i=first;i<writer.count;i++)transforms.push(...origin,id);
+    pieces.push({origin,track,e,delay,tilt:scatter(),dim,volume,begin,end:writer.indices.length});
+   }
+  }
+ }
+ const shape=writer.geometry();
+ shape.setAttribute('piece',new T.Float32BufferAttribute(transforms,4));
+ shape.setDrawRange(0,0);
+ const height=max(1,shells.length+pieces.length);
+ const data=new Float32Array(height*8),tex=new T.DataTexture(data,2,height,T.RGBAFormat,T.FloatType);
  for(let e of shots) {
   if(e.water)continue;
   let batch=[];
-  for(let i=0;i<28;i++){
+  const number=e.land>60?Math.round(35+38*e.power):28;
+  for(let i=0;i<number;i++){
    const a=r(0,TAU),speed=r(1.96,6.834)*e.power;
-   const dim=r(.068,.33)*min(1.45,e.power)*(e.surface===M.iron?.36:e.surface===M.slate?.79:1);
+   const dim=(i<28?r(.052,.262):r(.021,.091))*min(1.45,e.power)*(e.surface===M.iron?.36:e.surface===M.slate?.79:1);
    const v=[sin(a)*speed,r(1.036,9.735)*Math.sqrt(e.power),cos(a)*speed];
    const n=e.normal,out=v[0]*n[0]+v[1]*n[1]+v[2]*n[2];
    const p=e.to.map((x,i)=>x+n[i]*(dim*.48+.063));
@@ -126,20 +191,35 @@ export function fractures(world){
   chips.push({e,batch});
  }
  let state=[0,0,0,0];
- return {tex,pieces,chips,update(t,collide){
-  for(let i=0;i<pieces.length;i++){
-   const {e,origin,track,delay,tilt,recover,height,support}=pieces[i];
-   const d=relative(t,e.land)-delay;
-   sample(track,d,state);
+ return {tex,pieces,chips,shells,shape,update(t,collide){
+  for(let i=0;i<shells.length;i++){
+   const {e,delay,recover,height,support}=shells[i];
+   const age=relative(t,e.land)-delay;
    const begin=recover-(support?.24:.913);
-   const reset=d>begin;
-   const scale=reset?smooth(begin,recover,d):1-smooth(track.wet?track.duration-.145:3.9,track.wet?track.duration:4.607,d);
+   const scale=age<0?1:smooth(begin,recover,age);
    const k=i*8;
-   for(let c=0;c<3;c++)data[k+c]=reset?0:state[c]-origin[c];
-   if(reset)data[k+1]=-.5*height*(1-scale);
-   data[k+3]=reset?0:state[3];data[k+4]=scale;data[k+5]=tilt;
-   if(d>0&&d<6)collide(track,d,.418);
+   data[k+1]=-.5*height*(1-scale);data[k+4]=scale;
   }
+  let first=Infinity,last=0;
+  for(let i=0;i<pieces.length;i++){
+   const {e,origin,track,delay,tilt,dim,begin,end}=pieces[i];
+   const d=relative(t,e.land)-delay;
+   const k=(shells.length+i)*8;
+   const stop=track.wet?track.duration:max(4.386,track.duration+.852);
+   if(d<0||d>stop+1.13){
+    data.fill(0,k,k+8);
+    continue;
+   }
+   if(dim>.083)collide(track,d,dim*1.331);
+   if(d>stop){data.fill(0,k,k+8);continue}
+   first=min(first,begin);last=max(last,end);
+   sample(track,d,state);
+   const scale=1-smooth(stop-(track.wet?.037:.694),stop,d);
+   for(let c=0;c<3;c++)data[k+c]=state[c]-origin[c];
+   data[k+3]=state[3];data[k+4]=scale;data[k+5]=tilt;
+   data[k+6]=(1-smooth(.021,.82,d))*e.power;
+  }
+  shape.setDrawRange(last?first:0,last?last-first:0);
   tex.needsUpdate=true;
  }};
 }
@@ -148,8 +228,7 @@ export function fractures(world){
 // the intact structure, including in the mirror and moving shadow map.
 export function rubble(pipe) {
  const writer=new MeshWriter();
- // The loose splinters have fractured facets. Large intact coping
- // stones continue to use the exact masonry that was on the wall.
+ // Smaller chips have a much simpler silhouette than the cut blocks.
  const top=[-.261,.619,.184],bottom=[.258,-.58,-.129];
  const rim=[[.91,-.11,-.497],[.414,.179,.713],[-.523,-.201,.586],[-.836,.191,.015],[-.571,-.15,-.692],[.297,.136,-.471]];
  for(let j=0;j<rim.length;j++){
@@ -160,7 +239,7 @@ export function rubble(pipe) {
  const base=writer.geometry(),geo=new T.InstancedBufferGeometry();
  geo.index=base.index;
  for(let k in base.attributes)geo.setAttribute(k,base.attributes[k]);
- const capacity=464;
+ const capacity=764;
  const center=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
  const spin=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
  geo.setAttribute('offset',center);geo.setAttribute('spin',spin);
@@ -174,12 +253,13 @@ export function rubble(pipe) {
   let index=0;
   for(const {e,batch} of active.chips){
    const d=relative(t,e.land);
-   if(d<0||d>5.74)continue;
+   if(d<0||d>14)continue;
    for(const {track,dim,seed,tilt,length} of batch){
     if(dim>.134)collide(track,d,dim);
-    if(d>=length||(track.wet&&d>track.duration)||index>=capacity)continue;
+    const stop=track.wet?track.duration:max(length,track.duration+.823);
+    if(d>=stop||index>=capacity)continue;
     sample(track,d,state);
-    let size=dim*(1-smooth(length-.68,length,d));
+    let size=dim*(track.wet?1:1-smooth(stop-.68,stop,d));
     if(track.wet)size*=1-smooth(track.duration-.059,track.duration,d);
     center.setXYZW(index,state[0],state[1],state[2],size);
     spin.setXYZW(index,state[3],tilt,e.surface===M.slate?-seed:seed,sin(17.93*tilt));

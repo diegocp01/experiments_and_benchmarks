@@ -2,6 +2,7 @@
 // stones along the parapet. A sparse index keeps startup cost low. The bins
 // only select candidates. Contacts use the actual curve, not line segments.
 import * as T from '../vendor/three.module.min.js';
+import {muzzleAt} from './battery.js';
 import {M} from './mesh.js';
 import {arc,shots,targets} from './score.js';
 import {floor,min,max,mod,loop} from './math.js';
@@ -35,8 +36,9 @@ export function resolveSurfaces(world) {
   shot.launch=mod(shot.land-shot.flight,loop);
   shot.surface=shot.water?M.water:M.stone;
   shot.normal=[0,1,0];
+  const station=world.carts[shot.from];
+  const source=shot.source=station.mortar?muzzleAt(station,shot):world.flyers[shot.from];
   if(shot.water)continue;
-  const source=world.flyers[shot.from];
   start.fromArray(source);
   const lift=4.905*shot.flight**2;
   delta.fromArray(shot.to).sub(start);delta.y+=lift;

@@ -1,13 +1,23 @@
+import {mantle,hood,kerchief} from './tailor.js';
+import {tabard} from './harness.js';
+import {royalSleeve,clasp,agraffe} from './regalia.js';
+import {forearm} from './hands.js';
+import {folds,workSleeve} from './textiles.js';
 import {M,C} from './mesh.js';
-import {PI,TAU,sin,cos,abs,min,max,tint,unit,cross,sub,add,mul,lerp3,hash} from './math.js';
+import {PI,TAU,sin,cos,abs,min,max,tint,unit,cross,sub,add,mul,lerp3,hash,mix,smooth,clamp} from './math.js';
 
 const white=0xffffff;
 // Tailored bands follow an elliptical cross-section. Rows specify height, radii,
 // front offset, fold depth and a small rotation of the fabric around the body.
-export function drape(g,rows,col,mat,n=18,folds=7) {
+export function drape(g,rows,col,mat,n=18,foldCount=7) {
+ if(g.detail&&(mat===M.cloth||mat===M.brocade)&&rows.length>3&&rows.at(-1)[0]-rows[0][0]>.111){
+  g.detail(()=>folds(g,rows,col,mat,n,foldCount),()=>cut(g,rows,col,mat,n,foldCount));
+ }else cut(g,rows,col,mat,n,foldCount);
+}
+function cut(g,rows,col,mat,n,folds){
  const p=(i,j)=>{
   let [y,r,d,z=0,k=0,shift=0]=rows[j];
-  const a=i/n*TAU;
+  const a=i/n*TAU+(mat===M.skin?PI:0);
   const bulge=1+k*(.71*sin(a*folds+shift)+.32*cos((folds-2)*a+shift*.44));
   return [r*sin(a)*bulge,y+k*.038*cos(a*3),z+d*cos(a)*bulge];
  };
@@ -16,7 +26,8 @@ export function drape(g,rows,col,mat,n=18,folds=7) {
   const l=p(i-1,j),r=p(i+1,j);
   const dr=sub(r,l),dh=sub(p(i,min(j+1,rows.length-1)),p(i,max(j-1,0)));
   const normal=unit(cross(dr,dh));
-  let idx=g.vertex(p(i,j),normal,[i/n*1.34,rows[j][0]],col,mat);
+  const circumference=mat===M.mail||mat===M.skin?PI*(rows[Math.floor(rows.length/2)][1]+rows[Math.floor(rows.length/2)][2]):1.34;
+  let idx=g.vertex(p(i,j),normal,[i/n*circumference,rows[j][0]],col,mat);
   if(i<n&&j<rows.length-1){
    let top=idx+n+1;
    g.indices.push(idx,idx+1,top+1,idx,top+1,top);
@@ -61,43 +72,7 @@ function wisp(g,points,side,outward,col,width=.003){
  }
  });
 }
-export function coif(g,role){
- g.mark(2);
- // Folded linen ties under a gathered kerchief.
- drape(g,[[.172,.127,.139,-.025,.045],[.197,.139,.148,-.02,.081],[.244,.135,.14,-.019,.083,.17],[.284,.101,.123,-.024,.131,.272],[.312,.041,.049,-.047,.121,.332],[.314,.001,.001,-.047,0]],0xe4d8bd,M.cloth,26,8);
- drape(g,[[.173,.131,.147,-.021,.021],[.184,.134,.148,-.019,.026],[.195,.141,.153,-.016,.061],[.202,.134,.146,-.018,.067]],0xf0e2cc,M.cloth,24,6);
- for(let s of [-1,1]){
-  let tie=[[s*.115,.191,.044],[s*.13,.144,.025],[s*.133,.091,-.005],[s*.127,.053,-.027],[s*.108,-.007,-.051],[s*.127,-.066,-.063]];
-  for(let i=0;i<5;i++){
-   let a=tie[i],b=tie[i+1];
-   let fold=j=>[s*.005,0,.043+.012*sin(j*2.3)];
-   g.quad(a,add(a,fold(i)),add(b,fold(i+1)),b,0xe2d7bf,M.cloth);
-  }
- }
- if(role==='cook'){
-  drape(g,[[.193,.141,.145,-.019,.066],[.212,.153,.159,-.013,.13],[.253,.159,.163,-.007,.128,.134],[.287,.143,.146,-.01,.112,.224],[.326,.096,.121,-.022,.12,.357],[.349,.032,.04,-.039,.08,.442],[.349,.001,.001,-.04,0]],0xeaddc2,M.cloth,32,11);
- }
-}
-export function holdCup(g,metal){
- const mat=metal?M.iron:M.skin,col=metal?0x8f8072:0xfde9d4;
- g.mark(14,metal?6:1);
- // The palm is beside the stem. Four articulated fingers curl around the
- // outside of the footed cup, with the thumb crossing on the near side.
- g.ball(.043,-.008,-.019,.029,.047,.046,col,mat,10,6);
- g.ball(.028,-.014,-.042,.031,.031,.031,col,mat,8,6);
- for(let j=0;j<4;j++){
-  const y=.022-.0191*j,k=j===0?.007:0;
-  const curve=[[.052,y,.003],[.035,y,.032+k],[-.002,y-.001,.039+k],[-.024,y+.001,.019+k],[-.028,y+.003,.004]];
-  for(let i=1;i<curve.length;i++){
-   const r=.0116-.0007*i-.00053*j;
-   g.rod(curve[i-1],curve[i],r,col,mat,7,r-.0006);
-   g.ball(...curve[i],r,r,r,col,mat,7,4);
-  }
- }
- g.rod([.045,.018,-.014],[.016,.029,-.035],.017,col,mat,7,.014);
- g.rod([.016,.029,-.035],[-.018,.031,-.031],.015,col,mat,7,.012);
- g.ball(-.018,.031,-.031,.013,.012,.012,col,mat,7,4);
-}
+export {kerchief as coif} from './tailor.js';
 export function hairDetail(g,role,beard) {
  const king=role==='king',long=king||role==='minstrel'||role==='noble';
  g.mark(2,2);
@@ -172,40 +147,21 @@ export function armour(g,actor) {
  const enemy=actor.role==='raider', quilted=actor.outfit===2;
  // Overlapping spaulders, padded collar, surcoat and leather belt.
  g.mark(1,6);
- drape(g,[[.035,.169,.137],[.123,.176,.141],[.194,.197,.162],[.299,.217,.173],[.371,.212,.152],[.453,.169,.134],[.48,.139,.12]],white,quilted?M.mail:M.iron,16);
- for(let j=0;j<3;j++){
-  let y=.401+j*.039;
-  let w=.212-j*.032;
-  drape(g,[[y-.026,w,.159-j*.018],[y-.022,w+.002,.165-j*.018],[y+.022,w-.022,.145-j*.019]],0xc3c1bc,M.iron,26);
- }
+ drape(g,[[.035,.169,.137],[.123,.176,.141],[.194,.197,.162],[.299,.217,.173],[.361,.209,.154],[.408,.177,.137],[.45,.123,.097],[.47,.096,.081]],white,quilted?M.mail:M.iron,16);
+ // Tucked inside the aventail, the padded collar fills the space below
+ // the jaw without projecting past the links when the helmet turns.
+ drape(g,[[.363,.179,.128],[.396,.152,.116],[.439,.124,.104],[.48,.097,.092]],0x473829,M.leather,24);
  g.mark(1,3);
  drape(g,[[-.348,.257,.204,0,.113],[-.292,.246,.197,0,.084],[-.181,.233,.171,0,.07],[-.064,.204,.162,0,.078],[.049,.173,.137,0,.03]],white,M.cloth,18,9);
- let ys=[.091,.156,.239,.336,.42];
- for(let j=0;j<4;j++) {
-  const p=(u,i)=>[u*.103,ys[i],[.149,.161,.181,.179,.162][i]+.003*(j%2)];
-  g.quad(p(-1,j),p(1,j),p(1,j+1),p(-1,j+1),0xffffff,M.cloth);
- }
- if(actor.outfit===1) {
-  g.mark(1);
-  for(let side of [-1,1]){
-   g.rod([side*.119,.423,.117],[side*.055,.279,.201],.017,C.brass,M.gold,6);
-   g.rod([side*.055,.279,.201],[0,.223,.206],.015,C.brass,M.gold,6);
-  }
-  g.ball(0,.216,.211,.032,.041,.015,C.gold,M.gold,9,6);
- }
- g.mark(1,4);
- g.box(0,.285,.184,.027,.149,.018,0xf1dbb7,M.gold);
- g.box(0,.308,.185,.109,.027,.021,0xf0d7ad,M.gold);
- for(let s of [-1,1]){
-  g.mark(1);
-  g.rod([s*.084,.414,.141],[s*.187,.392,.101],.016,C.dark,M.oak,6);
-  g.ball(s*.131,.41,.131,.024,.024,.017,C.brass,M.gold,7,5);
- }
+ tabard(g,actor);
  g.mark(1);
- drape(g,[[.014,.196,.174],[.018,.199,.181],[.078,.191,.178],[.083,.18,.178]],0x442b20,M.oak,24);
- g.box(-.132,.002,.133,.111,.118,.067,0x6c452d,M.oak);
- g.box(-.132,.034,.177,.124,.073,.025,0x785232,M.oak);
- g.box(0,.051,.195,.071,.037,.025,C.brass,M.gold);
+ drape(g,[[.014,.196,.174],[.018,.199,.181],[.078,.191,.178],[.083,.18,.178]],0x442b20,M.leather,24);
+ g.bevel(-.132,.002,.133,.111,.118,.067,0x654132,M.leather,.015);
+ g.bevel(-.132,.034,.177,.124,.073,.025,0x795332,M.leather,.011);
+ g.ball(-.129,.013,.193,.0074,.007,.0041,0xbe925b,M.gold,8,4);
+ g.bevel(0,.051,.189,.071,.037,.019,C.brass,M.gold,.005);
+ g.bevel(0,.051,.198,.052,.023,.005,0x503221,M.leather,.002);
+ g.rod([-.026,.051,.2],[.014,.051,.201],.0029,C.brass,M.gold,5);
 }
 export function garb(g,actor,robe,gown,sitting) {
  const {role}=actor;
@@ -222,18 +178,13 @@ export function garb(g,actor,robe,gown,sitting) {
  g.mark(1,3);
  drape(g,[[-.036,.193,.144,0,.08],[.092,.171,.134,0,.076],[.161,.184,.122,0,.036],[.309,.214,.151,0,.063],[.379,.208,.152,0,.054],[.458,.16,.109,0,.059],[.478,.116,.105,0,.04]],white,fabric,26);
  g.mark(1);
- g.cyl(0,.098,0,.183,.174,.049,C.dark,M.oak,12);
- g.box(.011,.098,.173,.074,.048,.023,C.brass,M.gold);
- for(let j=0;j<5;j++)g.ball(0,.183+j*.047,.139+.022*sin(.36*j),.013,.012,.014,C.brass,M.gold,5,3);
+ g.cyl(0,.098,0,.183,.174,.049,C.dark,M.leather,26);
+ if(role!=='smith')g.bevel(.011,.098,.173,.074,.048,.023,C.brass,M.gold,.003,.146);
+ if(role!=='smith'&&role!=='monk')for(let j=0;j<5;j++)g.ball(0,.183+j*.047,.139+.022*sin(.36*j),.013,.012,.014,C.brass,M.gold,5,3);
  if(king){
   for(let s of [-1,1]){
    g.beam([s*.101,.39,.141],[s*.067,.134,.119],.034,.028,C.brass,M.gold);
-   g.ball(s*.118,.392,.169,.042,.041,.022,C.gold,M.gold,12,7);
-   g.ball(s*.118,.392,.186,.025,.025,.017,0x2c8081,M.gold,11,8);
-   for(let j=0;j<12;j++){
-    let a=TAU*j/12;
-    g.ball(s*.118+.034*sin(a),.392+.034*cos(a),.185,.0052,.006,.0035,0xffecd0,M.plain,5,3);
-   }
+   clasp(g,s);
    for(let j=0;j<=7;j++){
     let f=j/7;
     g.ball(s*(.07+.031*f),.151+.212*f,.14+f*.02,.005,.007,.005,C.linen,M.gold,5,3);
@@ -241,126 +192,160 @@ export function garb(g,actor,robe,gown,sitting) {
   }
  }
 }
-// A sloping band of ermine around the king's shoulders, with individually
-// tapered dark tail markings, a cut pile edge and gold clasp chain.
-export function mantle(g) {
- g.mark(1);
- const p=(a,v)=>{
-  const edge=.008*sin(a*7)+.005*cos(a*11);
-  let x=sin(a)*(.137+v*.156+edge);
-  let z=cos(a)*(.123+v*.076+edge);
-  let y=.511+.024*sin(PI*v)-v*(.091+.037*cos(a))+.011*cos(a*2);
-  return [x,y,z];
- };
- let n=52;
- for(let i=0;i<n;i++){
-  const a=TAU*i/n,b=TAU*(i+1)/n;
-  const tint0=tint(0xf4efda,.931+.069*hash(i,71));
-  for(let j=0;j<5;j++){
-   g.quad(p(a,j*.2),p(b,j*.2),p(b,(j+1)*.2),p(a,(j+1)*.2),tint0,M.fur);
-  }
-  const l=p(a,1),h=p(b,1);
-  g.quad(h,l,add(l,[0,-.009,0]),add(h,[0,-.009,0]),0xd8c9b2,M.fur);
-  if(i%2===0){
-   const k=i%4?.714:.274;
-   const p0=p(a-.038,k),p1=p(a+.038,k),p2=p(a+.017,k+.194);
-   const d=mul([sin(a),.81,cos(a)],.005);
-   g.tri(add(p1,d),add(p0,d),add(p2,d),0x483529,M.fur);
-  }
-  for(let j=0;j<3;j++){
-   let q=a+(b-a)*hash(i,j,179);
-   const side=[cos(q),0,-sin(q)],out=[sin(q),.3,cos(q)];
-   const line=[.61,.78,.912,1,1.044+hash(i,j)*.038].map((v,k)=>{
-    let point=p(q+.027*sin(k+7*j+i),v);
-    return add(point,mul(out,.0033+.0041*hash(k,i,j)));
-   });
-   wisp(g,line,side,unit(out),tint(0xf4ecd1,.811+.177*hash(i,j,52)),.002+.0029*hash(i,j,11));
-  }
- }
- for(let j=0;j<=22;j++){
-  let t=j/11-1;
-  const y=.33+t*t*.059,z=.181-.012*t*t;
-  g.ball(.119*t,y,z,.0078,.0071,.0079,j%2?C.gold:0xebdeba,j%2?M.gold:M.plain,7,4);
- }
- g.ball(0,.31,.184,.026,.036,.013,C.gold,M.gold,12,8);
- g.ball(0,.31,.193,.016,.026,.011,0x255560,M.gold,10,6);
-}
-export function glove(g,bone,isMetal,pointing=false){
- const side=bone===5?-1:1;
- const m=isMetal?M.iron:M.skin;
- g.mark(bone,isMetal?6:1);
- const tone=isMetal?0x918578:0xffecdd;
- g.ball(0,-.306,0,.033,.057,.049,tone,m,10,7);
- g.ball(.011*side,-.304,.026,.022,.041,.028,tone,m,8,5);
- for(let i=0;i<4;i++){
-  const z=i*.022-.032,flex=pointing&&i===3?.048:pointing?.98:.569+.084*i;
-  const length=[.061,.076,.082,.078][i];
-  const end=[side*.006,-.338+.004*Math.abs(i-2),z];
-  for(let j=0;j<3;j++){
-   const a=flex*(.17+j*.826)+.024;
-   const l=length*[.484,.291,.225][j];
-   const next=[end[0]-.896*side*sin(a)*l,end[1]-cos(a)*l,end[2]+(i-1.5)*.057*l];
-   const r=.0117-.0011*j-.0013*(i===0);
-   g.rod(end,next,r,tone,m,7,r-.0006);
-   g.ball(...next,r,r,r-.0004,tone,m,7,4);
-   if(j===2&&!isMetal)g.ball(next[0]+.007*side*cos(a),next[1]-.007*sin(a),next[2],.0038,.0062,.0057,0xffe4ce,m,6,4);
-   end.splice(0,3,...next);
-  }
- }
- g.rod([.006*side,-.283,.03],[-.019*side,-.316,.054],.019,tone,m,7,.014);
- g.rod([-.019*side,-.315,.054],[-.032*side,-.342,.048],.014,tone,m,7,.012);
- g.ball(-.032*side,-.342,.048,.012,.013,.012,tone,m,6,4);
-}
+export {glove,grip} from './hands.js';
 export function sleeves(g,actor,i) {
+ if(actor.style==='roll'){workSleeve(g,i,true);return}
+ const courier=actor.role==='runner'&&actor.lamp;
+ if(actor.style==='tend'||courier){
+  // A single cut of linen spans both bones. The leather binding keeps
+  // it out of the way of the raised lamp and loose straw.
+  g.mark(5+i);
+  folds(g,[[-.281,.034,.032],[-.273,.041,.04],[-.243,.043,.043],[-.211,.05,.046],
+    [-.173,.056,.06,0,.043],[-.148,.068,.063,0,.046],[-.122,.062,.061,0,.037],
+    [-.101,.071,.068,0,.074],[-.074,.074,.073,0,.045],[-.045,.071,.068,0,.061],
+    [-.026,.075,.072,0,.037],[.001,.078,.076,0,.049],[.052,.074,.071,0,.055],
+    [.079,.08,.077,0,.054],[.134,.082,.081,0,.034],[.179,.087,.086,0,.041],
+    [.257,.088,.089,0,.044],[.299,.084,.086,0,.063],[.328,.079,.083,0,.046],
+    [.354,.068,.064,0,.022],[.374,.043,.04],[.385,.021,.019],[.388,.002,.002]],courier?0x882d1c:0x938a71,M.jerkin,35,8);
+  drape(g,[[-.269,.037,.042],[-.266,.046,.048],[-.257,.048,.048],[-.221,.052,.051],
+   [-.193,.057,.054],[-.184,.061,.058],[-.178,.057,.055]],0x553725,M.leather,33);
+  for(const [h,r] of [[-.257,.05],[-.192,.058]]){
+   drape(g,[[h-.004,r-.002,r-.002],[h-.003,r,r],[h+.003,r,r],[h+.004,r-.002,r-.002]],0x956748,M.leather,26);
+   g.ball(i?-r:r,h,0,.0038,.0053,.0053,C.brass,M.gold,10,6);
+  }
+  return;
+ }
  const king=actor.role==='king',smith=actor.role==='smith',rich=king||actor.role==='noble'||actor.role==='bishop';
  const s=i?1:-1;
- const tone=actor.role==='prisoner'?0xcfc2a7:white;
+ const tone=actor.role==='prisoner'?0xcfc2a7:smith?0xebd7c0:white;
  g.mark(3+i,3);
- const puff=rich?.108:actor.role==='villager'?.081:.093;
- drape(g,[[-.322,.072,.069,0,.086],[-.286,.078,.074,0,.11],[-.259,.09,.092,.002,.087],[-.236,.08,.077,0,.131],[-.171,.088,.084,0,.096,.285],[-.11,.089,.092,.004,.091],[-.04,puff-.007,puff,0,.111],[.013,puff,puff,0,.083],[.058,puff*.781,puff*.717,.001,.058],[.089,.047,.058,.007,.123],[.097,.009,.012,0,.131]],tone,rich?M.brocade:M.cloth,20,6);
+ const servant=actor.role==='maid'||actor.role==='cook';
+ const puff=rich?.108:servant?.087:actor.role==='villager'?.081:smith?.101:.093;
+ drape(g,[[-.322,.072,.069,0,.086],[-.286,.078,.074,0,.11],[-.259,.09,.092,.002,.087],[-.236,.08,.077,0,.131],[-.171,.088,.084,0,.096,.285],[-.11,.089,.092,.004,.091],[-.04,puff-.007,puff,0,.111],[.013,puff,puff,0,.083],[.051,puff*.849,puff*.823,.001,.058],[.071,.053,.055,.004,.061],[.08,.042,.041,.003,.036],[.087,.027,.027,.002,.027],[.091,.014,.014,0,.019],[.092,.0005,.0005,0,.007]],tone,rich?M.brocade:M.cloth,20,6);
  if(rich) {
   g.mark(3+i);
-  for(let y of [-.151,-.13])g.cyl(0,y,0,.097,.101,.008,C.brass,M.gold,12,false);
-  for(let d of [-1,1])g.rod([s*.039,.079,.021*d],[s*.127,-.029,.043*d],.008,C.gold,M.gold,5);
-  g.ball(s*.136,-.024,0,.011,.026,.027,C.gold,M.gold,7,4);
-  g.ball(s*.147,-.024,0,.008,.014,.014,0x841424,M.glass,6,4);
+  agraffe(g,s);
  }
- g.mark(5+i,smith?1:3);
- drape(g,[[-.264,.044,.046,0,.036],[-.187,.051,.056,0,.064],[-.112,.073,.071,0,.091],[-.053,.082,.076,.001,.079],[.003,.074,.067,0,.061],[.053,.048,.049,0,.064],[.064,.021,.017,0,.064]],tone,smith?M.skin:rich?M.brocade:M.cloth,16);
- g.mark(5+i,3);
  if(smith){
-  for(let j=0;j<3;j++)g.cyl(0,.023-j*.036,0,.084+j*.003,.086+j*.003,.044,0xf6dfcd,M.cloth,11);
-  g.mark(5+i);g.cyl(0,-.193,0,.056,.07,.089,0x623d26,M.oak,10);
-  for(let h of [-.225,-.163])g.cyl(0,h,0,.061,.065,.012,C.dark,M.oak,10);
+  forearm(g,i);
+  // A pair of rolled linen folds with a narrow, grime-darkened edge.
+  g.mark(5+i);
+  drape(g,[[-.066,.073,.071,0,.04],[-.062,.082,.078,0,.065],[-.051,.092,.081,.004,.091],[-.038,.09,.086,.004,.094],[-.026,.08,.08,0,.108],[-.019,.089,.087,0,.126],[-.004,.091,.088,0,.135],[.009,.091,.083,0,.081],[.019,.083,.078,0,.049],[.037,.06,.061,0,.063]],0xb8a28a,M.cloth,29,8);
+  drape(g,[[-.065,.079,.076,0,.043],[-.059,.084,.081,0,.061]],0x796454,M.cloth,28);
+  // Oiled wrist bindings with folded seams and individual lacing holes.
+  const core=0x53321f;
+  drape(g,[[-.246,.036,.039],[-.24,.041,.045],[-.236,.042,.046],[-.23,.041,.045],[-.199,.049,.051],[-.174,.055,.056],[-.169,.057,.059],[-.163,.055,.057],[-.16,.052,.053]],core,M.leather,22,6);
+  for(let y of [-.236,-.171]){
+   const r=.043+.209*(y+.236);
+   drape(g,[[y-.0024,r,r+.003],[y+.0024,r,r+.003]],0x996846,M.leather,24);
+  }
+  for(let j=0;j<5;j++){
+   const y=-.229+j*.012,z=.0435+.186*(y+.229);
+   for(let side of [-1,1]){
+    g.ball(.009*side,y,z,.004,.004,.003,C.brass,M.iron,8,4);
+    if(j<4)g.rod([.009*side,y,z+.002],[-.009*side,y+.012,z+.0037],.0018,0xa1754c,M.leather,5);
+   }
+  }
  }else{
+  g.mark(5+i,3);
+  drape(g,[[-.264,.044,.046,0,.036],[-.187,.051,.056,0,.064],[-.112,.073,.071,0,.091],[-.053,.082,.076,.001,.079],[.003,.074,.067,0,.061],[.053,.048,.049,0,.064],[.064,.021,.017,0,.064]],tone,rich?M.brocade:M.cloth,16);
+  if(king){royalSleeve(g,i);return}
+  if(rich){
+   // Linen gathered around the wrist overlaps the lining of the
+   // brocade sleeve, closing the gap when a rolled message is raised.
+   g.mark(5+i);
+   drape(g,[[-.298,.033,.034],[-.293,.038,.041,0,.082],[-.288,.036,.039,0,.093],
+    [-.277,.043,.045,0,.109],[-.267,.039,.043,0,.092],[-.252,.049,.049,0,.062],
+    [-.229,.04,.042]],0xd7b996,M.cloth,24,9);
+   g.cyl(0,-.24,0,.051,.058,.012,0x402719,M.leather,22);
+   g.mark(5+i,4);
+   drape(g,[[-.261,.046,.051],[-.257,.059,.06,0,.031],[-.25,.058,.061],
+    [-.244,.053,.057],[-.234,.058,.061],[-.201,.064,.066],[-.19,.061,.064],
+    [-.18,.068,.071],[-.174,.064,.067],[-.171,.052,.051]],0xe0bc88,M.brocade,26,4);
+   g.mark(5+i);
+   for(const [h,rad] of [[-.251,.059],[-.243,.056],[-.188,.066],[-.179,.068]])
+    g.cyl(0,h,0,rad+.003,rad+.003,.004,0xbd8a53,M.gold,21,false);
+   return;
+  }
+  if(actor.role==='prisoner'||actor.role==='groom'||actor.role==='villager'||actor.role==='monk'||servant){
+   drape(g,[[-.276,.037,.04],[-.27,.044,.047,0,.066],[-.262,.048,.052,0,.108],[-.256,.046,.049,0,.089],[-.237,.052,.054,0,.113],[-.207,.055,.057,0,.095],[-.2,.06,.067,0,.062],[-.197,.061,.064,0,.093],[-.19,.058,.062,0,.116],[-.18,.057,.056,0,.108]],0xb6a180,M.cloth,28,7);
+   g.mark(5+i);
+   for(let y of [-.261,-.199]){
+    let w=y<-.2?.049:.063;
+    drape(g,[[y-.0034,w,w+.003,0,.076],[y,w+.0009,w+.003,0,.097],[y+.003,w,w+.003,0,.081]],0x7c553c,M.cloth,28);
+   }
+   return;
+  }
   g.mark(5+i,4);
   g.cyl(0,-.216,0,.067,.066,.075,rich?0xf8dfad:0xc5a98b,M.cloth,12);
   for(let h of [-.249,-.185])g.cyl(0,h,0,.069,.068,.012,0xc49f64,rich?M.gold:M.cloth,12);
-  if(king)for(let k=0;k<10;k++){
-   let a=TAU*k/10;
-   g.mark(5+i);g.ball(.066*sin(a),-.218,.066*cos(a),.01,.017,.01,k%2?C.gold:C.red,M.gold,6,4);
-  }
  }
 }
 export function apron(g,smith) {
- const leather=smith?0x6c3925:0xebdbbf;
- const n=12;
- const bounds=[[-.475,.209,.209],[-.366,.208,.201],[-.174,.188,.184],[.083,.159,.154],[.181,.129,.148],[.329,.126,.178],[.381,.118,.166]];
- const panel=(i,j)=>{
-  let [y,w,d]=bounds[j],u=2*i/n-1;
-  return [u*w,y+.012*cos(6*u),d+.023+.009*sin(u*11+.7*j)-u*u*.049];
+ const colour=smith?0x774832:0xdcc7a1,mat=smith?M.leather:M.cloth;
+ const at=(u,v,off=0)=>{
+  const y=mix(smith?-.507:-.568,smith?.386:.286,v);
+  const top=smooth(.079,.244,y),hem=1.-smooth(-.411,.082,y);
+  const wide=.178+.082*hem-.047*top;
+  const depth=.173+.061*hem+.022*smooth(.134,.353,y)+(smith?0:.034*hem+.018*smooth(.11,.223,y));
+  const wave=sin(7.991*u+7.44*y)+.453*sin(12.813*u-5.77*y+.427*sin(4.*u));
+  const basin=.031*smooth(-.106,.054,y)*(1.-smooth(.084,.125,y));
+  const gather=.0041*sin(91*y+2.31*wave)*smooth(.065,.121,y)*(1.-smooth(.157,.34,y));
+  const height=y+.017*(1.-v)*sin(u*2.35)+.024*u*u*(1.-v)+.0051*cos(5*u+3.27*v)+.0093*top*abs(u);
+  const X=wide*sin(u*1.074)+.012*hem*wave+.006*(1-top);
+  return [X,height,depth+(.007+.012*hem)*wave+gather-basin+.027*hem+off+(.042+.055*hem)*(cos(u*1.451)-1.)];
  };
  g.mark(1);
- for(let j=0;j<bounds.length-1;j++)for(let i=0;i<n;i++){
-  const hem=i===0||i===n-1;
-  g.quad(panel(i,j),panel(i+1,j),panel(i+1,j+1),panel(i,j+1),hem?tint(leather,.77):leather,M.cloth);
+ const n=smith?40:30,m=smith?41:34;
+ for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+  const u=i*2/n-1,v=j/m,p=at(u,v);
+  const N=unit(cross(sub(at(u+.003,v),at(u-.003,v)),sub(at(u,v+.002),at(u,v-.002))));
+  const wear=.896+.131*hash(i,j,713)+.113*sin(u*4.+3.17*v)*cos(v*21.115+u)+.104*smooth(.88,1.,abs(u))-.216*smooth(.24,.01,v);
+  const k=g.vertex(p,N,[u*.214,p[1]],tint(colour,wear),mat);
+  if(i&&j)g.indices.push(k-n-2,k-n-1,k,k-n-2,k,k-1);
  }
+ const edge=smith?0x4c2919:0xa08c72;
+ const thread=smith?0xbb9768:0xe9d4ad;
+ const seam=(P,Q,count)=>{
+  for(let j=0;j<count;j++){
+   const a=j/count,b=(j+1)/count;
+   if(j%2===0)g.rod(P(a),P((j+2)/count),.0034,edge,mat,6);
+   if(hash(j,813)>.053)g.rod(Q(a),Q(b-.0038),.00104,thread,mat,4);
+  }
+ };
+ for(let f of [0,1])seam(t=>at(t*2-1,f,.001),t=>at(t*1.947-.973,f?.99:.012,.0027),f?28:48);
  for(let s of [-1,1]){
-  g.beam([s*.104,.363,.166],[s*.088,.49,.073],.033,.019,leather,M.cloth);
-  g.ball(s*.103,.339,.171,.014,.014,.011,C.brass,M.gold,6,4);
+  seam(t=>at(s,t,.0017),t=>at(s*.948,t,.0027),84);
+  // Separate narrow straps follow the shape of the shoulder.
+  let base=at(s*.791,.973,.002);
+  let list=smith?[base,[s*.105,.412,.143],[s*.115,.449,.113],[s*.112,.481,.069],
+    [s*.107,.495,.024],[s*.105,.493,-.029],[s*.109,.478,-.083],[s*.156,.361,-.141],[s*.166,.107,-.09]]:
+    [base,[s*.099,.321,.165],[s*.109,.362,.134],[s*.116,.391,.115],[s*.133,.442,.091]];
+  for(let i=1;i<list.length;i++)g.beam(list[i-1],list[i],.031,.009,colour,mat);
+  g.ball(...at(s*.811,.963,.009),.008,.008,.006,smith?C.brass:0x8d7152,M.iron,10,7);
+  g.ball(...at(s*.811,.963,.014),.005,.005,.002,C.brass,M.gold,10,7);
  }
- g.cyl(0,.091,0,.206,.204,.041,smith?0x482919:0xc3aa8e,M.oak,15);
- if(smith)g.box(.096,.1,.183,.053,.044,.011,C.brass,M.gold);
+ if(smith){
+  // Edge-stitched hanging pocket, buckled waist tape and a tie at the chest.
+  const patch=(u,v)=>at(.061+.736*u,.298+.239*v,.004+.009*v+.009*sin(PI*u)*sin(PI*v));
+  for(let j=0;j<=11;j++)for(let i=0;i<=10;i++){
+   const u=i/10,v=j/11,p=patch(u,v);
+   const k=g.vertex(p,unit(cross(sub(patch(u+.01,v),p),sub(patch(u,v+.01),p))),[u*.16,v*.211],0x633824,mat);
+   if(i&&j)g.indices.push(k-12,k-11,k,k-12,k,k-1);
+  }
+  for(let h of [0,1]){
+   seam(t=>patch(h,t),t=>patch(h?.947:.044,t),18);
+   g.ball(...patch(h,.947),.007,.007,.005,C.brass,M.gold,9,5);
+  }
+  seam(t=>patch(t,1),t=>patch(t,.96),16);
+  drape(g,[[.061,.202,.176],[.066,.208,.183],[.1,.207,.184],[.107,.203,.179]],0x472a1d,M.leather,32);
+  for(let s of [-1,1]){
+   g.bevel(-.031+s*.032,.087,.191,.008,.05,.009,0xaf7c47,M.gold,.002);
+   g.bevel(-.031,.087+s*.025,.191,.068,.008,.009,0xb78e59,M.gold,.002);
+
+  }
+  g.rod([-.064,.087,.196],[-.015,.082,.187],.0035,C.iron,M.iron);
+ }
 }
 export function mitre(g){
  // Two stiff textile panels set into a gilt circlet and a pair of silk
@@ -389,44 +374,14 @@ export function mitre(g){
   g.ball(.15*sin(q),.245,.143*cos(q),.009,.012,.009,i%2?0xf8e9ca:C.wine,M.gold,7,4);
  }
 }
-export function royalCrown(g) {
- g.mark(2);
- g.cyl(0,.245,0,.152,.156,.068,0xb78a43,M.gold,36);
- g.ball(0,.276,0,.146,.068,.152,C.wine,M.cloth,28,10);
- for(let h of [.216,.278])g.cyl(0,h,0,.156,.159,.012,C.gold,M.gold,24);
- for(let i=0;i<12;i++)g.at(0,.244,0,TAU*i/12,()=>{
-  const tall=i%2===0,l=tall?.131:.093;
-  g.tri([-.045,.028,.15],[.043,.028,.15],[0,l,.164],C.gold,M.gold);
-  g.rod([-.036,.027,.154],[0,l,.164],.009,C.gold,M.gold,6);
-  g.rod([.036,.027,.154],[0,l,.164],.009,C.gold,M.gold,6);
-  if(tall)for(let s of [-1,1])g.rod([0,l-.046,.162],[s*.027,l-.023,.161],.011,C.brass,M.gold,6,.004);
-  g.ball(0,l,.163,.012,.015,.012,C.gold,M.gold,8,5);
-  g.ball(0,0,.153,.027,.029,.014,0xeebb63,M.gold,8,5);
-  g.ball(0,0,.164,.017,.019,.011,tall?0x9c1022:0x15575b,M.gold,10,6);
-  g.ball(-.005,.01,.172,.0028,.0035,.0015,C.linen,M.plain,5,3);
-  g.ball(.041,0,.152,.008,.008,.009,C.linen,M.plain,6,4);
- });
-}
-export function grip(g,i,slot=i?14:15){
- // Fingers and thumb wrap around the prop axis, including the moving wrist.
- const side=i?1:-1;
- g.mark(slot,1);
- g.ball(.027*side,.003,.001,.034,.048,.062,white,M.skin,8,5);
- for(let j=0;j<4;j++){
-  let z=(j-1.5)*.023;
-  g.rod([.039*side,.031,z],[-.026*side,.036,z],.014,0xecc9ae,M.skin,7,.012);
-  g.rod([-.026*side,.036,z],[-.035*side,-.018,z],.013,0xfcd8b6,M.skin,6,.011);
- }
- g.rod([.032*side,-.037,.029],[-.031*side,-.026,.008],.02,0xffedc9,M.skin,7,.013);
-}
-
 // Narrow plaits curve back from the temples and cross behind the nape.
 // Separate rings and wisps keep the silhouette soft in profile.
 export function plaits(g,actor){
  const long=actor.outfit===2;
  g.mark(2,2);
  for(let s of [-1,1]){
-  const center=f=>[s*(.115-.08*f*f),.192-f*(long?.45:.269),.063-.187*Math.sin(f*1.71)];
+  const center=f=>[s*(.115-.08*f*f-(long?0:.037*(1-smooth(.13,.49,f)))),
+    .192-f*(long?.45:.269),.063-.187*Math.sin(f*1.71)-(long?0:.022)*(1-f)];
   for(let j=0;j<3;j++){
    const P=[],r=[];
    for(let k=0;k<28;k++){
@@ -443,7 +398,8 @@ export function plaits(g,actor){
    let w=hash(i,s,412);
    const Q=Array.from({length:12},(_,j)=>{
     let f=j/11;
-    return [s*(.094+.023*sin(f*3.32)+w*.017),.187-f*(.142+.061*w),.062-.035*f+.005*sin(10.*f+i)];
+    return [s*((long?.094:.079)+.021*sin(f*3.32)+w*(long?.017:.008)),.187-f*(.142+.061*w),
+     (long?.062:.051)-.035*f+.005*sin(10.*f+i)];
    });
    wisp(g,Q,[0,0,1],[s,0,0],white,.0014);
   }
@@ -452,27 +408,37 @@ export function plaits(g,actor){
   drape(g,[[.186,.114,.119,-.015,.08],[.205,.127,.134,-.013,.092],[.249,.115,.117,-.021,.087],[.274,.087,.098,-.021,.123],[.291,.044,.062,-.018,.119],[.295,.005,.005,-.015]],white,M.fur,30);
   g.mark(2,3);
   drape(g,[[.192,.121,.137,-.01,.016],[.209,.132,.14,-.014,.027],[.228,.129,.13,-.02,.034]],0xcbbea0,M.cloth,27);
- }else{
-  g.mark(2);
-  drape(g,[[.184,.123,.148,-.012,.043],[.221,.138,.166,-.032,.064],[.274,.128,.153,-.054,.074],[.313,.088,.136,-.071,.107],[.319,.009,.019,-.088]],0x97846b,M.cloth,24);
- }
+ }else kerchief(g,actor.role);
 }
 
 export function collar(g,actor){
  const woman=['villager','maid','cook'].includes(actor.role);
  const messenger=actor.role==='runner'||actor.role==='porter';
- if(!woman&&!messenger)return;
- g.mark(1);
- const cloth=woman?[0xbab098,0x9b8266,0x736555][actor.outfit]:0x5f4838;
- const p=(a,f)=>[(.112+.149*f)*sin(a),.509-.102*f-.111*f*Math.pow(.5+.5*cos(a),3)+.009*sin(5*a+f*4),(.112+.119*f)*cos(a)];
- const surf=(j,k)=>p(j*TAU/32,k/5);
- for(let j=0;j<32;j++){
-  for(let k=0;k<5;k++){
-   g.quad(surf(j,k),surf(j+1,k),surf(j+1,k+1),surf(j,k+1),tint(cloth,.91+.11*hash(j,7)),M.cloth);
+ if(actor.role==='smith'){
+  // Gather the linen at the neck into a split standing collar. The tie
+  // passes through two eyelets and falls under the top of the apron.
+  g.mark(1);
+  const collar=0x96785f;
+  const P=(u,f)=>[(.099+.047*f)*sin(u),.502-.07*f-.034*(1.-f)*cos(u)+.004*sin(7*u),(.089+.039*f)*cos(u)-.003];
+  const n=32;
+  for(let i=0;i<n;i++){
+   const a=.108+(TAU-.216)*i/n,b=.108+(TAU-.216)*(i+1)/n;
+   for(let j=0;j<6;j++)g.quad(P(a,j/6),P(a,(j+1)/6),P(b,(j+1)/6),P(b,j/6),tint(collar,.89+.091*sin(a*9.3)),M.cloth);
+   g.rod(P(a,0),P(b,0),.0028,0x50392c,M.leather,6);
   }
-  g.rod(surf(j,5),surf(j+1,5),.005,tint(cloth,.63),M.cloth,5);
+  for(let s of [-1,1]){
+   for(let i=0;i<3;i++){
+    const start=[s*(.033-.006*i),.449-i*.019,.123+.015*i];
+    const end=[-s*(.035-.008*i),.435-i*.019,.14+.018*i];
+    g.ball(...start,.0056,.0051,.004,C.brass,M.iron,8,5);
+    g.rod(start,end,.0029,0x67412f,M.leather,6);
+   }
+  }
+  return;
  }
- g.tilt(0,.318,.229,PI/2,0,()=>g.torus(0,0,0,.026,.005,0xbf9464,M.gold,14,5));
+ if(actor.style==='tend'){hood(g);return}
+ if(!woman&&!messenger&&actor.role!=='prisoner')return;
+ mantle(g,actor);
  if(messenger){
   for(let s of [-1,1])g.rod([s*.099,.44,.082],[s*.175,.072,.105],.012,0x41291c,M.oak,6);
   g.box(.145,.04,.124,.103,.106,.087,0x684328,M.oak);

@@ -1,6 +1,8 @@
 // Close-range sounds belong to places. These short PCM loops are synthesized
 // once, then mixed by Web Audio according to the point the viewer is inspecting.
 import {random,TAU,PI,cos,sin,min,max,clamp,mix,smooth,hypot,mod} from './math.js';
+import {rainfall} from './weather.js';
+import {roomAt} from './section.js';
 import {alarms,flare} from './score.js';
 import {moves} from './council.js';
 import {leadHorse,bridleRoad,lanePosition,riderGap,hoofBeats} from './tracks.js';
@@ -19,7 +21,9 @@ const sources=[
  {sound:'treads',p:[-11.66,13.89,16.68],range:8.425,gain:.127},
  {sound:'wings',p:[0,31.29,2.64],range:9.426,gain:.137},
  {sound:'counter',p:[-4.16,13.74,15.12],range:7.18,gain:.121},
- {sound:'canvas',range:13.7,gain:.192}
+ {sound:'canvas',range:13.7,gain:.192},
+ {sound:'rainLeft',pan:-.76,gain:.131},
+ {sound:'rainRight',pan:.76,gain:.131}
 ];
 const rate=24000;
 export function detailLoops() {
@@ -53,6 +57,21 @@ export function detailLoops() {
    burst(t,.241,f*1.66,-f*.78,37,.54*amp,.414,.137,.002);
    burst(t+.016,.163,379,-121,45,.211*amp,.78,.339,.002);
    burst(t+.032,.093,878,-414,53,.117*amp,1,.737,.001);
+  }
+  if(sound==='rainLeft'||sound==='rainRight'){
+   // The two sides of the sound field use independent impact sequences.
+   // Thousands of small filtered transients merge into a continuous bed,
+   // with an occasional louder hit on slate or standing water.
+   for(let i=0;i<15810;i++){
+    const amount=r(.014,.197)**1.47;
+    const freq=r(910,4492);
+    burst(r(0,10),r(.016,.065),freq,-.31*freq,r(79,224),amount,.931,r(.14,.716),.00044);
+   }
+   for(let i=0;i<183;i++){
+    const freq=r(391,2014),amt=r(.068,.192),t=r(0,10);
+    burst(t,.084,freq,-.091*freq,r(64,129),amt,.671,.86,.00039);
+    burst(t,.11,freq*.71,.176*freq,51,amt*.667,.786,.316,.00082);
+   }
   }
   if(sound==='canvas'){
    // A continuous low rush, then short splutters as fabric and wood
@@ -160,6 +179,11 @@ export function detailLoops() {
  return loops;
 }
 export function nearSound(spec,pose,t){
+ if(spec.sound==='rainLeft'||spec.sound==='rainRight'){
+  const cover=pose[1]<0?.009:roomAt(pose)?.094:1;
+  const mix=spec.gain*cover*(.036+.964*rainfall(t)**.802);
+  return [mix*(1.-.411*smooth(20.,86.,pose[5])),spec.pan];
+ }
  if(spec.sound==='canvas'){
   const [x,y,z,a,,d]=pose;
   let weight=0,pan=0;
@@ -215,6 +239,7 @@ export function ambience(ctx,master,loops,{film=false,fires=[]}={}){
   start(at,offset){
    for(const {node} of voices)node.start(at,mod(offset,node.buffer.duration));
   },
+  stop(at){for(const {node} of voices)node.stop(at)},
   update(pose,t){
    const now=ctx.currentTime;
    if(now-last<.033)return;

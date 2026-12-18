@@ -111,8 +111,9 @@ export function compose(rate,{musicOnly=false}={}) {
   play(far,voice.noise('thunder',s.place[0]<0?0:1),s.time+.794,.747*s.power,clamp(s.place[0]/86,-.45,.45),s.power>1?.884:.97);
  }
  for(let e of shots){
-  const from=[-.781,.874,.219,-.913,.639,-.31,.91][e.from],to=e.to[0]/47;
-  play(far,voice.noise('release',e.id%3),e.launch,.204,from,r(.873,1.107));
+  const from=[-.781,.874,.219,-.913,.639,-.31,.91,-.741][e.from],to=e.to[0]/47;
+  const mortar=e.from===0||e.from===7;
+  play(far,voice.noise(mortar?'report':'release',e.id%3),e.launch,mortar?.474:.204,from,r(.873,1.107));
   play(ambience,voice.noise('flight',e.id%3),e.land-1.88,.128*e.power,from*.87,1,1.98,.14,.22,to);
   play(far,voice.noise(e.water?'water':'crash',e.id%3),e.land,(e.water?.379:.644)*e.power,to,r(.839,1.111));
   if(!e.water){

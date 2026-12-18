@@ -38,7 +38,36 @@ function profile(lane) {
 }
 export const footRoad=profile(0),bridleRoad=profile(2.681);
 export const cavalryAngles=[-1.194,.091,1.928,3.14159],riderGap=.0821;
-export const leadHorse=cavalryAngles[0]-riderGap*2;
+export const leadHorse=cavalryAngles[0]-riderGap*2,leadLane=2.5145747579066082;
+
+// The camera dolly follows the middle horse. Shoot along the tangent of
+// its path, including the small movement across the width of the lane.
+// Keep the outer camera on the road where the track bends round the gate.
+export function escort(t,pose){
+ const theta=bridleRoad.angle(leadHorse-TAU*t/40);
+ const lane=leadLane+.069*sin(7*theta+leadLane);
+ const [x,z]=lanePosition(theta,lane);
+ const [a,b]=lanePosition(theta+.027,leadLane),[c,d]=lanePosition(theta-.027,leadLane);
+ const path=atan2(c-a,d-b);
+ const [lead,y,side,delta,pitch,distance]=pose;
+ const X=x+sin(path)*lead+cos(path)*side,Z=z+cos(path)*lead-sin(path)*side;
+ const length=distance*cos(pitch);
+ const offset=angle=>{
+  const u=(X+length*sin(angle))*.78,v=Z+length*cos(angle);
+  return hypot(u,v)-trailRadius(atan2(u,v),leadLane);
+ };
+ const limit=1.467;
+ let yaw=path+delta;
+ if(delta>0&&offset(yaw)>limit){
+  let lo=path,hi=yaw;
+  for(let i=0;i<12;i++){
+   const md=(lo+hi)*.5;
+   if(offset(md)>limit)hi=md;else lo=md;
+  }
+  yaw=lo;
+ }
+ return [X,y,Z,yaw,pitch,distance];
+}
 
 // One gait clock drives leg articulation, dust, and the two audio perspectives.
 export const hoofOffset=[.402,.539,0,.171];

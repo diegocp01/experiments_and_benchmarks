@@ -1,10 +1,14 @@
+import {tower} from './siege-tower.js';
+import {smoulder} from './scorch.js';
+import {battery} from './battery.js';
+import {pavilion} from './pavilion.js';
 import {bough,reedbed} from './vegetation.js';
 import {machines,towers,tents,fires,wagons} from './camp.js';
-import {MeshWriter,M,C} from './mesh.js';
+import {engine} from './engines.js';
+import {M,C} from './mesh.js';
 import {TAU,PI,random,hash,cos,sin,hypot,atan2,abs,max,min,clamp,floor,tint,fbm,mix,lerp3,smooth} from './math.js';
 import {terrainHeight as ground,inside,waterline,road,boulder} from './terrain.js';
-import {tapestry} from './masonry.js';
-import {wheel,crate,cask,sack,wagon,stack,pot} from './props.js';
+import {crate,cask,sack,wagon,stack,pot} from './props.js';
 
 // Glowing cracks and individual splinters sit inside the hearth or below
 // the torn wall, with cold ash at the perimeter. Use a local random stream
@@ -21,74 +25,21 @@ function coalBed(g,radius,seed){
   });
  }
 }
-function tornHem(g,A,B,C,D,r){
- // Serrated outline modelled in geometry, including the shadow silhouette.
- const n=11;
- let last=A,edge=lerp3(A,C,r(.14,.57));
- for(let j=1;j<=n;j++){
-  const t=j/n,next=lerp3(A,B,t),tip=lerp3(next,lerp3(C,D,t),r(.07,.57));
-  tip[0]+=r(-.073,.073);tip[2]+=r(-.073,.073);
-  g.quad(last,next,tip,edge,0x583829,M.scorched);
-  if(r()>.37)g.rod(edge,tip,r(.006,.018),0xc44613,M.charcoal,4);
-  last=next;edge=tip;
- }
-}
 function tent(w,x,z,s=1,a=0,burn=false,blue=false) {
+ if(!burn)return pavilion(w,x,z,s,a,blue);
  const g=w.g,y=ground(x,z)-.035;
  g.at(x,y,z,a,()=>{
-  const n=16,r=2.376,h=2.413,H=4.613;
+  const n=16,h=2.413;
   const rng=random(Math.floor((x+91.35)*14673+(z+63)*1103));
   const hot=rng(0,TAU),heat=rng(.74,1.12);
-  const damage=random(Math.floor((x+70)*1123));
-  const fabric=burn?M.scorched:M.cloth;
-  const char=a=>burn?smooth(-.36,.69,cos(a-hot)):0;
-  const crown=[burn?.741*sin(hot):0,H-(burn?1.39:0),burn?.69*cos(hot):0];
-  const col=burn?0x85523c:blue?0x324655:0xbda580;
-  g.cyl(0,.02,0,2.295,2.295,.107,0x694e38,M.dirt,12);
-  for(let j=0;j<n;j++){
-   let t=j*TAU/n,u=(j+1)*TAU/n;
-   let p=(theta,y,radius)=>{
-    let f=char(theta);
-    let d=radius*(1.-f*.143);
-    return [sin(theta)*d,y-(y>0?.669*f:0)+.066*sin(5*theta),cos(theta)*d];
-   };
-   let torn=char((t+u)*.5);
-   let shadow=rng(.86,1.115);
-   let L=p(t,h,r),R=p(u,h,r),B=p(t,-.861,r*1.122),D=p(u,-.861,r*1.122);
-   if(j!==0&&j!==n-1){
-    const linen=tint(col,shadow*(1.-torn*.61));
-    const U=lerp3(L,R,.47),V=lerp3(B,D,.52);
-    U[1]-=rng(.027,.113)+.29*torn;V[2]+=.096*cos(t);
-    if(torn<.592){
-     g.quad(B,V,U,L,linen,fabric);
-     g.quad(V,D,R,U,tint(linen,.938),fabric);
-    }else{
-     tornHem(g,L,R,lerp3(L,B,.628),lerp3(R,D,.628),damage);
-     tornHem(g,B,D,L,R,damage);
-    }
-    g.beam(L,B,.073,.072,C.oak,torn>.27?M.charcoal:M.oak);
-   }else{
-    if(j===0)g.tri([0,h,2.375],D,R,col,fabric);
-    else g.tri(B,[0,h,2.375],L,col,fabric);
-   }
-   let k=blue?0x967340:0x344857;
-   let shade=burn?0x693f2b:j%2?k:col;
-   let mid1=p(t,h+1.12,r*.354),mid2=p(u,h+1.12,r*.354);
-   let l=p(t,h,r*1.041),q=p(u,h,r*1.041);
-   if(torn<.558){
-    g.quad(l,q,mid2,mid1,tint(shade,shadow*(1.-torn*.45)),fabric);
-    g.tri(mid1,mid2,crown,tint(shade,shadow),fabric);
-    g.tri(l,p((t+u)/2,h-.274,r*1.041),q,burn?0x573427:j%2?k:col,fabric);
-   }else{
-    tornHem(g,l,q,mid1,mid2,damage);
-   }
-   if(j%2===0||torn>.31)g.rod(l,crown,burn?.064:.042,burn?0x46291e:C.dark,burn?M.charcoal:M.oak,6);
-   if(j%3===1)g.rod(L,p(t,-.34,r*1.476),.021,burn?0x604028:C.pine,M.oak,5);
-  }
-  g.rod([0,0,0],crown,.091,C.dark,M.oak,7,.052);
-  if(!burn)g.cyl(0,H+.073,0,.092,.015,.416,C.brass,M.gold,6);
-  if(blue&&!burn)w.pennant(0,H,0,1.762,1.697,true);
-  if(burn){
+  const seed=Math.floor((x+70)*1123),damage=random(seed);
+  const char=a=>smooth(-.36,.69,cos(a-hot));
+  g.cyl(0,.02,0,2.295,2.295,.107,0x694e38,M.dirt,20);
+  smoulder(g,hot,seed,x>30&&z>30);
+  // Preserve the original emitter sequence that the storm, sound and
+  // watchmen respond to, independent of the cloth tessellation.
+  for(let i=0;i<2*n-2;i++)rng();
+  {
    g.at(1.44*sin(hot),.036,1.44*cos(hot),hot,()=>{
     coalBed(g,1.28,damage.int(1,98254));
     for(let i=0;i<9;i++){
@@ -107,9 +58,24 @@ function tent(w,x,z,s=1,a=0,burn=false,blue=false) {
     w.fire(g.point(R*sin(a),height,R*cos(a)),s*power,0,j%2?10.7:0,6,3);
    }
    w.fire(g.point(.716*sin(hot),2.865,.69*cos(hot)),4.45*s*heat,2.32*s*heat,61*s*heat,12.27,3);
-  }else{
-   w.light(g.point(0,1.179,1.067),6*s,4.46,.172);
-   w.fire(g.point(.713,.612,1.864),.58*s);
+   // The main column starts on the roof. Additional tongues reach up
+   // from inside the shelter and remain visible through the torn cloth.
+   const flash=w.flames.at(-1);
+   w.flames.push({p:g.point(.365*sin(hot),.127,.365*cos(hot)),seed:flash.seed+1.57,size:2.016*s*heat,kind:3});
+   w.flames.push({p:g.point(-1.147*sin(hot),.181,-1.147*cos(hot)),seed:flash.seed+3.14,size:1.692*s*heat,kind:3});
+   if(x>30&&z>30){
+    // A fallen length of the ridge pole at the torn southern wall.
+    const start=[.339,.084,-2.882],end=[1.741,.147,-2.268];
+    g.rod(start,end,.089,C.dark,M.firewood,11,.064);
+    for(let i=0;i<105;i++){
+     const p=lerp3(start,end,damage(-.31,1.17));
+     const z=p[2]+damage(-.611,.564),x=p[0]+damage(-.299,.397),d=damage(.017,.084);
+     const ash=damage()>.332;
+     const [px,py,pz]=g.point(x,0,z),y=(ground(px,pz)-py)/s;
+     g.ball(x,y+.013,z,d,d*.422,.631*d,ash?0x493b35:0xc65d29,ash?M.rock:M.cinder,5,3);
+    }
+    w.flames.push({p:g.point(1.127,.11,-2.532),seed:flash.seed+.43,size:1.229*s,kind:3});
+   }
   }
  },s);
 }
@@ -133,106 +99,12 @@ function campFire(w,x,z,s=1,unattended=false){
   pot(g,0,.931,0,1.222);
  },s);
 }
-function engine(w,x,z,s,a,ruined=false){
- const y=ground(x,z)-.035,g=w.g;
- g.at(x,y,z,a,()=>{
-  // Scenic silhouettes, bound wood and worn wheels.
-  for(let side of [-1,1]) {
-   g.box(side*1.23,.893,0,.32,.461,5.896,C.oak,M.oak);
-   for(let i of [-1,1]){
-    wheel(g,side*1.699,.874,i*1.952,.86,10);
-    g.box(side*1.239,.893,i*1.952,.44,.513,.287,C.iron,M.iron);
-    g.beam([side*1.253,.971,2.291*i],[side*.947,3.602,0],.293,.362,0xa56a39,M.oak);
-   }
-   g.box(side*1.097,2.31,0,.33,3.587,.378,C.dark,M.oak);
-  }
-  for(let i=0;i<6;i++)g.box(0,.763,i-.275*9,2.83,.212,.417,C.dark,M.plank);
-  g.rod([-1.536,3.58,0],[1.536,3.58,0],.216,C.iron,M.iron,8);
-  let p=ruined?[.8,2.848,-3.547]:[0,5.062,-4.291];
-  const figure=ruined?g:new MeshWriter();
-  figure.at(0,ruined?0:-3.58,0,0,()=>{
-   figure.beam([0,2.917,1.427],p,.256,.29,C.pine,M.oak);
-   figure.ball(...p,.637,.293,.641,C.iron,M.iron,12,6);
-   figure.box(0,2.596,1.526,1.39,1.24,1.028,C.oak,M.plank);
-   for(let side of [-1,1])figure.box(.482*side,2.621,1.516,.116,1.361,1.121,C.iron,M.iron);
-  });
-  if(ruined) {
-   w.fire(g.point(0,.941,.623),4.328*s,1.973*s,52*s,11.712,3);
-   w.fire(g.point(.247,1.854,-.514),3.22*s);
-  } else {
-   w.fire(g.point(0,5.166,-4.24),.821*s);
-   w.carts.push({origin:g.point(0,3.58,0),angle:a,scale:s,shape:figure.geometry(),fire:w.flames.at(-1)});
-   w.flyers.push(g.point(0,5.434,-4.241));
-   w.torch(1.587,2.419,2.197,.82,false,7,2.48);
-  }
- },s);
-}
-function tower(w,x,z,s,a,burning=false){
- const g=w.g,y=ground(x,z)-.033;
- g.at(x,y,z,a,()=>{
-  for(let d of [-1,1]){
-   g.box(d*2.347,1.083,0,.493,.658,7.161,C.dark,M.oak);
-   for(let j of [-1,1]){
-    wheel(g,d*2.742,1.074,2.513*j,1.088,10);
-    g.beam([2.417*d,.689,2.943*j],[1.786*d,13.037,1.898*j],.382,.427,C.oak,M.oak);
-    for(let i=0;i<4;i++) {
-     let h=1.296+i*2.868,r=2.354-i*.14,f=2.8-.22*i;
-     g.beam([d*r,h,f*j],[d*(r-.144),h+2.839,-(f-.236)*j],.208,.237,C.pine,M.oak);
-     g.beam([d*r,h,f*j],[-d*(r-.144),h+2.842,(f-.231)*j],.183,.214,C.oak,M.oak);
-    }
-   }
-  }
-  for(let i=0;i<5;i++) {
-   let h=1.296+i*2.868,r=2.354-i*.14,f=2.8-.22*i;
-   const wood=burning&&i>=2?M.charcoal:M.plank;
-   if(burning&&i>=3){
-    // Open the deck above the fire so it can vent through the roof.
-    for(let k=-5;k<=5;k++){
-     const edge=Math.abs(k)/5,span=(2*f+.604)*(.177+.806*edge**2);
-     for(let side of [-1,1]){
-      const length=span*(.396+.089*sin(k*23.1+side*42.1));
-      g.box(k*(2*r+.49)/11,h,side*(f+.302-length/2),(2*r+.49)/11-.018,.229,length,C.oak,wood);
-     }
-    }
-   }else g.box(0,h,0,2*r+.49,.232,2*f+.604,C.oak,wood);
-   for(let s of [-1,1]){
-    g.box(r*s,h+.621,0,.226,.971,2*f+.343,0x85532c,wood);
-    g.box(r*s,h+1.143,0,.242,.154,2*f+.435,C.pine,burning&&i>=2?wood:M.oak);
-    for(let j=0;j<2;j++)g.box(0,h+.41+j*.55,f*s,2*r,.453,.126,C.dark,wood);
-   }
-   if(i%2===0)w.torch(-r+.151,h+1.97,f-.188,.817,false,7,1.91);
-   if(!burning&&i>0&&i<4)w.person('raider',.249,h+.134,-.691,-.84,'watch');
-  }
-  for(let i=0;i<10;i++){
-   const height=burning?4.92+2.49*sin(26.74*i+.31):7.581;
-   g.box((i-4.5)*.392,4.5235+height/2,2.622,.367,height,.203,i%2?C.dark:C.oak,burning?M.charcoal:M.plank);
-  }
-  for(let s of [-1,1]) {
-   g.beam([-1.94,4.792,s*2.788],[1.94,11.979,s*2.552],.238,.221,C.oak,M.oak);
-   g.at(0,0,0,s*PI/2,()=>{
-    if(!burning)tapestry(w,0,12.614,2.303,2.054,5.015,true);
-    else {
-     g.rod([-1.24,12.614,2.3],[1.24,12.614,2.3],.063,C.dark,M.charcoal);
-     tornHem(g,[-1,12.61,2.3],[1,12.61,2.3],[-1,9.82,2.44],[1,9.68,2.44],random(157+s));
-    }
-   });
-  }
-  if(burning){
-   w.fire(g.point(.473,9.981,-.487),6.473*s,2.492*s,86,14,3);
-   w.fire(g.point(-1.52,12.711,1.591),4.283*s,1.61*s,48,11,3);
-   w.fire(g.point(-1.517,7.122,2.31),3.117*s,0,24,8,3);
-  } else {
-   w.pennant(1.742,12.891,-1.767,4.651,3.991,true);
-   w.person('raider',.407,12.926,1.203,.14,'watch');
-   w.person('raider',-1.131,12.926,-.496,.36,'watch');
-  }
- },s);
-}
 function tree(g,r,x,y,z,h,dead=false){
- let a=r(-.154,.154),b=r(-.125,.125),R=h*.038;
+ let a=r(-.154,.154),b=r(-.125,.125),R=h*.026;
  const top=[x+a*h*.47,y+h,z+b*h*.47],root=[x,y-.19,z];
  const col=r.pick([0x243822,0x354a2e,0x293c26,0x283929,0x344638]);
  g.rod(root,top,R,C.dark,M.oak,6,R*.134);
+ const tw=random(Math.floor(2106543+x*91431+z*74211));
  const levels=dead?4:9;
  for(let j=0;j<levels;j++){
   let k=.17+j*(.794/levels),f=1-k,d=h*(.213*f+.038)*r(.92,1.092);
@@ -252,8 +124,22 @@ function tree(g,r,x,y,z,h,dead=false){
     }
    }else{
     const clr=tint(col,r(.743,1.411));
-    bough(g,p,tip,u,v,l,clr);
+    const mount=lerp3(root,top,k+tw(-.038,.053));
+    const rise=tw(-.291,.066)+.201*k;
+    const end=[mount[0]+l*u,mount[1]+rise*l,mount[2]+l*v];
+    bough(g,mount,end,u,v,l,clr);
+    if(tw()>.197){
+     const cusp=lerp3(root,top,k+tw(.022,.1)),yaw=theta+tw(.141,.526);
+     const d=l*tw(.679,.974),X=cos(yaw),Z=sin(yaw);
+     bough(g,cusp,[cusp[0]+X*d,cusp[1]+tw(-.41,.022)*d,cusp[2]+Z*d],X,Z,d,tint(clr,.816));
+    }
    }
+  }
+ }
+ if(!dead){
+  for(let i=0;i<21;i++){
+   let a=TAU*i*.618,k=tw(.891,.99),m=lerp3(root,top,k),l=h*(1.-k+.026)*tw(.282,.717);
+   bough(g,m,[m[0]+cos(a)*l,m[1]+l*tw(.039,.602),m[2]+sin(a)*l],cos(a),sin(a),l,tint(col,tw(.842,1.15)));
   }
  }
 }
@@ -264,6 +150,8 @@ function landscape(w,r,occupied){
   let x=66*sin(a)*q,z=54*cos(a)*q;
   if(!inside(x,z,1.48)||z>37||waterline(x,z)<.272||road(x,z)<3.6)continue;
   if(occupied.some(([u,v,d])=>hypot(u-x,v-z)<d+.8))continue;
+  // Clear room for the swinging arms, their crews and the backstays.
+  if(machines.some(([u,v,s])=>hypot(u-x,v-z)<s*7.54))continue;
   let p=fbm(x*.103,z*.092,86);
   if(p<-.17||r()<.32)continue;
   const h=r(2.473,6.592)*(1.18-.62*smooth(-8,37,z));
@@ -279,11 +167,11 @@ function landscape(w,r,occupied){
    boulder(g,r,x,y,z,s,s*r(.342,.821),s*.851,tint(0x7d725c,r(.52,1.28)),4);continue;
   }
   if(k<1.53||fbm(x*.281,z*.31,460,3)<-.24)continue;
-  let h=r(.147,.516),m=tint(0x7c7437,r(.679,1.162));
+  let h=r(.093,.387),m=tint(0x766f43,r(.679,1.162));
   for(let j=0;j<6;j++){
    let X=x+r(-.142,.139),Z=z+r(-.145,.132);
    let Y=ground(X,Z)-.016;
-   g.tri([X,Y,Z],[X+r(-.047,.047),Y,Z+r(-.049,.049)],[X+r(-.112,.165),Y+h*r(.46,1.23),Z+r(-.135,.183)],m,M.grassBlade,[[0,0],[1,0],[.5,.81]]);
+   g.tri([X,Y,Z],[X+r(-.014,.014),Y,Z+r(-.015,.015)],[X+r(-.112,.165),Y+h*r(.46,1.23),Z+r(-.135,.183)],m,M.grassBlade,[[0,0],[1,0],[.5,.81]]);
   }
  }
 }
@@ -299,7 +187,7 @@ function verge(w){
   for(let j=0;j<12;j++){
    const q=r(0,TAU),u=sin(q),v=cos(q),off=r(.016,.249);
    let X=x+off*u,Z=z+off*v,Y=ground(X,Z)-.009;
-   const h=r(.082,.302)*(.861+clump*.615),d=r(.005,.023),run=r(.04,.243);
+   const h=r(.082,.302)*(.861+clump*.615),d=r(.003,.012),run=r(.04,.227);
    const p=(side,f)=>[X+side*v*d+u*run*f*f,Y+h*f,Z-side*u*d+v*run*f*f];
    const color=tint(soil,r(.813,1.218));
    g.quad(p(-1,0),p(1,0),p(.572,.619),p(-.572,.619),tint(color,.735),M.grassBlade,[[0,0],[1,0],[1,.25],[0,.25]]);
@@ -325,7 +213,7 @@ function verge(w){
  }
 }
 // A fixed, clear band in the terrain is shared by the column and the riders.
-import {lanePosition,cavalryAngles,riderGap} from './tracks.js';
+import {lanePosition,cavalryAngles,riderGap,leadHorse,leadLane} from './tracks.js';
 export function trail(a,lane=0) {
  const [x,z]=lanePosition(a,lane);
  return [x,ground(x,z)+.024,z];
@@ -342,6 +230,7 @@ function units(w,r){
  for(let base of cavalryAngles) {
   for(let j=0;j<5;j++){
    let a=base-riderGap*j,lane=2.681+r(-.219,.24);
+   if(a===leadHorse)lane=leadLane;
    const band={a,lane,rate:-2,horse:true};
    w.cast.push({role:'horse',style:'gallop',p:trail(a,lane),a,band,coat:r.int(0,3)});
    w.cast.push({role:'raider',style:'ride',p:trail(a,lane),a,band});
@@ -360,7 +249,12 @@ function nearFire(w,x,y,z){
 export function field(w){
  const r=random(846),g=w.g,occupied=[];
  w.section('siege camps',()=>{
-  for(let [x,z,s] of machines){engine(w,x,z,s,atan2(-x,-z));occupied.push([x,z,3.56*s])}
+  const [a,b,c]=machines[0];
+  const guns=battery(w,a,ground(a,b)-.035,b,atan2(-a,-b),c);
+  w.carts.push(guns[0]);w.flyers.push(guns[0].muzzle);
+  occupied.push([a,b,3.56*c]);
+  for(let [x,z,s] of machines.slice(1)){engine(w,x,z,s,atan2(-x,-z));occupied.push([x,z,3.56*s])}
+  w.carts.push(guns[1]);w.flyers.push(guns[1].muzzle);
   for(let [x,z,s,b] of towers){
    tower(w,x,z,s,atan2(-x,-z),b);occupied.push([x,z,4.29*s]);
   }
@@ -408,5 +302,7 @@ export function field(w){
   }
  });
  w.section('pines and meadow',()=>{landscape(w,r,occupied);reedbed(w);verge(w)});
- units(w,r);
+ // Terrain dressing and changing the density of the pines must not
+ // shift footfalls, horse colours or the paths through the camp.
+ units(w,random(3088954863));
 }
