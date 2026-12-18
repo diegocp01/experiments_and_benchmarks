@@ -58,7 +58,7 @@ async function run(){
  pipe.raw=manual&&params.has('unculled');
  pipe.film=manual&&!params.has('live');
  pipe.allDetail=manual&&params.has('fullDetail');
- const orbit=navigator3d(canvas,pipe,{manual,world,director:params.has('tour')});
+ const orbit=navigator3d(canvas,pipe,{manual,world,director:params.has('tour'),travel:params.has('travel')||undefined});
  flags(world,pipe);
  const ring=hangBell(pipe);
  const fly=flock(pipe);

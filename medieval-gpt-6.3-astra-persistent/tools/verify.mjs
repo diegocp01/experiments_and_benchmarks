@@ -43,7 +43,10 @@ async function drag(p,x,y,u,v,button='left'){
  await p.mouse.move(x,y);await p.mouse.down({button});
  await p.mouse.move(u,v,{steps:9});await p.mouse.up({button});
 }
-const rest=p=>p.waitForTimeout(594);
+async function rest(p){
+ await p.waitForFunction(()=>!vesper.orbit.transitioning,null,{timeout:18000});
+ await p.waitForTimeout(594);
+}
 try{
  const p=await b.newPage({viewport:{width:1320,height:810},deviceScaleFactor:1.25,reducedMotion:"no-preference"});
  const initial=await start(p);

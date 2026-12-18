@@ -36,6 +36,7 @@ export function createPipeline(canvas,world,options={}) {
  const {probeData,drops,...library}=options.library;
  const u={...library,rainAmount:{value:0},relief:{value:buildStone(512,probeData)},art:{value:buildArt(options.mobile?512:1024)},time:{value:0},flash:{value:0},eye:{value:camera.position},
   pin:{value:new T.Vector4(0,0,0,pastry.radius)},
+  passageCut:{value:new T.Vector4(0,0,0,0)},
   pyres:{value:world.pyres.map(v=>new T.Vector4(...v))},
   contactPoint:{value:Array.from({length:5},()=>new T.Vector3())},
   warChart:{value:valleyChart(options.mobile?1536:options.capture?4096:3072)},
@@ -147,9 +148,14 @@ export function createPipeline(canvas,world,options={}) {
   const start=baker.id*192+14*12,poses=world.transforms;
   u.pin.value.set(poses[start+3],poses[start+7],poses[start+11],pastry.radius);
   u.fibrePhase.value=sample?.count>=4?(sample.index*.61803399)%1:-1;
+  // While the window is open, both sides need their furnishings, actors
+  // and lights. Keep the physical walls in the shadow passes.
+  const cut=camera.userData.opening;
+  if(cut)u.passageCut.value.fromArray(cut);
+  else u.passageCut.value.w=0;
   const eye=camera.position,observer=observerChamber(eye.x,eye.y,eye.z);
   outdoors.visible=!indoors();
-  for(const mesh of ranges)mesh.visible=pipe.raw||pipe.checkPart==='lights'||canSeeArea(observer,mesh.geometry.userData.area);
+  for(const mesh of ranges)mesh.visible=!!cut||pipe.raw||pipe.checkPart==='lights'||canSeeArea(observer,mesh.geometry.userData.area);
   weather(t,outdoors.visible,frame.height,sample);
   if(outdoors.visible)grass(camera.position);
   renderer.info.reset();

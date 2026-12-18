@@ -5,7 +5,8 @@ import {reach,roomAt} from './section.js';
 import {pedestrian} from './walk.js';
 import {country} from './valley.js';
 import * as T from '../vendor/three.module.min.js';
-import {gate} from './optics.js';
+import {gate,lensSettings} from './optics.js';
+import {journey,opening} from './travel.js';
 import {tour,glass} from './direction.js';
 import {mix,clamp,PI,TAU,cos,sin,hypot,mod,smooth} from './math.js';
 export const views={
@@ -44,7 +45,7 @@ export function frameOverview(pose,aspect){
  const rear=.5-.5*cos(pose[3]-.52);
  pose[4]=Math.asin((-8.48+23.5*rear)/pose[5]);
 }
-export function navigator3d(canvas,pipeline,{manual=false,world,director=false}={}) {
+export function navigator3d(canvas,pipeline,{manual=false,world,director=false,travel}={}) {
  const camera=pipeline.camera;
  const portraits=new Map();
  const courier=world.cast.find(a=>a.lamp&&a.treads);
@@ -58,7 +59,10 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
  const walk=pedestrian(world);
  let room,tripod,tracking,heading,clock=0,lag=0;
  let focal=0,stop=0,focusOffset=0,mark=null,locked=false;
- let last=performance.now(),quiet=true,home=true,automatic=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let last=performance.now(),quiet=true,home=true,automatic=!reduced.matches;
+ let move=null,progress=0,offset=0,clearance=null;
+ const displayed=[];
  const pointers=new Map();
  const identity=new T.Matrix4();
  const rc=new T.Raycaster(),left=new T.Vector3(),up=new T.Vector3(),target=new T.Vector3();
@@ -66,6 +70,24 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
  function widen(){return widenLens(camera.aspect)}
  function frameDistance(r){
   return r<45?r:r*Math.max(1,1.04/(camera.aspect*widen()));
+ }
+ // Take the rendered eye after room, terrain and follow constraints. A
+ // second selection or a drag can therefore start halfway along a move.
+ function frame(){
+  const p=camera.position,dx=p.x-target.x,dy=p.y-target.y,dz=p.z-target.z;
+  const r=hypot(dx,dy,dz);
+  const fov=360/PI*Math.atan(Math.tan(camera.fov*PI/360)/widen());
+  const iris=lensSettings(camera,r+offset,camera.userData.fStop).fStop;
+  return [p.x,p.y,p.z,Math.atan2(dx,dz),Math.atan2(dy,hypot(dx,dz)),r,fov,iris,camera.near,offset];
+ }
+ function display(pose){
+  const [x,y,z,a,b,r,fov,iris,near,shift]=pose;
+  camera.position.set(x,y,z);
+  target.set(x-r*cos(b)*sin(a),y-r*sin(b),z-r*cos(b)*cos(a));
+  displayed.splice(0,6,target.x,target.y,target.z,a,b,r);
+  camera.fov=360/PI*Math.atan(Math.tan(fov*PI/360)*widen());
+  camera.userData.fStop=iris;camera.near=near;offset=shift;
+  camera.userData.opening=opening(pose,move.rooms);
  }
  function project(){
   const [x,y,z,a,b]=state;
@@ -77,7 +99,7 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   target.set(x,y,z);
   const p=camera.position;
   p.set(x+r*cos(b)*sin(a),y+r*sin(b),z+r*cos(b)*cos(a));
-  if(!director&&!walk.active&&!room){
+  if(!director&&!walk.active&&!room&&!clearance){
    const d=hypot(p.x*.78,p.z);
    const minY=d>29?Math.max(.69,country(p.x,p.z)+.82):
     Math.abs(p.x)<26&&Math.abs(p.z)<18&&y>=7.4?7.836:.7;
@@ -87,10 +109,25 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   camera.fov=360/PI*Math.atan(slope*widen());
   camera.userData.fStop=stop;
   camera.near=clamp(r*.003,.032,.325);
+  offset=focusOffset;
+  if(move)display(move.sample(progress,frame()));
+  else{
+   camera.userData.opening=clearance&&opening(p.toArray(),clearance);
+   if(!camera.userData.opening)clearance=null;
+  }
   camera.far=2100;camera.updateProjectionMatrix();
   camera.lookAt(target);camera.updateMatrixWorld();
  }
  function pause(){
+  if(move){
+   if(camera.userData.opening)clearance=move.rooms;
+   move=null;home=false;
+   state.splice(0,6,...displayed);goal.splice(0,6,...displayed);
+   const bounds=roomAt(camera.position.toArray());
+   room=bounds&&roomAt(state)===bounds?bounds:null;
+   focal=500*gate*widen()/Math.tan(camera.fov*PI/360);
+   stop=camera.userData.fStop;focusOffset=offset;
+  }
   if(director)room=state[5]<19?roomAt(state):null;
   last=performance.now();quiet=false;director=false;mark=null;tripod=null;locked=false;
  }
@@ -101,7 +138,10 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
  }
  function aim(v,instant=false,pin=false){
   if(typeof v==='string'&&v!=='walk'&&v!=='tour'&&!Object.hasOwn(views,v))return;
+  const from=!instant&&(travel??(!manual&&!reduced.matches))&&typeof v==='string'&&Object.hasOwn(views,v)?frame():null;
   pause();
+  const previous=clearance||[];
+  clearance=null;
   mark=typeof v==='string'?v:null;
   locked=pin||Object.hasOwn(stills,mark);
   focal=stop=focusOffset=0;
@@ -123,7 +163,23 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   v=v.slice(0,6);if(home)frameOverview(v,camera.aspect);else if(named)v[5]=frameDistance(v[5]);
   v[3]=state[3]+mod(v[3]-state[3]+PI,TAU)-PI;
   goal.splice(0,6,...v);
-  if(instant||prior||room||named){state.splice(0,6,...goal);project()}
+  if(instant||prior||room||named){
+   state.splice(0,6,...goal);
+   if(!from){project();return}
+   // Determine a rendezvous point for a moving camera. Keep the world
+   // clock live while forecasting only its destination, never its origin.
+   const moving=!tripod&&track(clock+3);
+   if(tripod)track(clock);
+   project();
+   let duration;
+   if(moving){
+    duration=journey(from,frame(),undefined,previous).duration;
+    track(clock+duration);project();
+   }
+   move=journey(from,frame(),duration,previous);
+   progress=0;
+   project();
+  }
  }
  function resize(){
   if(home){frameOverview(goal,camera.aspect);frameOverview(state,camera.aspect)}
@@ -280,8 +336,26 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
  });
  window.addEventListener('keyup',e=>walk.keys.delete(e.code));
  window.addEventListener('blur',()=>walk.keys.clear());
+ function track(t){
+  if(tripod){
+   focusOffset=tripod(t,state);
+   for(let i=0;i<6;i++)goal[i]=state[i];
+   return true;
+  }
+  let v;
+  if(mark==='spiral')v=ascent(courier,t);
+  else if(mark==='cavalry'||mark==='rider')v=alongside(t,mark);
+  else if(mark==='flight')v=inFlight(t);
+  if(!v)return false;
+  state.splice(0,6,...v);goal.splice(0,6,...v);
+  return true;
+ }
  function update(dt,t) {
   clock=t;
+  if(move){
+   progress+=dt;
+   if(progress>=move.duration)move=null;
+  }
   if(walk.active){
    for(let i=3;i<=4;i++)state[i]=mix(state[i],goal[i],1-Math.exp(-dt*31));
    walk.step(dt,state,goal);
@@ -292,16 +366,7 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
    v[5]=frameDistance(v[5]);
    if(subject)focusOffset=lensOn(subject)(t,v,true);
    state.splice(0,6,...v);goal.splice(0,6,...v);
-  }else if(tripod){
-   focusOffset=tripod(t,state);
-   for(let i=0;i<6;i++)goal[i]=state[i];
-  }else if(mark==='spiral'){
-   const v=ascent(courier,t);
-   state.splice(0,6,...v);goal.splice(0,6,...v);
-  }else if(mark==='cavalry'||mark==='rider'||mark==='flight'){
-   const v=mark==='flight'?inFlight(t):alongside(t,mark);
-   state.splice(0,6,...v);goal.splice(0,6,...v);
-  }else if(!manual){
+  }else if(!track(move?t+move.duration-progress:t)&&!manual&&!move){
    const d=(performance.now()-last)/1000;
    if(automatic&&!locked&&!pointers.size&&d>(quiet?2.3:9)){
     goal[3]+=smooth(0,2,d-(quiet?2.3:9))*dt*.027*clamp(goal[5]/88,.19,1);
@@ -324,5 +389,5 @@ export function navigator3d(canvas,pipeline,{manual=false,world,director=false}=
   project();
  }
  aim('home',true);quiet=true;director=startupCinema;home=!director;
- return {update,resize,aim,hold,state,goal,get selected(){return director?'tour':mark},get focusDistance(){return Math.max(.139,camera.position.distanceTo(target)+focusOffset)},get following(){return tracking?.id??null},get walking(){return walk.active},get active(){return pointers.size>0||walk.keys.size>0},get automatic(){return automatic},get director(){return director}};
+ return {update,resize,aim,hold,get state(){return move?displayed:state},goal,get transitioning(){return !!move},get selected(){return director?'tour':mark},get focusDistance(){return Math.max(.139,camera.position.distanceTo(target)+offset)},get following(){return tracking?.id??null},get walking(){return walk.active},get active(){return pointers.size>0||walk.keys.size>0},get automatic(){return automatic},get director(){return director}};
 }

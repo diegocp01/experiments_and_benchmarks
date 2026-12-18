@@ -14,7 +14,9 @@ There are lightning flashes, loud impacts and a ringing bell. Audio starts muted
 
 ## Choose a view
 
-Click **Views** or press **O**. The thumbnails are photographs of the actual scene. Filter by **Castle**, **Battlefield** or **Overviews**. Changing angles keeps the siege at its current time. The action button beside Views, or **P**, jumps to a highlight when available. Use **[** and **]** to move one camera at a time.
+Click **Views** or press **O**. The thumbnails are photographs of the actual scene. Filter by **Castle**, **Battlefield** or **Overviews**. Use **[** and **]** to move one camera at a time. The camera travels from your current position while the siege continues. Pick another view to redirect it, or drag to take over. The action button beside Views, or **P**, plays a highlight when available. If you press it during a move, the highlight waits until arrival.
+
+Try **The valley → The king → War table → Great hall**. A temporary cutaway opens in the upper south wall, revealing the king beyond the table. From there the camera passes through the arch to the banquet. Direct links open at their destination and the cinematic tour keeps its edited cuts. If your device has Reduce Motion enabled, use `?present&travel` on the server or `#present&travel` on the standalone file to opt into camera moves for a recording.
 
 | Start with | Watch for |
 | --- | --- |
@@ -72,6 +74,7 @@ Development tools use `npm ci` and Chrome or Playwright Chromium. You can set `B
 | `npm test` | Tests the world, timing, control marks, rigging, contacts, routes and camera clearances. |
 | `npm run verify` | Runs desktop, touch emulation, shader, networking and audio checks. |
 | `node tools/present.mjs` | Checks mouse selection, idle controls, dragging and the presentation shortcut in the hosted and offline players. |
+| `node tools/travel.mjs` | Samples every ordered pair of distinct views, checking continuity, wall crossings and arrival at the live camera. |
 | `node tools/selector.mjs` | Exercises the cameras, highlights, filters, shortcuts and links. |
 | `node tools/layout.mjs` | Checks the on-screen controls and camera picker at 30 window sizes without drawing the scene. |
 | `node tools/diffusion.mjs` | Checks the skin shader against a controlled transition from light to shadow, with and without occlusion. |

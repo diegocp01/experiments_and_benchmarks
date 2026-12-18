@@ -10,12 +10,18 @@ export function selector(orbit,stage,params,seek){
  const rows=get('frames'),filters=get('filters'),tour=get('tour');
  const status=get('current-view'),moment=get('moment');
  const cards=[],tabs=[];
- let filter=0,prior;
+ let filter=0,prior,pending;
  const titles=new Map(gallery.map(([id,name])=>[id,name]));
  const current=()=>cards.find(b=>b.dataset.view===orbit.selected);
  const visible=()=>cards.filter(b=>!b.hidden);
  function sync(){
   const id=orbit.selected;
+  if(pending&&id!==pending)pending=null;
+  if(pending&&!orbit.transitioning){
+   pending=null;
+   // Seeking draws a frame. Let the camera finish this frame first.
+   queueMicrotask(()=>{if(orbit.selected===id)skip()});
+  }
   if(prior===id)return;
   const touring=id==='tour';
   // Keep a shared URL in sync with the controls, keyboard and free orbit.
@@ -64,7 +70,7 @@ export function selector(orbit,stage,params,seek){
  function change(id){
   close();
   if(id==='tour'&&orbit.director)orbit.hold();
-  else orbit.aim(id,true,true);
+  else orbit.aim(id,false,true);
   // Choosing the opening angle explicitly also stops its initial drift.
   if(id==='home'||prior===id)prior=null;
   sync();
@@ -93,6 +99,12 @@ export function selector(orbit,stage,params,seek){
   const cue=highlight(orbit.selected);
   if(!cue)return;
   close();
+  if(orbit.transitioning){
+   pending=orbit.selected;
+   status.textContent=cue[0]+' on arrival';
+   stage.focus({preventScroll:true});
+   return;
+  }
   seek(cue[1]);
   updateAddress(args=>args.set('action','1'));
   status.textContent=cue[0];

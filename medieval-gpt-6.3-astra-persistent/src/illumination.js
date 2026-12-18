@@ -95,7 +95,7 @@ export function lampShadows(world,u,renderer,mobile) {
   for(const l of lamps){
    if(!raw){
     if(!frustum.intersectsSphere(l.volume))continue;
-    if(observer!==6&&observer!==9){
+    if(!camera.userData.opening&&observer!==6&&observer!==9){
      const sameFloor=observer>=0&&observer<=1&&l.room<=1||
         observer>=2&&observer<=4&&l.room>=2&&l.room<=4;
      if(!sameFloor&&observer!==l.room)continue;

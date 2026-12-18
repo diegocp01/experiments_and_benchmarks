@@ -713,7 +713,7 @@ export function cast(w,pipe) {
   const faceMid=(pipe.film?Infinity:pipe.mobile?5.19:6.72)*zoom;
   const faceNear=(pipe.mobile?2.633:3.06)*zoom;
   const inside=pipe.indoors?.();
-  const observer=pipe.raw?-2:observerChamber(eye.x,eye.y,eye.z);
+  const observer=pipe.raw||camera.userData.opening?-2:observerChamber(eye.x,eye.y,eye.z);
   let planes=frustum.planes;
   if(!inside){
    vp.copy(camera.projectionMatrix);

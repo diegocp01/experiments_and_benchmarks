@@ -650,6 +650,7 @@ float lampVisibility(int id,vec3 p,vec3 N){
 }
 uniform vec3 sun;
 uniform float clipWater;
+uniform vec4 passageCut;
 uniform float sunTexel;
 uniform float simple;
 uniform vec4 pin,pyres[3];
@@ -692,6 +693,15 @@ void main(){
  vec2 tx=dFdx(tex),ty=dFdy(tex);
  #ifndef COVERED
  if(clipWater>.5 && p.y<-.05)discard;
+ if(passageCut.w!=0.){
+  vec3 q=p-passageCut.xyz;
+  // A rounded arch through the outer thickness of the wall. The
+  // below-ground passage instead opens vertically through the soil.
+  if(passageCut.w>0.){
+   if(abs(q.z)<1.7 && q.y> -1.96 && abs(q.x)<passageCut.w &&
+      length(vec2(q.x,max(q.y-.45,0.)))<1.72)discard;
+  }else if(p.y>-2.56 && length(q.xz)<-passageCut.w)discard;
+ }
  #endif
  #ifdef SILK
  float hemCondition=unresolvedEdge(tex);
