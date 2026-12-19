@@ -1,0 +1,22 @@
+{
+  "name": "times-square-lava-dash",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node qa/routes.js && node qa/bus.js && node qa/support.js && node qa/traffic.js",
+    "start": "node serve.js",
+    "test:browser": "node qa/view.js && node qa/view.js phone && node qa/replay.js && node qa/realtime.js"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.2.5",
+    "@fontsource/barlow-condensed": "5.2.5",
+    "three": "0.174.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "meshoptimizer": "1.1.1",
+    "playwright": "1.65.0"
+  }
+}

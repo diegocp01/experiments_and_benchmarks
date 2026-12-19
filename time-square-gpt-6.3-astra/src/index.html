@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Times Square · New York City</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1222">
+  <link rel="icon" href="data:,">
+  <style>/*STYLES*/</style>
+</head>
+<body>
+  <canvas id="game" aria-label="Times Square. Drag to look around. Scroll or pinch to zoom."></canvas>
+  <div id="loading"><div class="brand">TIMES SQUARE<small>NEW YORK CITY</small></div><p id="loadText">Lighting up Broadway…</p></div>
+  <div id="introClock" role="timer" aria-label="Time until the street breaks" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle id="introRing" cx="12" cy="12" r="10" pathLength="1" stroke-dasharray="1" transform="rotate(-90 12 12)"/></svg>
+    <span id="introTime"></span>
+  </div>
+  <main id="hud" hidden>
+    <header>
+      <h1 class="brand"><small>NEW YORK CITY</small>TIMES SQUARE</h1>
+      <div id="clock">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.4"/><path d="M10 2h4m-2 0v3m7 1 1.5-1.5M12 9v5l3 1.5"/></svg>
+        <span id="timer">01:00</span><span id="decimal">.00</span>
+        <div class="track"><div id="meter"></div></div>
+      </div>
+      <nav>
+        <button id="mute" title="Mute sound (M)" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="on" d="M15.5 8.5Q19 12 15.5 15.5 M18.5 5Q25 12 18.5 19"/><path id="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+        <button id="clean" aria-label="Hide HUD" title="Clean mode (H). Double-tap to restore."><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+        <button id="pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" stroke-linecap="butt" d="M8 5v14m8-14v14"/></svg></button>
+      </nav>
+    </header>
+    <div id="tip"></div>
+    <div id="inrun"><span id="zone"></span><span id="count"></span></div>
+    <div id="pad"><div id="stick"></div></div>
+    <button id="leap" aria-label="Jump">JUMP</button>
+    <section id="dialog" hidden>
+      <div class="result">
+        <div id="eyebrow"></div>
+        <h2 id="headline"></h2>
+        <div id="stats"></div>
+        <button id="resume">Resume</button>
+        <button id="retry">Run again <kbd>R</kbd></button>
+      </div>
+      <footer>Executive Sedan and Luxury SUV by <a href="https://vinish.dev/free-3d-models/realistic-cars" rel="noopener" target="_blank">vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a> · Adapted for NYC traffic</footer>
+    </section>
+  </main>
+  <script>/*SCRIPT*/</script>
+</body>
+</html>

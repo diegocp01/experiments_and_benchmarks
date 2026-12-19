@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@luma.gl/constants": "^9.4.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "koffi": "^3.5.1",
+    "linkedom": "^0.18.15"
+  }
+}
