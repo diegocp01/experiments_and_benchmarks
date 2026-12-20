@@ -1,0 +1,20 @@
+{
+  "name": "the-last-flight",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs src/aircraft/check.mjs src/world/airport/check.mjs src/cabin/check.mjs src/world/boats/check.mjs",
+    "capture": "node tools/capture.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "1.65.0"
+  }
+}
