@@ -1,0 +1,6 @@
+{
+ "name":"san-francisco-the-big-one","private":true,"type":"module","version":"1.0.0",
+ "scripts":{"start":"node tools/server.mjs","dev":"node tools/server.mjs","build":"node tools/build.mjs"},
+ "dependencies":{"three":"0.180.0"},
+ "devDependencies":{"esbuild":"0.28.2","playwright":"1.65.0"}
+}
