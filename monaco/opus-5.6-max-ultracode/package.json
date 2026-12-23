@@ -1,0 +1,22 @@
+{
+  "name": "the-final-lap",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5199 --strictPort --host 127.0.0.1",
+    "build": "vite build",
+    "play": "node tools/serve.mjs dist 5200 --open",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "@webgpu/types": "^0.1.74",
+    "binaryen": "^132.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

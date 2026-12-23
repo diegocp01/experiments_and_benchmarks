@@ -1,0 +1,12 @@
+{
+  "note": "Shared anchors. World frame: x east, y up (sea 0), z south, metres. Local balcony frame: origin = middle of the terrace outer edge at finished floor level, +Z looks out over the track and harbour, +X = viewer's LEFT (north, towards Sainte Devote), +Y up.",
+  "sun": { "azimuthDeg": 257, "elevationDeg": 45, "local": "16:40, late May" },
+  "balcony": {
+    "origin": [-226.515, 22.30, 210.67], "rotationY": 1.6901, "s": 3214, "nOuterEdge": 12.0,
+    "facadeWidth": 23.9, "terraceDepth": 4.6, "ceiling": 3.0,
+    "camera": { "local": [1.2, 1.64, -1.25], "yawDeg": -14, "pitchDeg": -12, "note": "spawn eye point; the player may look 360 deg and zoom but does not walk" },
+    "footprintWorld": [[-238.06, 222.30], [-225.09, 222.55], [-227.94, 198.79], [-241.09, 200.04]], "roof": 25.4, "ground": 3.9
+  },
+  "timeline": { "handoverStart": 18.0, "helmetEntry": 23.8, "control": 24.0, "playerAtS": { "18.0": 2925, "23.6": 3214 } },
+  "replacedBuildings": [1081601379]
+}

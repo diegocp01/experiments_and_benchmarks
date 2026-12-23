@@ -1,0 +1,40 @@
+{
+  "note": "Fictional teams and drivers. Order = race order at the moment the experience opens (22 cars). skill/aggression/etc are 0..1.",
+  "teams": {
+    "VES": {"name": "Vesper Grand Prix", "short": "Vesper", "primary": "#2a1650", "secondary": "#ff5a4a", "accent": "#fff3e4", "finish": "deep violet metallic fading to hot coral, clearcoat"},
+    "KES": {"name": "Kestrel Motorsport", "short": "Kestrel", "primary": "#eef0f2", "secondary": "#101214", "accent": "#b8ff2c", "finish": "pearl white gloss, black engine cover, neon lime edges"},
+    "ARD": {"name": "Ardenti Corse", "short": "Ardenti", "primary": "#6d0f1f", "secondary": "#d8a944", "accent": "#f6ead2", "finish": "burgundy candy, satin gold"},
+    "NOR": {"name": "Northline Racing", "short": "Northline", "primary": "#0b6f78", "secondary": "#f4f7f7", "accent": "#ffb000", "finish": "petrol teal gloss, white bands"},
+    "MER": {"name": "Meridian GP", "short": "Meridian", "primary": "#0f3a2b", "secondary": "#b08a4a", "accent": "#e9e2cf", "finish": "forest green satin, brass"},
+    "KAG": {"name": "Kagami Racing", "short": "Kagami", "primary": "#f7f5f0", "secondary": "#e5341d", "accent": "#1a1a1a", "finish": "matte white, vermilion arcs"},
+    "SOL": {"name": "Solaris Autosport", "short": "Solaris", "primary": "#ffc400", "secondary": "#111111", "accent": "#ffffff", "finish": "sunflower gloss, black"},
+    "LUM": {"name": "Equipe Lumiere", "short": "Lumiere", "primary": "#1238d6", "secondary": "#ff6fb1", "accent": "#ffffff", "finish": "electric blue pearl, pink"},
+    "HAL": {"name": "Halden Engineering", "short": "Halden", "primary": "#33373b", "secondary": "#ff6a00", "accent": "#d7dbdf", "finish": "matte graphite, safety orange"},
+    "IRH": {"name": "Iron Harbor Racing", "short": "Iron Harbor", "primary": "#13223f", "secondary": "#f2f2f2", "accent": "#d2202f", "finish": "navy gloss, white and red stripe"},
+    "TUN": {"name": "Tundra Racing", "short": "Tundra", "primary": "#a9efd6", "secondary": "#22282b", "accent": "#ffffff", "finish": "icy mint satin, charcoal"}
+  },
+  "cars": [
+    {"id": 0, "team": "KES", "no": 7,  "code": "VAR", "driver": "Elias Varga",       "nat": "HUN", "skill": 0.965, "aggression": 0.35, "defence": 0.55, "reaction": 0.95, "risk": 0.30, "consistency": 0.97},
+    {"id": 1, "team": "ARD", "no": 19, "code": "MOR", "driver": "Luca Moretti",      "nat": "ITA", "skill": 0.950, "aggression": 0.70, "defence": 0.75, "reaction": 0.88, "risk": 0.65, "consistency": 0.86},
+    {"id": 2, "team": "NOR", "no": 36, "code": "REY", "driver": "Callum Reyes",      "nat": "GBR", "skill": 0.930, "aggression": 0.50, "defence": 0.62, "reaction": 0.85, "risk": 0.50, "consistency": 0.80},
+    {"id": 3, "team": "VES", "no": 28, "code": "YOU", "driver": "Player",            "nat": "",    "skill": 0.945, "aggression": 0.55, "defence": 0.60, "reaction": 0.90, "risk": 0.50, "consistency": 0.90, "player": true},
+    {"id": 4, "team": "HAL", "no": 39, "code": "HAV", "driver": "Viktor Halvorsen",  "nat": "NOR", "skill": 0.945, "aggression": 0.92, "defence": 0.70, "reaction": 0.90, "risk": 0.85, "consistency": 0.78},
+    {"id": 5, "team": "KAG", "no": 47, "code": "TAK", "driver": "Ren Takeda",        "nat": "JPN", "skill": 0.935, "aggression": 0.45, "defence": 0.50, "reaction": 0.93, "risk": 0.35, "consistency": 0.93},
+    {"id": 6, "team": "MER", "no": 42, "code": "ASH", "driver": "Theo Ashworth",     "nat": "GBR", "skill": 0.925, "aggression": 0.55, "defence": 0.85, "reaction": 0.84, "risk": 0.45, "consistency": 0.88},
+    {"id": 7, "team": "LUM", "no": 25, "code": "CAR", "driver": "Julien Carrel",     "nat": "FRA", "skill": 0.920, "aggression": 0.65, "defence": 0.60, "reaction": 0.86, "risk": 0.60, "consistency": 0.82},
+    {"id": 8, "team": "KES", "no": 71, "code": "CAS", "driver": "Noor Castellan",    "nat": "NED", "skill": 0.940, "aggression": 0.60, "defence": 0.55, "reaction": 0.91, "risk": 0.55, "consistency": 0.90},
+    {"id": 9, "team": "SOL", "no": 58, "code": "QUI", "driver": "Mateo Quiroga",     "nat": "ARG", "skill": 0.915, "aggression": 0.85, "defence": 0.65, "reaction": 0.87, "risk": 0.80, "consistency": 0.75},
+    {"id": 10,"team": "NOR", "no": 66, "code": "NYB", "driver": "Astrid Nyberg",     "nat": "SWE", "skill": 0.922, "aggression": 0.40, "defence": 0.55, "reaction": 0.90, "risk": 0.30, "consistency": 0.94},
+    {"id": 11,"team": "ARD", "no": 91, "code": "FON", "driver": "Dario Fontana",     "nat": "SUI", "skill": 0.912, "aggression": 0.58, "defence": 0.70, "reaction": 0.83, "risk": 0.55, "consistency": 0.84},
+    {"id": 12,"team": "TUN", "no": 88, "code": "KOS", "driver": "Aleksi Koskinen",   "nat": "FIN", "skill": 0.910, "aggression": 0.38, "defence": 0.48, "reaction": 0.92, "risk": 0.28, "consistency": 0.95},
+    {"id": 13,"team": "VES", "no": 82, "code": "BRA", "driver": "Ilse Brandt",       "nat": "GER", "skill": 0.918, "aggression": 0.52, "defence": 0.58, "reaction": 0.88, "risk": 0.42, "consistency": 0.89},
+    {"id": 14,"team": "IRH", "no": 61, "code": "BOO", "driver": "Tyler Boone",       "nat": "USA", "skill": 0.900, "aggression": 0.78, "defence": 0.68, "reaction": 0.82, "risk": 0.75, "consistency": 0.76},
+    {"id": 15,"team": "MER", "no": 24, "code": "RAM", "driver": "Priya Raman",       "nat": "IND", "skill": 0.908, "aggression": 0.48, "defence": 0.52, "reaction": 0.89, "risk": 0.40, "consistency": 0.90},
+    {"id": 16,"team": "KAG", "no": 74, "code": "ISH", "driver": "Sora Ishii",        "nat": "JPN", "skill": 0.902, "aggression": 0.62, "defence": 0.50, "reaction": 0.90, "risk": 0.58, "consistency": 0.83},
+    {"id": 17,"team": "SOL", "no": 85, "code": "DUA", "driver": "Rafael Duarte",     "nat": "BRA", "skill": 0.905, "aggression": 0.72, "defence": 0.60, "reaction": 0.86, "risk": 0.68, "consistency": 0.79},
+    {"id": 18,"team": "LUM", "no": 52, "code": "DEL", "driver": "Margaux Delorme",   "nat": "FRA", "skill": 0.898, "aggression": 0.44, "defence": 0.66, "reaction": 0.87, "risk": 0.36, "consistency": 0.91},
+    {"id": 19,"team": "HAL", "no": 93, "code": "REI", "driver": "Otto Reinholt",     "nat": "AUT", "skill": 0.895, "aggression": 0.50, "defence": 0.55, "reaction": 0.81, "risk": 0.46, "consistency": 0.85},
+    {"id": 20,"team": "IRH", "no": 68, "code": "ORT", "driver": "Camila Ortega",     "nat": "MEX", "skill": 0.897, "aggression": 0.66, "defence": 0.57, "reaction": 0.88, "risk": 0.62, "consistency": 0.80},
+    {"id": 21,"team": "TUN", "no": 78, "code": "ZHA", "driver": "Wen Zhao",          "nat": "CHN", "skill": 0.890, "aggression": 0.42, "defence": 0.50, "reaction": 0.85, "risk": 0.33, "consistency": 0.88}
+  ]
+}
