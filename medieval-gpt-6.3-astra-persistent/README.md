@@ -6,9 +6,7 @@ An 80-second medieval siege seen through 40 selectable cameras. The film, the in
 
 ## Open
 
-This checkout contains the source code and asset manifests. To run the scene or the full test suite, copy the original Nightfall `assets/` and `audio/` directories into this folder alongside `server.mjs`. The textures, camera thumbnails, binary scene data, recordings and standalone HTML are excluded from Git.
-
-With those files in place, run `npm start` using Node.js 20 or later. Open the printed address, usually [127.0.0.1:4174](http://127.0.0.1:4174/), in a WebGL 2 browser with hardware acceleration. To build the offline page, run `npm ci` and `npm run standalone`, then open `Vesper-Keep-Nightfall.html`.
+The textures, terrain, camera thumbnails and ten sound recordings are included. From this folder, run `npm start` using Node.js 20 or later. Open the printed address, usually [127.0.0.1:4174](http://127.0.0.1:4174/), in a WebGL 2 browser with hardware acceleration. To build the offline page, run `npm ci` and `npm run standalone`, then open `Vesper-Keep-Nightfall.html`.
 
 There are lightning flashes, loud impacts and a ringing bell. Audio starts muted. Use the speaker button or **M** to hear “The Last Watch”, the voices in the hall and the changing acoustics through the keep.
 

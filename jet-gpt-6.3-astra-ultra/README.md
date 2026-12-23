@@ -46,4 +46,4 @@ The location, jet and crowd are original CG. The geography is rescaled. Reflecti
 
 Download [Afterburn.html](Afterburn.html) using GitHub’s **Download raw file** button and open it locally. No installation is required. You can also run `npm start` in this directory and visit [localhost](http://127.0.0.1:4179/).
 
-The HTML includes the textures, terrain and mixed audio needed for playback. Rebuilding the HTML and running the physics tests require the original `assets/` directory, which is omitted from this repository. See [CREDITS.md](CREDITS.md) for the sources.
+To rebuild with the included textures, terrain and sound recordings, run `npm ci` and `npm run build` in this directory. See [CREDITS.md](CREDITS.md) for the sources.
