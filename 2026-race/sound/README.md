@@ -4,9 +4,11 @@
 
 The effects were generated in [ElevenLabs Sound Effects v3](https://elevenlabs.io/app/sound-effects). They simulate motorsport audio. The film contains no live race recordings, music, commentary or engine oscillators.
 
-## Rebuild
+## Playback and production
 
-Run `npm run audio` from the project root with Node and FFmpeg. Then run `npm run build` to embed the new mixes in the replay. The source audio is local and the rebuild uses no generation credits.
+The game build uses the included `race.m4a` and `orbit.m4a`. The steps below describe the original mixing process and require the separate WAV masters.
+
+Run `npm run audio` from the project root with Node and FFmpeg. Then run `npm run build` to embed the new mixes in the replay. Mixing uses local files and no generation credits.
 
 - `mix.mjs` renders the 76-second director mix to stereo 48 kHz `race.wav` for the film and `race.m4a` for playback. It samples the same car positions and cameras as the film every 5 ms. Use `node sound/mix.mjs --plan` to print the cut list.
 - The four trackside passes center on 14.70, 32.70, 56.70 and 71.78 seconds. The sound moves across the frame with the cars. The August cockpit shot uses close transmission sounds from 42.00 to 45.40 seconds. The final pass fades into the grandstand.
@@ -15,7 +17,7 @@ Run `npm run audio` from the project root with Node and FFmpeg. Then run `npm ru
 
 ## Source takes
 
-All 33 source WAVs in `samples/` came from nine SFX v3 generations. Duration was set to Auto and prompt influence to 30%. The two continuous sets used Loop. Numbers preserve the original take order within each set.
+The 33 source WAVs used during production came from nine SFX v3 generations. Duration was set to Auto and prompt influence to 30%. The two continuous sets used Loop. Numbers preserve the original take order within each set.
 
 | Filename stem | Seconds per take | Subject |
 | --- | ---: | --- |

@@ -58,7 +58,7 @@ The built-in OpenAI image generation tool created the thirteen image textures in
 
 ## Build and test
 
-The standalone HTML includes everything needed to play. To rebuild it, restore the original textures, vehicle meshes and sound effects in `src/assets/`. These separate files are omitted from Git. Use Node.js 20 or later with npm. A fresh install requires network access. The installed game runs offline.
+The standalone HTML includes everything needed to play. The textures, vehicle meshes and sound effects for rebuilding are in `src/assets/`. Use Node.js 20 or later with npm. A fresh install requires network access. The installed game runs offline.
 
 ```sh
 npm ci

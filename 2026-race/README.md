@@ -13,21 +13,9 @@
 
 ## Rebuild
 
-The included HTML plays offline with sound. A full rebuild requires the original road textures, HDR lighting map and audio samples, which are embedded or mixed into the replay and omitted as standalone files.
+Open `index.html` directly to play offline. To rebuild it, run `npm ci` and `npm run build` in this directory. The build embeds the road textures, HDR lighting map and both audio mixes.
 
-Use Node.js, Chrome and FFmpeg with libx264. Run the commands from this directory. The HTML contains the lighting, road textures, fonts, audio and the leaderboard extract.
-
-```sh
-npm ci
-npm test
-npm run audio
-npm run build
-npm run test:replay
-OUT=review/new-frames npm run render
-OUT=review/new-frames npm run encode
-```
-
-Choose a fresh frame directory after editing the animation. The renderer resumes an existing frame set. Set FFMPEG to your binary path if it is outside PATH. To inspect selected seconds, run `node tools/capture.mjs 0 8 43 69.6 74`.
+The optional audio production and movie export scripts use the original source recordings and an uncompressed film mix. Those production files are separate from the playable replay.
 
 ## Credits
 
