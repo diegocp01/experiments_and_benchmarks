@@ -1,0 +1,15 @@
+{
+  "name": "monaco-final-lap",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/server.js",
+    "build": "node tools/build.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  }
+}
