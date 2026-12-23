@@ -1,0 +1,985 @@
+Build **MONACO GRAND PRIX: THE FINAL LAP**, the most photorealistic, cinematic, interactive 3D Formula 1 racing experience you can get running in a browser.
+
+I want to see how far GPT-6.3 Astra can push real-time graphics, vehicle physics, environmental simulation, artificial intelligence, sound design and interactive storytelling.
+
+You have complete creative and technical freedom over the implementation. Make ambitious engineering decisions, experiment with different approaches and solve difficult rendering and physics problems from first principles when necessary.
+
+## THE EXPERIENCE
+
+Imagine you're standing on the balcony of a luxury apartment overlooking the Circuit de Monaco during the Monaco Grand Prix.
+
+It's a beautiful Sunday afternoon on the French Riviera.
+
+The Mediterranean Sea is shimmering beneath the sunlight. Superyachts fill Port Hercule. Thousands of spectators occupy the grandstands. Helicopters circle above the city. Flags move gently in the coastal breeze.
+
+You're surrounded by people enjoying the race.
+
+Someone beside you is recording with their phone. A waiter walks past carrying champagne. Two spectators are discussing the championship standings.
+
+You can hear Formula 1 cars accelerating somewhere in the distance, their engines reverberating between the buildings.
+
+Then, suddenly...
+
+Two cars emerge from around the corner at extraordinary speed.
+
+The sound is overwhelming.
+
+They pass directly beneath your balcony, separated by less than half a second.
+
+You turn your head to follow them as they disappear between the buildings.
+
+Everything feels like you're actually attending the Monaco Grand Prix.
+
+The user thinks they're exploring an extraordinarily realistic spectator simulation.
+
+Then, exactly 18 seconds later...
+
+The camera locks onto a Formula 1 car approaching the main straight.
+
+It accelerates toward the vehicle, dives from the balcony, flies inches above the asphalt, passes alongside the spinning rear tire, rises over the rear wing and seamlessly enters the driver's helmet.
+
+The sound changes completely.
+
+You're gripping the steering wheel.
+
+You're traveling at over 250 km/h.
+
+There are three cars ahead of you.
+
+Your race engineer comes over the radio.
+
+**"Two laps remaining. You're P4. The podium is yours if you want it."**
+
+The steering wheel becomes responsive.
+
+**You're racing in the Monaco Grand Prix.**
+
+That transition from watching something extraordinary to suddenly being responsible for doing it yourself is the creative foundation of this entire experience.
+
+Protect it throughout development.
+
+## ART DIRECTION AND VISUAL REFERENCES
+
+Before implementing the detailed environments, research real photographic and video references.
+
+Study Formula 1 onboard footage, Monaco Grand Prix broadcasts, spectator recordings, luxury apartment balconies, trackside photography, race engineering footage, open-wheel racing cars, pit lanes and the architecture of Monte Carlo.
+
+Use Google Maps, Street View, satellite imagery, onboard recordings and real circuit layouts to understand the geography, elevation changes, corner geometry and surrounding infrastructure.
+
+Study how Monaco looks from multiple perspectives, particularly how dramatically the environment changes between an elevated spectator position and a driver's perspective just centimeters above the asphalt.
+
+Use image generation to establish ambitious cinematic visual targets for these ten moments:
+
+1. The luxury apartment balcony overlooking the circuit.
+2. Two Formula 1 cars racing beneath the spectator.
+3. An aerial view of Monaco during the race.
+4. The cinematic descent toward the racing car.
+5. The driver's perspective approaching Sainte Dévote.
+6. Racing through Casino Square.
+7. Two cars navigating the Fairmont Hairpin.
+8. Accelerating through the Monaco tunnel.
+9. A wheel-to-wheel overtake beside the harbor.
+10. Crossing the finish line surrounded by thousands of spectators.
+
+Save these references and use them throughout development to evaluate the actual rendered game. Begin implementation without waiting for my approval.
+
+The final experience must consist of genuine, interactive 3D environments and simulations.
+
+Study the references for composition, scale, lighting, materials, architecture and believable physical detail. Avoid using flat generated images as substitutes for explorable geometry or physically animated objects.
+
+## THE FIRST 18 SECONDS
+
+This is the most important visual part of the entire experience. Make it spectacular enough to go viral independently of the game.
+
+Let me drag the mouse to look around freely in 360 degrees and scroll to zoom.
+
+I want to lean over the balcony, look down at the circuit, inspect the passing cars, turn toward the neighboring apartments, examine the people around me and look toward the Mediterranean.
+
+Every direction should be as convincing as the opening composition.
+
+Build an exceptionally detailed, occupied luxury apartment terrace overlooking a geographically appropriate section of the circuit.
+
+Include:
+
+- Marble flooring.
+- Glass balcony railings.
+- Outdoor furniture.
+- Champagne glasses.
+- Half-finished drinks.
+- Luxury watches and sunglasses.
+- Tables with food and refreshments.
+- Potted Mediterranean plants.
+- Curtains moving gently in the breeze.
+- An occupied apartment interior behind the balcony.
+- Television screens showing the actual ongoing race.
+
+Spectators should breathe, blink, move naturally, adjust their posture, use their phones, take photographs, point toward approaching cars and interact with one another.
+
+Some should wear racing merchandise. Others should be dressed for an exclusive hospitality event.
+
+When cars approach, spectators should turn their heads and follow them naturally.
+
+Think about the small imperfections that communicate reality.
+
+Condensation forming on a cold glass. Fingerprints catching sunlight on the balcony railing. The movement of someone's shirt in the breeze. Reflections of passing cars in neighboring windows. A spectator temporarily obstructing your view while taking a photograph.
+
+I want to hear conversations in different languages, glasses touching, distant race commentary, helicopters overhead and the progressively increasing sound of approaching engines.
+
+The race must already be happening in real time.
+
+Every car passing beneath the balcony should be a genuine participant in the race the player will eventually enter.
+
+If I zoom into a vehicle during the opening sequence, I should see the driver operating the steering wheel, the suspension responding to the road surface and the tires physically rotating.
+
+Make the experience feel like footage recorded from a real spectator's perspective, with subtle natural head movement and believable camera exposure.
+
+No menus, start screens, instructions, background music or gameplay indicators.
+
+Only a small, understated 18-second countdown in the top-right corner.
+
+The countdown begins once the scene is fully loaded and visible. Disable driving controls during this period.
+
+## THE TRANSITION
+
+At exactly 18 seconds, create one of the most ambitious cinematic camera transitions ever implemented in a browser game.
+
+This moment should feel like a continuous, impossible camera shot captured by an extraordinarily fast racing drone.
+
+The entire transition should last approximately four to six seconds.
+
+**Stage 1 — The discovery**
+
+The camera smoothly redirects the spectator's attention toward an approaching Formula 1 car.
+
+The surrounding conversations become quieter.
+
+The sound of the approaching engine becomes dominant.
+
+The camera begins moving toward the edge of the balcony.
+
+**Stage 2 — The dive**
+
+The camera clears the balcony railing and rapidly descends toward the circuit.
+
+Apartment balconies, spectators, fencing, streetlights and advertising boards rush past.
+
+The camera approaches the asphalt as the racing car emerges into view.
+
+Make the acceleration feel extraordinary.
+
+**Stage 3 — The pursuit**
+
+The camera matches the actual velocity of the racing car.
+
+For a brief moment, we're traveling alongside it at racing speed.
+
+I want to see the exposed carbon fiber, spinning wheels, vibrating mirrors, suspension movement, heat distortion, tire deformation and sunlight reflecting off the bodywork.
+
+The camera moves within centimeters of the rear tire.
+
+It follows the aerodynamic surfaces toward the rear wing, rises above the engine cover and advances toward the cockpit.
+
+**Stage 4 — The transfer**
+
+The camera approaches the driver's helmet.
+
+For a fraction of a second, we see the city reflected in the curved visor.
+
+The camera passes seamlessly through the visor and settles precisely at the driver's eye position.
+
+The exterior engine sound becomes muffled by the helmet.
+
+The driver's breathing becomes audible.
+
+The steering wheel vibrates beneath gloved hands.
+
+The digital dashboard is alive.
+
+The race engineer speaks over the radio.
+
+The player is now physically inside the same car they were watching from the balcony.
+
+Everything must happen in one continuous three-dimensional world.
+
+Maintain the vehicle's exact position, orientation, velocity, steering angle, gear, tire condition, race position, surrounding competitors and environmental conditions throughout the transition.
+
+No cuts.
+
+No loading screens.
+
+No teleportation.
+
+No switching to an unrelated scene.
+
+Build the camera trajectory around the actual moving vehicle and the surrounding geometry. Prevent the camera from clipping through buildings, barriers, fencing or other cars.
+
+Make this transition so extraordinary that someone would want to replay the experience simply to watch it again.
+
+## THE REVEAL
+
+You hear the race engineer through the radio:
+
+*"Two laps remaining. You're P4. The podium is yours if you want it."*
+
+A minimal message appears:
+
+**YOU HAVE CONTROL.**
+
+The car ahead begins braking for the first corner.
+
+The player must react.
+
+The user realizes this is a game.
+
+## THE GAME
+
+The objective is to finish on the podium at the Monaco Grand Prix.
+
+You begin in fourth position with two laps remaining.
+
+Third place is directly ahead.
+
+Second place is within reach.
+
+First place is possible through exceptional driving.
+
+Behind you, another driver is aggressively attempting to take your position.
+
+Design a challenging but accessible 150–240 second racing experience.
+
+The player must navigate the complete Circuit de Monaco, managing extraordinary speeds, narrow streets, elevation changes, braking zones, tire grip and intelligent competitors.
+
+I want the player to experience:
+
+- Braking from extraordinary speeds with a concrete barrier directly ahead.
+- Accelerating uphill between luxury apartment buildings.
+- Navigating the tightest hairpin on the circuit.
+- Driving inches away from steel barriers.
+- Emerging from a dark tunnel into intense Mediterranean sunlight.
+- Fighting for position beside the harbor.
+- Catching another driver's slipstream.
+- Locking a front tire under heavy braking.
+- Recovering from oversteer.
+- Attempting an overtake with almost no room for error.
+- Defending a position through the final corners.
+- Crossing the finish line with another vehicle alongside them.
+
+Create genuine opportunities for overtaking.
+
+The opponent ahead might brake too late, defend the inside line, lose traction exiting a corner or make a small mistake under pressure.
+
+The player should be able to exploit these opportunities.
+
+Avoid artificial rubber-banding, predetermined race outcomes, invisible walls and scripted overtakes.
+
+The player must genuinely control the car and determine the outcome.
+
+## THE CIRCUIT
+
+Recreate the complete Circuit de Monaco with exceptional geographical and architectural accuracy.
+
+The circuit itself is one of the main characters of this experience.
+
+Research real track dimensions, elevation changes, corner radii, camber, gradients, road widths, barrier placement, curbs, drainage covers, braking markers and racing lines.
+
+Build the entire approximately 3.337-kilometer circuit, including all 19 corners.
+
+Give every recognizable section its own visual and physical identity.
+
+### Sainte Dévote
+
+A narrow, intimidating right-hand corner immediately following the main straight.
+
+The player must brake aggressively while surrounded by competitors, barriers and spectators.
+
+### Beau Rivage
+
+The dramatic uphill acceleration toward Monte Carlo.
+
+Buildings rise on both sides of the circuit as the engine climbs through the gears.
+
+### Massenet and Casino Square
+
+Recreate the extraordinary architecture of Monte Carlo, including the casino, surrounding luxury hotels, palm trees, landscaped gardens and occupied balconies.
+
+Sunlight reflects from expensive buildings and polished windows.
+
+### Mirabeau
+
+A steep downhill braking zone surrounded by buildings, barriers and spectators.
+
+Make the elevation change genuinely perceptible from the cockpit.
+
+### Fairmont Hairpin
+
+One of the most important visual moments of the entire experience.
+
+Recreate the famous hairpin with exceptional precision.
+
+The player should physically rotate the steering wheel through an extreme angle while navigating the tight corner.
+
+I want to see suspension components moving, front wheels turning, competitors crawling around the bend and hundreds of spectators watching from above.
+
+### Portier
+
+The approach toward the tunnel, with buildings giving way to glimpses of the Mediterranean.
+
+The player must manage traction carefully while accelerating toward one of the fastest sections of the circuit.
+
+### The Tunnel
+
+Make this a spectacular audiovisual experience.
+
+The environment becomes darker. Artificial lights streak overhead. Reflections race across the car's bodywork. The engine sound becomes deafening as it reverberates through the enclosed space.
+
+The player approaches the tunnel exit at extraordinary speed.
+
+For a brief moment, intense Mediterranean sunlight overwhelms the driver's vision before exposure adapts naturally.
+
+The harbor suddenly opens in front of them.
+
+A difficult braking zone is approaching.
+
+### Nouvelle Chicane
+
+Create one of the best overtaking opportunities on the circuit.
+
+The player must brake heavily after exiting the tunnel, potentially alongside another driver, while navigating a narrow sequence of corners.
+
+### Tabac and Swimming Pool
+
+High-speed direction changes beside the harbor.
+
+Superyachts, packed grandstands, photographers, flags and the Mediterranean Sea create an extraordinary sense of speed.
+
+### La Rascasse and Anthony Noghès
+
+The final technical section.
+
+The player must maintain concentration, defend their position and maximize acceleration onto the main straight.
+
+Every corner should have a distinct identity that can be recognized independently of the interface.
+
+I should be able to explore the circuit with a free camera and recognize Monaco from almost any position.
+
+## THE FORMULA 1 CAR
+
+Create an exceptionally detailed modern Formula 1 car inspired by contemporary 2026 open-wheel racing engineering.
+
+Design original, professional racing liveries for multiple fictional teams, with distinct visual identities, colors, driver numbers and aerodynamic details.
+
+Research actual technical references and build a coherent vehicle.
+
+Model:
+
+- Front and rear wings.
+- Carbon-fiber monocoque.
+- Aerodynamic bodywork.
+- Halo protection structure.
+- Exposed suspension components.
+- Steering linkages.
+- Brake ducts.
+- Wheel assemblies.
+- Slick racing tires.
+- Floor and diffuser.
+- Rear rain light.
+- Cooling openings.
+- Mirrors.
+- Antennas and onboard cameras.
+- Driver helmet and racing suit.
+- Mechanical fasteners and individual carbon-fiber surfaces.
+
+I want to be able to zoom into the vehicle and inspect the weave of the carbon fiber, rubber particles attached to the tires, tiny scratches on the aerodynamic surfaces and heat discoloration near mechanical components.
+
+The vehicle should remain convincing from a distant spectator's balcony all the way down to individual steering wheel buttons.
+
+## THE COCKPIT
+
+The cockpit is the second most important visual environment after the opening spectator experience.
+
+Create an extraordinarily detailed driver's perspective.
+
+Place the camera at a physically believable eye position inside the helmet.
+
+I want to see:
+
+- The curvature of the helmet visor.
+- Subtle visor reflections.
+- The halo structure.
+- The driver's gloved hands.
+- Exposed carbon fiber.
+- Front tires and suspension assemblies.
+- Real-time rearview mirrors.
+- A functioning digital steering wheel.
+- Individual rotary switches and buttons.
+- Illuminated shift indicators.
+- The changing shadows of surrounding buildings.
+
+The steering wheel must be connected to the actual steering system.
+
+The driver's hands should remain correctly attached to the wheel throughout every steering movement, including the extreme steering angles required at the Fairmont Hairpin.
+
+The front wheels should visibly respond to steering inputs.
+
+The suspension should compress under braking and extend under acceleration.
+
+The driver's head should respond naturally to acceleration, braking, lateral forces, curb impacts and collisions.
+
+The digital steering wheel should display actual simulation data:
+
+- Current gear.
+- Speed.
+- Engine RPM.
+- Lap number.
+- Race position.
+- Battery charge.
+- Energy deployment.
+- Tire temperatures.
+- Tire condition.
+- Brake bias.
+- Time gap to the car ahead.
+- Time gap to the car behind.
+- Lap delta.
+
+Every important visual system should agree with the underlying physics.
+
+## THE PHYSICS ENGINE
+
+This is one of the most technically ambitious parts of the project.
+
+Invest significant engineering effort here.
+
+Build a believable real-time Formula 1 vehicle simulation accounting for:
+
+- Vehicle mass and weight distribution.
+- Individual wheel contact.
+- Suspension geometry.
+- Engine torque curves.
+- Hybrid power delivery.
+- Gear ratios.
+- Aerodynamic drag.
+- Speed-dependent downforce.
+- Aerodynamic balance.
+- Active aerodynamic behavior where appropriate.
+- Ground effect.
+- Tire slip angles.
+- Longitudinal and lateral grip.
+- Tire temperature.
+- Tire degradation.
+- Brake temperatures.
+- Brake lockups.
+- Weight transfer.
+- Understeer and oversteer.
+- Traction loss.
+- Slipstream.
+- Aerodynamic disturbance from preceding vehicles.
+- Road camber and elevation.
+- Curb interaction.
+- Collision forces.
+- Progressive mechanical damage.
+
+The car should feel incredibly fast, lightweight, responsive and physically connected to the road.
+
+At high speeds, aerodynamic forces should allow extraordinary cornering performance.
+
+At low speeds, mechanical grip and steering behavior should become more important.
+
+Braking should feel almost violent.
+
+Driving over a curb should disturb the suspension, affect tire contact and produce a corresponding movement inside the cockpit.
+
+Accelerating too aggressively out of a slow corner should create a genuine possibility of losing rear traction.
+
+Give the player the sensation of controlling an extraordinarily sophisticated racing machine.
+
+Use configurable driving assistance so someone who has never played a racing simulator can succeed after a few attempts.
+
+Include optional automatic transmission, traction assistance, braking assistance and a dynamic racing line.
+
+Experienced players should be able to disable these systems.
+
+## THE OTHER DRIVERS
+
+Build a complete grid of intelligent racing competitors.
+
+Each competitor should have an individual identity, driving style, skill level, aggression, reaction time and risk tolerance.
+
+Some drivers should be exceptionally precise.
+
+Others should be aggressive under braking.
+
+Some should defend aggressively while others prioritize avoiding collisions.
+
+Each vehicle should operate through the same underlying physical environment as the player's vehicle.
+
+Develop racing intelligence capable of:
+
+- Following and adapting racing lines.
+- Identifying braking points.
+- Managing corner entry and exit speeds.
+- Evaluating overtaking opportunities.
+- Defending the inside line.
+- Avoiding collisions.
+- Responding to damaged vehicles.
+- Recovering from mistakes.
+- Managing tire condition.
+- Responding to flags and track conditions.
+- Recognizing when another vehicle is alongside them.
+
+Competitors should be aware of the player's position.
+
+If I attempt to overtake down the inside of a corner, the opposing driver should respond intelligently.
+
+If I apply pressure for several corners, a competitor might make a small, physically believable mistake.
+
+If two cars collide, the vehicles behind them should react.
+
+Allow unexpected racing stories to emerge naturally from the simulation.
+
+## DAMAGE AND COLLISIONS
+
+Monaco is unforgiving.
+
+The barriers are extraordinarily close.
+
+Make every centimeter matter.
+
+Build a progressive vehicle damage system.
+
+Light contact with a barrier might scratch the paint, produce sparks and slightly damage an aerodynamic component.
+
+A stronger impact might break part of the front wing.
+
+Wheel-to-wheel contact could damage the suspension, create a puncture or change steering alignment.
+
+Broken aerodynamic components should affect actual vehicle performance.
+
+A damaged front wing should create understeer. A puncture should change the vehicle's behavior. A damaged suspension assembly should produce corresponding visual and mechanical consequences.
+
+Carbon-fiber fragments should separate with believable mass, angular velocity and momentum.
+
+Tires should leave marks on barriers and asphalt.
+
+Vehicles should generate sparks when the floor contacts the road.
+
+Keep all collision sequences non-graphic.
+
+Allow immediate retries without repeating the spectator introduction.
+
+## THE WORLD
+
+Recreate Monaco as a living, breathing Mediterranean city during one of the most prestigious sporting events in the world.
+
+Study real terrain elevations, architectural styles, building placement, road infrastructure, vegetation, coastlines and harbor layouts.
+
+Include:
+
+- The Monte Carlo Casino.
+- Hôtel de Paris.
+- The Fairmont Monte Carlo.
+- Port Hercule.
+- The surrounding mountains.
+- Mediterranean apartment buildings.
+- Luxury hotels.
+- Rooftop terraces.
+- Private swimming pools.
+- Restaurants and cafes.
+- Grandstands.
+- Pedestrian bridges.
+- Safety fencing.
+- Trackside photographers.
+- Marshals and race officials.
+- Pit garages.
+- Team personnel.
+- Broadcast cameras.
+- Helicopters.
+- Support vehicles.
+- Superyachts.
+- Smaller boats and tenders.
+- Seagulls.
+- Thousands of spectators.
+
+Every balcony overlooking the circuit should feel occupied.
+
+Some spectators should be waving flags. Others should be taking photographs, drinking champagne or watching the race.
+
+When the player performs an overtake, nearby spectators should react.
+
+The harbor should contain individually detailed yachts with occupants, furniture, reflective windows, antennas and subtle movement caused by the water.
+
+Create realistic Mediterranean water with reflections, depth, gentle waves, boat wakes and sunlight sparkling across the surface.
+
+Build a world that remains convincing from a helicopter hundreds of meters above the city all the way down to a driver's perspective centimeters above the asphalt.
+
+## THE SENSATION OF SPEED
+
+This deserves its own dedicated engineering effort.
+
+I want the player to understand what driving through Monaco at 280 km/h actually feels like.
+
+Use physically coherent visual references to communicate speed:
+
+- Nearby barriers passing within centimeters.
+- Rapidly changing reflections.
+- Trackside fencing.
+- Peripheral motion.
+- Road surface detail.
+- Shadows moving across the cockpit.
+- Buildings rapidly expanding through the field of view.
+- Subtle helmet vibration.
+- Suspension movement.
+- Aerodynamic noise.
+- Directional motion blur.
+- Rapidly approaching braking markers.
+
+Avoid excessive artificial camera shake, exaggerated field-of-view changes and cheap speed-line effects.
+
+The geometry, lighting, sound and physical movement of the environment should communicate most of the speed.
+
+The difference between navigating the Fairmont Hairpin at approximately 45 km/h and accelerating through the tunnel at over 250 km/h should be extraordinary.
+
+## RACE ENGINEER AND RADIO
+
+Create a believable race engineer who communicates with the player throughout the race.
+
+Use high-quality, original voice recordings or generated speech with realistic radio compression, interference and timing.
+
+The engineer should respond dynamically to actual race conditions.
+
+Examples of possible communications:
+
+*"Two laps remaining. You're P4. The podium is yours if you want it."*
+
+*"You're gaining on him. Six tenths now."*
+
+*"Good exit. Use the battery."*
+
+*"Car alongside. Leave him room."*
+
+*"That's P3. Excellent move."*
+
+*"Front wing damage. Expect some understeer."*
+
+*"He's gaining behind. Defend the inside."*
+
+*"Final lap. Bring it home."*
+
+*"You've got him! That's the lead!"*
+
+Avoid repetitive dialogue and unnecessary interruptions.
+
+The engineer should understand what is happening in the simulation.
+
+Make the player feel like an entire racing team is supporting them from the pit wall.
+
+## THE FINAL LAP
+
+As the player crosses the finish line for the beginning of the final lap, the race engineer announces:
+
+*"One lap to go. Everything you've got."*
+
+The atmosphere should become increasingly intense.
+
+Spectators react to the battle for position.
+
+Competitors become more willing to take calculated risks.
+
+The car ahead might be within a fraction of a second.
+
+The driver behind is preparing an attack.
+
+The remaining battery charge becomes strategically important.
+
+The player must decide where to deploy energy, where to attempt an overtake and where to defend.
+
+Create the possibility of an extraordinary final sequence.
+
+Two cars emerge from the tunnel side by side.
+
+The player brakes impossibly late for the chicane.
+
+They navigate the swimming pool section separated by centimeters.
+
+The race engineer becomes increasingly excited.
+
+The final corner approaches.
+
+The player accelerates onto the main straight.
+
+Thousands of spectators rise to their feet.
+
+The checkered flag appears.
+
+Two cars cross the finish line almost simultaneously.
+
+Make the final result depend on the actual crossing time of each vehicle.
+
+Support finishes separated by thousandths of a second.
+
+Never award a position that the player did not genuinely earn.
+
+## THE ENDING
+
+Upon crossing the finish line, allow the player to continue driving briefly while the race engineer reacts to the actual result.
+
+If the player wins, the engineer erupts over the radio:
+
+*"YES! YES! YOU'VE WON MONACO!"*
+
+The crowd becomes deafening.
+
+The driver raises a gloved hand.
+
+Other drivers acknowledge the result.
+
+Transition seamlessly into a spectacular exterior cinematic sequence.
+
+The camera pulls away from the vehicle, rises above the circuit, passes the grandstands and climbs toward the apartment balcony where the experience originally began.
+
+The same spectators are still there.
+
+The same champagne glasses are sitting on the table.
+
+The person beside you is still recording with their phone.
+
+They're celebrating the car passing beneath them.
+
+**Your car.**
+
+The camera continues rising until the entire Principality of Monaco, the harbor, the mountains and the Mediterranean Sea fill the screen.
+
+Display:
+
+**YOU WON MONACO.**
+
+For a podium finish, create an equally satisfying celebration appropriate to the player's position.
+
+Include a fully modeled podium ceremony overlooking the crowd, with trophies, champagne, team personnel, photographers and the harbor in the background.
+
+For other race outcomes, acknowledge the actual finishing position and allow immediate retries.
+
+Show the race statistics:
+
+- Final position.
+- Total race time.
+- Fastest lap.
+- Sector times.
+- Maximum speed.
+- Successful overtakes.
+- Closest racing gap.
+- Highest lateral acceleration.
+- Vehicle damage.
+- Gap to the winner.
+
+## THE REPLAY SYSTEM
+
+Build a complete cinematic replay system capable of reconstructing the player's actual race.
+
+Record vehicle transforms, steering inputs, wheel movement, race events, competitor positions and damage states.
+
+Allow me to replay any moment from multiple perspectives:
+
+- Original spectator balcony.
+- Driver's helmet.
+- Television onboard camera.
+- Front wing camera.
+- Rear wing camera.
+- Wheel-mounted camera.
+- Trackside broadcast cameras.
+- Helicopter camera.
+- Cinematic drone camera.
+- Free camera.
+
+Include slow motion, frame-by-frame playback, adjustable camera speed and a timeline.
+
+Allow me to watch my own overtake from the exact balcony where I started the experience.
+
+Create an automatic highlight reel that identifies exciting overtakes, close calls, collisions and the final finish.
+
+## CONTROLS
+
+- **W / Up** — Accelerate
+- **S / Down** — Brake
+- **A / D** — Steer
+- **Shift** — Upshift
+- **Ctrl** — Downshift
+- **Space** — Additional energy deployment
+- **T** — Automatic or manual transmission
+- **B** — Look behind
+- **C** — Change camera
+- **Mouse drag** — Look around
+- **Scroll** — Zoom
+- **R** — Restart race
+- **P** — Pause
+- **H** — Hide interface
+- **M** — Mute
+- **V** — Replay mode
+
+Include intuitive touch controls and gamepad support.
+
+Support analog steering, throttle and braking through compatible controllers.
+
+Introduce the controls naturally after the cockpit transition.
+
+Keep the interface elegant, restrained and easy to understand.
+
+## RENDERING AND SOUND
+
+Choose the architecture and technologies that best achieve this vision.
+
+Explore WebGPU, WebAssembly, C++, advanced real-time rendering, physically based materials, global illumination, HDR, atmospheric scattering, realistic reflections, dynamic shadows, temporal anti-aliasing and cinematic exposure.
+
+Use C++ compiled to WebAssembly where it provides meaningful advantages for vehicle dynamics, racing intelligence or other computationally demanding systems.
+
+Determine which lighting can be calculated ahead of time and which effects must respond dynamically to the vehicle, camera and environment.
+
+I particularly care about how materials respond differently to light.
+
+Carbon fiber should have visible directional texture. Racing paint should produce convincing reflections. Rubber should absorb light differently as it accumulates wear. Brake components should respond to temperature. The asphalt should reveal subtle inconsistencies, repaired sections, rubber deposits and individual surface imperfections.
+
+Sunlight should bounce between buildings. Balcony windows should reflect passing cars. The helmet visor should respond to changing viewing angles. The tunnel should demonstrate physically believable changes in lighting and exposure.
+
+Use high-quality, appropriately licensed 3D models, textures and sound assets where they improve the result.
+
+Use Blender, image generation, procedural modeling, photogrammetry, custom shaders and other available tools as appropriate.
+
+Use ElevenLabs SFX V3 when available for high-quality environmental and racing sounds.
+
+Design an extraordinary spatial audio experience.
+
+From the spectator's balcony, I want to hear:
+
+- Racing engines approaching from several streets away.
+- Sound reverberating between buildings.
+- Doppler shifts as vehicles pass beneath me.
+- Gear changes.
+- Helicopters.
+- Spectators cheering.
+- Conversations and champagne glasses.
+- Distant harbor activity.
+- Race commentary from nearby televisions.
+
+From inside the cockpit, I want to hear:
+
+- Engine RPM responding continuously to acceleration.
+- Mechanical transmission noise.
+- Gear changes.
+- Hybrid powertrain sounds.
+- Aerodynamic wind noise.
+- Tire scrub.
+- Suspension impacts.
+- Carbon-fiber vibration.
+- The driver's breathing.
+- Helmet-filtered exterior sound.
+- Race engineer communications.
+- Nearby competitors approaching from behind.
+
+The sound of a competitor should allow me to determine which side of the car they're attempting to overtake from.
+
+The tunnel should sound dramatically different from Casino Square or the harbor.
+
+Build engine audio that responds continuously to actual RPM, throttle position, gear, load and vehicle speed.
+
+Listen to the resulting audio and refine the mix.
+
+## HOW I WANT YOU TO WORK
+
+Use Persistent mode to pursue the complete result.
+
+You are authorized to use subagents. Delegate independent areas of work where doing so improves quality, including:
+
+- Monaco geography and architecture.
+- Circuit geometry and elevation.
+- Racing car modeling.
+- Cockpit and driver animation.
+- Vehicle physics.
+- Competitor intelligence.
+- Spectator simulation.
+- Harbor and yacht modeling.
+- Cinematic camera transitions.
+- Rendering and lighting.
+- Sound design.
+- Replay systems.
+- Gameplay and testing.
+
+Start by getting a playable version running locally and give me the localhost link as early as possible. Continue developing and improving it while I explore.
+
+Build developer tools early that allow you to inspect the simulation and reproduce specific situations.
+
+Include a developer-only free camera, adjustable simulation speed, frame-by-frame advancement, collision visualization, racing line visualization and the ability to teleport to individual circuit sections for testing.
+
+Create repeatable test scenes for:
+
+- Spectator balcony.
+- Apartment interior.
+- Passing racing cars.
+- Cinematic balcony-to-cockpit transition.
+- Sainte Dévote braking.
+- Casino Square.
+- Fairmont Hairpin.
+- Tunnel entry and exit.
+- Wheel-to-wheel racing.
+- High-speed overtaking.
+- Tire lockup.
+- Barrier collision.
+- Suspension damage.
+- Final lap.
+- Photo finish.
+- Podium celebration.
+- Replay and retry.
+
+Expose useful simulation state, vehicle position, velocity, acceleration, aerodynamic forces, tire loads, suspension travel, collision contacts, competitor decisions and rendering performance to automated tests.
+
+Use Playwright to inspect the running game in Chrome.
+
+Capture screenshots and video sequences. Examine the actual rendered results from multiple angles, including extreme zoom levels, exterior cameras and views behind the player.
+
+Compare the results against the photographic and generated references.
+
+Inspect motion between frames. Check for sliding vehicles, disconnected steering wheels, floating tires, unnatural driver movements, clipping, incorrect shadows, disappearing buildings, repetitive spectators and physically inconsistent interactions.
+
+Pay particular attention to the transition between the spectator's balcony and the driver's cockpit.
+
+When something looks wrong, identify its underlying cause, fix it and repeat the same test.
+
+Drive complete laps using actual player controls.
+
+Demonstrate that every corner is navigable, overtaking is possible, opponents can complete the race independently and a podium finish is achievable.
+
+Measure real performance, frame times, loading times, memory consumption, physics costs and rendering costs.
+
+Target smooth 60 FPS on my Apple Silicon Mac while preserving visual quality. Implement adaptive quality levels where necessary.
+
+## DELIVERABLES
+
+- A complete, fully playable browser game.
+- A running local server with a clickable link.
+- Organized source code and local assets.
+- An offline build if technically practical.
+- No ZIP files.
+- A cinematic 16:9 thumbnail.
+- A gameplay walkthrough under three minutes with synchronized sound.
+- A separate cinematic recording of the spectator-to-cockpit transition.
+- A concise summary of verified results and remaining limitations.
+
+Do not stop at a prototype or the first functional implementation.
+
+Use the time available to continue improving the weakest parts of the experience. Make independent creative and engineering decisions. Challenge your own assumptions and change your approach when the results demand it.
+
+The standard is simple.
+
+I want someone watching the first 18 seconds to wonder whether they're looking at real footage recorded from a multimillion-dollar apartment overlooking the Monaco Grand Prix.
+
+Then I want them to experience an impossible camera movement that takes them from standing on a balcony holding a glass of champagne to sitting centimeters above the asphalt inside a Formula 1 car traveling at 250 km/h.
+
+I want them to hear the race engineer in their ears.
+
+I want them to see the car ahead suddenly illuminate its rear light.
+
+I want them to instinctively reach for the brakes.
+
+**Eighteen seconds ago, they were watching the Monaco Grand Prix.**
+
+**Now they can win it.**
+
+Make every decision serve that moment.
