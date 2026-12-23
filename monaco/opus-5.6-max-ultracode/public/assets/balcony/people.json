@@ -1,0 +1,18 @@
+{ "note": "Local balcony frame (scene.json): +X viewer's left, +Y up, +Z out over the track. yaw = rotation.y of a figure facing +Z. Roles as in src/people/balcony.ts. path: [t, x, z, yaw] seconds of the opening clock. The corridor x 0.7..1.7, z -1.25..0, y up to 2.6 stays free except for the photostep guest (5.5 to 8 s).",
+  "people": [
+    {"x": 2.72, "y": 0, "z": -0.46, "yaw": 0.25, "role": "rail", "seed": 11, "avatar": "Male_Adult_08", "group": 1},
+    {"x": 3.36, "y": 0, "z": -0.5, "yaw": -0.35, "role": "drink", "seed": 12, "avatar": "Female_Party_02", "group": 1},
+    {"x": -1.95, "y": 0, "z": -0.62, "yaw": -0.35, "role": "film", "seed": 21},
+    {"x": -3.35, "y": 0, "z": -0.66, "yaw": -0.1, "role": "film", "seed": 22},
+    {"x": -2.55, "y": 0, "z": -2.75, "yaw": 1.3, "role": "talk", "seed": 31, "group": 2},
+    {"x": -1.65, "y": 0, "z": -3.05, "yaw": -0.75, "role": "drink", "seed": 32, "group": 2},
+    {"x": -1.75, "y": 0, "z": -2.15, "yaw": -2.65, "role": "talk", "seed": 33, "group": 2},
+    {"x": 6.72, "y": 0.02, "z": -3.32, "yaw": 0.15, "role": "sit", "seed": 41},
+    {"x": 4.15, "y": 0, "z": -3.35, "yaw": -1.69, "role": "idle", "seed": 42, "looksAt": "tv_1"},
+    {"x": -6.2, "y": 0, "z": -0.64, "yaw": 0.2, "role": "cheer", "seed": 51},
+    {"x": 3.2, "y": 0, "z": -6.15, "yaw": 3.0, "role": "idle", "seed": 61},
+    {"x": 8.9, "y": 0, "z": -9.15, "yaw": 0.1, "role": "talk", "seed": 62},
+    {"x": 4.4, "y": 0, "z": -2.1, "yaw": -0.55, "role": "photostep", "seed": 71, "path": [[3.4, 4.4, -2.1, -1.0], [5.9, 2.0, -0.72, -0.35], [7.9, 2.0, -0.72, -0.35], [10.4, 4.4, -2.1, -0.55], [40, 4.4, -2.1, -0.55]]},
+    {"x": 5.6, "y": 0, "z": -6.3, "yaw": -1.2, "role": "waiter", "seed": 81, "path": [[1.5, 5.6, -6.3, -1.2], [6.2, 1.9, -4.4, -1.2], [12.2, -3.3, -3.8, -1.45], [13.2, -3.3, -3.8, 0.95], [40, -3.3, -3.8, 0.95]]}
+  ],
+  "anchors": {"tv_0": [2.65, 1.52, -10.42], "tv_1": [-5.7, 1.78, -4.5], "glasses": [[-0.2, 1.0, -0.5], [7.3, 0.5, -2.2], [-2.0, 1.2, -2.7]], "doorway": [2.1, 1.4, -4.7], "exit": {"min": [0.7, 1.15, -1.25], "max": [1.7, 2.6, 0.4]}} }

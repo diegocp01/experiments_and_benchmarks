@@ -27,11 +27,11 @@ Raise the seawall in each version and watch how far the water travels inland. Sw
 
 ## Run a project from source
 
-Clone once, then follow the README inside the project you want to run. For example, [Monaco Grand Prix](monaco-gpt-6.3-astra-persistent/) uses Node.js 22 or later.
+Clone once, then follow the README inside the project you want to run. For example, [Monaco Grand Prix by GPT-6.3](monaco/gpt-6.3-astra-persistent/) uses Node.js 22 or later.
 
 ```sh
 git clone https://github.com/diegocp01/experiments_and_benchmarks.git
-cd experiments_and_benchmarks/monaco-gpt-6.3-astra-persistent
+cd experiments_and_benchmarks/monaco/gpt-6.3-astra-persistent
 npm ci
 npm run build -- --offline
 npm start
@@ -39,13 +39,15 @@ npm start
 
 Open [localhost:28631](http://127.0.0.1:28631/) or double-click the generated `MONACO.html` to play offline. Hold **W** when the camera drops into the cockpit. For a shorter drive, [start at the Fairmont hairpin](http://127.0.0.1:28631/?practice=hairpin) while the server is running.
 
+[Compare the Opus 5.6 version](monaco/opus-5.6-max-ultracode/) to try the same race with WebGPU. It runs on port 5200, so you can open both versions side by side.
+
 ## Project directory
 
 Folders with multiple versions are grouped by subject. Open a subfolder to see which model or rendering tool produced that version.
 
 | Explore | Projects |
 | --- | --- |
-| Games | [Monaco Grand Prix](monaco-gpt-6.3-astra-persistent/) · [The Last Flight](flight-gpt-6.3-astra-persistent/) · [San Francisco earthquake](sf-earthquake-gpt-6.3-astra-persistent/) · [Times Square lava escape](time-square-gpt-6.3-astra/) |
+| Games | [Monaco Grand Prix](monaco/) · [The Last Flight](flight-gpt-6.3-astra-persistent/) · [San Francisco earthquake](sf-earthquake-gpt-6.3-astra-persistent/) · [Times Square lava escape](time-square-gpt-6.3-astra/) |
 | Racing and flight | [2026 Code Race](2026-race/) · [F1 wind tunnel](f1-wind/) · [Afterburn](jet-gpt-6.3-astra-ultra/) · [Meridian Airport](airport-gpt-6.2-astra-ultra/) |
 | Water and weather | [Tsunami flumes](tsunami-benchmark/) · [Storm at sea](storm/) · [Kansas tornado](tornado/) · [Wildfire](fire/) · [Ship in a bottle](ship-bottle-gpt-6.2-astra-ultra/) |
 | Light and materials | [Apple and water](2minutepapers/apple/) · [Sea and shore](2minutepapers/sea/) · [Whiskey and ice](ice/) · [Chocolate and strawberries](chocolate/) |

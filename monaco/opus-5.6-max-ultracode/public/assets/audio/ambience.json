@@ -1,0 +1,910 @@
+{
+"samples": [
+{
+"id": "crowd_murmur_1",
+"file": "amb/crowd_murmur_1.ogg",
+"duration": 20.5,
+"loop": [
+0.25,
+20.25
+],
+"lufs": -20.0
+},
+{
+"id": "crowd_murmur_2",
+"file": "amb/crowd_murmur_2.ogg",
+"duration": 17.5,
+"loop": [
+0.25,
+17.25
+],
+"lufs": -20.2
+},
+{
+"id": "crowd_roar_1",
+"file": "amb/crowd_roar_1.ogg",
+"duration": 18.5,
+"loop": [
+0.25,
+18.25
+],
+"lufs": -20.0
+},
+{
+"id": "crowd_roar_2",
+"file": "amb/crowd_roar_2.ogg",
+"duration": 15.5,
+"loop": [
+0.25,
+15.25
+],
+"lufs": -20.0
+},
+{
+"id": "crowd_cheer_1",
+"file": "amb/crowd_cheer_1.ogg",
+"duration": 8.9,
+"lufs": -18.4
+},
+{
+"id": "crowd_cheer_2",
+"file": "amb/crowd_cheer_2.ogg",
+"duration": 13.3,
+"lufs": -18.0
+},
+{
+"id": "crowd_cheer_3",
+"file": "amb/crowd_cheer_3.ogg",
+"duration": 10.9,
+"lufs": -18.5
+},
+{
+"id": "crowd_cheer_4",
+"file": "amb/crowd_cheer_4.ogg",
+"duration": 9.7,
+"lufs": -18.3
+},
+{
+"id": "applause_1",
+"file": "amb/applause_1.ogg",
+"duration": 7.0,
+"lufs": -20.0
+},
+{
+"id": "applause_2",
+"file": "amb/applause_2.ogg",
+"duration": 5.7,
+"lufs": -20.0
+},
+{
+"id": "applause_3",
+"file": "amb/applause_3.ogg",
+"duration": 9.0,
+"lufs": -20.0
+},
+{
+"id": "applause_4",
+"file": "amb/applause_4.ogg",
+"duration": 8.0,
+"lufs": -20.2
+},
+{
+"id": "bed_terrace",
+"file": "amb/bed_terrace.ogg",
+"duration": 42.5,
+"loop": [
+0.25,
+42.25
+],
+"lufs": -20.1
+},
+{
+"id": "bed_city",
+"file": "amb/bed_city.ogg",
+"duration": 18.5,
+"loop": [
+0.25,
+18.25
+],
+"lufs": -20.0
+},
+{
+"id": "bed_breeze",
+"file": "amb/bed_breeze.ogg",
+"duration": 26.5,
+"loop": [
+0.25,
+26.25
+],
+"lufs": -20.0
+},
+{
+"id": "harbour_water",
+"file": "amb/harbour_water.ogg",
+"duration": 24.5,
+"loop": [
+0.25,
+24.25
+],
+"lufs": -20.0
+},
+{
+"id": "halyards",
+"file": "amb/halyards.ogg",
+"duration": 28.5,
+"loop": [
+0.25,
+28.25
+],
+"lufs": -24.1
+},
+{
+"id": "boathorn_1",
+"file": "amb/boathorn_1.ogg",
+"duration": 2.8,
+"lufs": -18.0
+},
+{
+"id": "boathorn_2",
+"file": "amb/boathorn_2.ogg",
+"duration": 1.7,
+"lufs": -18.0
+},
+{
+"id": "boathorn_3",
+"file": "amb/boathorn_3.ogg",
+"duration": 3.6,
+"lufs": -18.0
+},
+{
+"id": "airhorn_1",
+"file": "amb/airhorn_1.ogg",
+"duration": 1.625,
+"lufs": -16.5
+},
+{
+"id": "airhorn_2",
+"file": "amb/airhorn_2.ogg",
+"duration": 1.175,
+"lufs": -16.0
+},
+{
+"id": "airhorn_3",
+"file": "amb/airhorn_3.ogg",
+"duration": 2.425,
+"lufs": -16.5
+},
+{
+"id": "airhorn_4",
+"file": "amb/airhorn_4.ogg",
+"duration": 0.475,
+"lufs": -16.0
+},
+{
+"id": "gull_1",
+"file": "amb/gull_1.ogg",
+"duration": 3.25,
+"lufs": -20.0
+},
+{
+"id": "gull_2",
+"file": "amb/gull_2.ogg",
+"duration": 2.85,
+"lufs": -20.0
+},
+{
+"id": "gull_3",
+"file": "amb/gull_3.ogg",
+"duration": 2.2,
+"lufs": -20.0
+},
+{
+"id": "gull_4",
+"file": "amb/gull_4.ogg",
+"duration": 3.75,
+"lufs": -20.0
+},
+{
+"id": "gull_5",
+"file": "amb/gull_5.ogg",
+"duration": 1.8,
+"lufs": -20.0
+},
+{
+"id": "gull_6",
+"file": "amb/gull_6.ogg",
+"duration": 3.1,
+"lufs": -20.0
+},
+{
+"id": "gull_7",
+"file": "amb/gull_7.ogg",
+"duration": 2.4,
+"lufs": -20.0
+},
+{
+"id": "glass_1",
+"file": "amb/glass_1.ogg",
+"duration": 1.9,
+"lufs": -20.0
+},
+{
+"id": "glass_2",
+"file": "amb/glass_2.ogg",
+"duration": 1.9,
+"lufs": -20.0
+},
+{
+"id": "glass_3",
+"file": "amb/glass_3.ogg",
+"duration": 1.9,
+"lufs": -20.0
+},
+{
+"id": "glass_4",
+"file": "amb/glass_4.ogg",
+"duration": 1.9,
+"lufs": -19.3
+},
+{
+"id": "glass_5",
+"file": "amb/glass_5.ogg",
+"duration": 1.9,
+"lufs": -19.6
+},
+{
+"id": "glass_6",
+"file": "amb/glass_6.ogg",
+"duration": 1.9,
+"lufs": -20.0
+},
+{
+"id": "glass_7",
+"file": "amb/glass_7.ogg",
+"duration": 3.0,
+"lufs": -20.0
+},
+{
+"id": "glass_8",
+"file": "amb/glass_8.ogg",
+"duration": 3.0,
+"lufs": -20.0
+},
+{
+"id": "glass_9",
+"file": "amb/glass_9.ogg",
+"duration": 3.0,
+"lufs": -20.3
+},
+{
+"id": "cutlery_1",
+"file": "amb/cutlery_1.ogg",
+"duration": 1.927,
+"lufs": -20.0
+},
+{
+"id": "cutlery_2",
+"file": "amb/cutlery_2.ogg",
+"duration": 2.006,
+"lufs": -20.7
+},
+{
+"id": "cutlery_3",
+"file": "amb/cutlery_3.ogg",
+"duration": 1.564,
+"lufs": -20.0
+},
+{
+"id": "cutlery_4",
+"file": "amb/cutlery_4.ogg",
+"duration": 2.109,
+"lufs": -20.7
+},
+{
+"id": "cutlery_5",
+"file": "amb/cutlery_5.ogg",
+"duration": 1.578,
+"lufs": -20.0
+},
+{
+"id": "pour_1",
+"file": "amb/pour_1.ogg",
+"duration": 3.183,
+"lufs": -20.0
+},
+{
+"id": "pour_2",
+"file": "amb/pour_2.ogg",
+"duration": 3.683,
+"lufs": -20.0
+},
+{
+"id": "fizz_1",
+"file": "amb/fizz_1.ogg",
+"duration": 4.542,
+"lufs": -24.0
+},
+{
+"id": "cork_1",
+"file": "amb/cork_1.ogg",
+"duration": 1.4,
+"lufs": -26.9
+},
+{
+"id": "cork_2",
+"file": "amb/cork_2.ogg",
+"duration": 1.4,
+"lufs": -26.5
+},
+{
+"id": "steps_1",
+"file": "amb/steps_1.ogg",
+"duration": 3.4,
+"lufs": -30.2
+},
+{
+"id": "steps_2",
+"file": "amb/steps_2.ogg",
+"duration": 3.4,
+"lufs": -27.6
+},
+{
+"id": "steps_3",
+"file": "amb/steps_3.ogg",
+"duration": 3.4,
+"lufs": -28.1
+},
+{
+"id": "steps_4",
+"file": "amb/steps_4.ogg",
+"duration": 3.4,
+"lufs": -27.9
+},
+{
+"id": "camera_1",
+"file": "amb/camera_1.ogg",
+"duration": 0.493,
+"lufs": -21.5
+},
+{
+"id": "camera_2",
+"file": "amb/camera_2.ogg",
+"duration": 0.921,
+"lufs": -25.8
+},
+{
+"id": "camera_3",
+"file": "amb/camera_3.ogg",
+"duration": 1.35,
+"lufs": -21.6
+},
+{
+"id": "camera_4",
+"file": "amb/camera_4.ogg",
+"duration": 0.636,
+"lufs": -21.2
+},
+{
+"id": "curtain_1",
+"file": "amb/curtain_1.ogg",
+"duration": 2.003,
+"lufs": -20.0
+},
+{
+"id": "curtain_2",
+"file": "amb/curtain_2.ogg",
+"duration": 2.915,
+"lufs": -20.9
+},
+{
+"id": "curtain_3",
+"file": "amb/curtain_3.ogg",
+"duration": 2.267,
+"lufs": -20.0
+},
+{
+"id": "crowd_gasp_1",
+"file": "amb/crowd_gasp_1.ogg",
+"duration": 3.45,
+"lufs": -18.0
+},
+{
+"id": "crowd_gasp_2",
+"file": "amb/crowd_gasp_2.ogg",
+"duration": 3.9,
+"lufs": -18.0
+},
+{
+"id": "crowd_gasp_3",
+"file": "amb/crowd_gasp_3.ogg",
+"duration": 3.3,
+"lufs": -18.0
+},
+{
+"id": "boathorn_4",
+"file": "amb/boathorn_4.ogg",
+"duration": 1.92,
+"lufs": -18.0
+},
+{
+"id": "boathorn_5",
+"file": "amb/boathorn_5.ogg",
+"duration": 2.88,
+"lufs": -18.0
+},
+{
+"id": "boathorn_6",
+"file": "amb/boathorn_6.ogg",
+"duration": 2.9,
+"lufs": -18.0
+},
+{
+"id": "airhorn_5",
+"file": "amb/airhorn_5.ogg",
+"duration": 4.4,
+"lufs": -16.0
+},
+{
+"id": "airhorn_6",
+"file": "amb/airhorn_6.ogg",
+"duration": 1.8,
+"lufs": -16.0
+},
+{
+"id": "airhorn_7",
+"file": "amb/airhorn_7.ogg",
+"duration": 3.45,
+"lufs": -16.0
+},
+{
+"id": "airhorn_8",
+"file": "amb/airhorn_8.ogg",
+"duration": 2.6,
+"lufs": -16.4
+},
+{
+"id": "lockup_1",
+"file": "amb/lockup_1.ogg",
+"duration": 2.51,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "lockup_2",
+"file": "amb/lockup_2.ogg",
+"duration": 2.49,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "lockup_3",
+"file": "amb/lockup_3.ogg",
+"duration": 2.49,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "lockup_4",
+"file": "amb/lockup_4.ogg",
+"duration": 2.37,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "crowd_cheer_5",
+"file": "amb/crowd_cheer_5.ogg",
+"duration": 3.0,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "crowd_cheer_6",
+"file": "amb/crowd_cheer_6.ogg",
+"duration": 3.0,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "crowd_cheer_7",
+"file": "amb/crowd_cheer_7.ogg",
+"duration": 3.0,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "crowd_cheer_8",
+"file": "amb/crowd_cheer_8.ogg",
+"duration": 3.0,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "cork_3",
+"file": "amb/cork_3.ogg",
+"duration": 3.45,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "cork_4",
+"file": "amb/cork_4.ogg",
+"duration": 3.52,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "camera_5",
+"file": "amb/camera_5.ogg",
+"duration": 1.36,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "camera_6",
+"file": "amb/camera_6.ogg",
+"duration": 1.36,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "glass_10",
+"file": "amb/glass_10.ogg",
+"duration": 1.36,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "glass_11",
+"file": "amb/glass_11.ogg",
+"duration": 1.36,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "glass_12",
+"file": "amb/glass_12.ogg",
+"duration": 1.36,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_light_1",
+"file": "amb/car_light_1.ogg",
+"duration": 0.35,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_light_2",
+"file": "amb/car_light_2.ogg",
+"duration": 0.35,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_light_3",
+"file": "amb/car_light_3.ogg",
+"duration": 0.35,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_light_4",
+"file": "amb/car_light_4.ogg",
+"duration": 0.35,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_light_5",
+"file": "amb/car_light_5.ogg",
+"duration": 0.35,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_light_6",
+"file": "amb/car_light_6.ogg",
+"duration": 0.35,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_mid_1",
+"file": "amb/car_mid_1.ogg",
+"duration": 1.21,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_mid_2",
+"file": "amb/car_mid_2.ogg",
+"duration": 1.21,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_mid_3",
+"file": "amb/car_mid_3.ogg",
+"duration": 1.21,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_mid_4",
+"file": "amb/car_mid_4.ogg",
+"duration": 1.21,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_mid_5",
+"file": "amb/car_mid_5.ogg",
+"duration": 1.21,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_mid_6",
+"file": "amb/car_mid_6.ogg",
+"duration": 1.21,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_heavy_1",
+"file": "amb/car_heavy_1.ogg",
+"duration": 2.12,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_heavy_2",
+"file": "amb/car_heavy_2.ogg",
+"duration": 2.12,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_heavy_3",
+"file": "amb/car_heavy_3.ogg",
+"duration": 2.12,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_heavy_4",
+"file": "amb/car_heavy_4.ogg",
+"duration": 2.12,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "car_heavy_5",
+"file": "amb/car_heavy_5.ogg",
+"duration": 2.12,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "tyre_hit_1",
+"file": "amb/tyre_hit_1.ogg",
+"duration": 0.401,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "tyre_hit_2",
+"file": "amb/tyre_hit_2.ogg",
+"duration": 0.401,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "tyre_hit_3",
+"file": "amb/tyre_hit_3.ogg",
+"duration": 0.401,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "tyre_hit_4",
+"file": "amb/tyre_hit_4.ogg",
+"duration": 0.401,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "tyre_hit_5",
+"file": "amb/tyre_hit_5.ogg",
+"duration": 0.401,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wing_break_1",
+"file": "amb/wing_break_1.ogg",
+"duration": 1.41,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wing_break_2",
+"file": "amb/wing_break_2.ogg",
+"duration": 1.41,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wing_break_3",
+"file": "amb/wing_break_3.ogg",
+"duration": 1.41,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "debris_1",
+"file": "amb/debris_1.ogg",
+"duration": 1.4,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "debris_2",
+"file": "amb/debris_2.ogg",
+"duration": 1.4,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "debris_3",
+"file": "amb/debris_3.ogg",
+"duration": 1.4,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "jolt_1",
+"file": "amb/jolt_1.ogg",
+"duration": 1.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "jolt_2",
+"file": "amb/jolt_2.ogg",
+"duration": 1.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "jolt_3",
+"file": "amb/jolt_3.ogg",
+"duration": 1.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "thump_1",
+"file": "amb/thump_1.ogg",
+"duration": 0.3,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "thump_2",
+"file": "amb/thump_2.ogg",
+"duration": 0.3,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_light_1",
+"file": "amb/wall_light_1.ogg",
+"duration": 0.45,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_light_2",
+"file": "amb/wall_light_2.ogg",
+"duration": 0.45,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_light_3",
+"file": "amb/wall_light_3.ogg",
+"duration": 0.45,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_light_4",
+"file": "amb/wall_light_4.ogg",
+"duration": 0.45,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_light_5",
+"file": "amb/wall_light_5.ogg",
+"duration": 0.45,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_mid_1",
+"file": "amb/wall_mid_1.ogg",
+"duration": 1.33,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_mid_2",
+"file": "amb/wall_mid_2.ogg",
+"duration": 1.33,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_mid_3",
+"file": "amb/wall_mid_3.ogg",
+"duration": 1.33,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_mid_4",
+"file": "amb/wall_mid_4.ogg",
+"duration": 1.33,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_mid_5",
+"file": "amb/wall_mid_5.ogg",
+"duration": 1.33,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_mid_6",
+"file": "amb/wall_mid_6.ogg",
+"duration": 1.33,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_heavy_1",
+"file": "amb/wall_heavy_1.ogg",
+"duration": 2.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_heavy_2",
+"file": "amb/wall_heavy_2.ogg",
+"duration": 2.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_heavy_3",
+"file": "amb/wall_heavy_3.ogg",
+"duration": 2.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_heavy_4",
+"file": "amb/wall_heavy_4.ogg",
+"duration": 2.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "wall_heavy_5",
+"file": "amb/wall_heavy_5.ogg",
+"duration": 2.2,
+"source": "ElevenLabs SFX v3"
+},
+{
+"id": "grind_car_1",
+"file": "amb/grind_car_1.ogg",
+"duration": 2.1,
+"source": "ElevenLabs SFX v3",
+"loop": [
+0.1,
+2.0
+]
+},
+{
+"id": "grind_car_2",
+"file": "amb/grind_car_2.ogg",
+"duration": 2.1,
+"source": "ElevenLabs SFX v3",
+"loop": [
+0.1,
+2.0
+]
+},
+{
+"id": "grind_car_3",
+"file": "amb/grind_car_3.ogg",
+"duration": 2.1,
+"source": "ElevenLabs SFX v3",
+"loop": [
+0.1,
+2.0
+]
+},
+{
+"id": "grind_wall_1",
+"file": "amb/grind_wall_1.ogg",
+"duration": 2.1,
+"source": "ElevenLabs SFX v3",
+"loop": [
+0.1,
+2.0
+]
+},
+{
+"id": "grind_wall_2",
+"file": "amb/grind_wall_2.ogg",
+"duration": 2.1,
+"source": "ElevenLabs SFX v3",
+"loop": [
+0.1,
+2.0
+]
+},
+{
+"id": "grind_wall_3",
+"file": "amb/grind_wall_3.ogg",
+"duration": 2.1,
+"source": "ElevenLabs SFX v3",
+"loop": [
+0.1,
+2.0
+]
+}
+]
+}

@@ -1,0 +1,6 @@
+*.bin binary
+*.glb binary
+*.ktx2 binary
+*.wasm binary
+*.ogg binary
+*.wav binary

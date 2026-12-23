@@ -1,0 +1,4451 @@
+{
+"lines": [
+{
+"id": "eng_open",
+"speaker": "engineer",
+"text": "Two laps remaining. You're P4. The podium is yours if you want it.",
+"language": "en",
+"duration": 4.979,
+"file": "voice/eng_open.ogg",
+"tags": [
+"radio",
+"opening",
+"preload"
+],
+"priority": 10,
+"group": "open",
+"energy": 1,
+"speech": [
+0.115,
+4.699
+],
+"take": "eng_open__2"
+},
+{
+"id": "eng_brake",
+"speaker": "engineer",
+"text": "Brakes. Brakes for Sainte Dévote.",
+"language": "en",
+"duration": 2.352,
+"file": "voice/eng_brake.ogg",
+"tags": [
+"radio",
+"opening",
+"preload"
+],
+"priority": 9,
+"group": "brake_first",
+"energy": 2,
+"speech": [
+0.115,
+2.072
+],
+"take": "eng_brake__2"
+},
+{
+"id": "eng_final_a",
+"speaker": "engineer",
+"text": "One lap to go. Everything you've got.",
+"language": "en",
+"duration": 2.602,
+"file": "voice/eng_final_a.ogg",
+"tags": [
+"radio",
+"final_lap",
+"preload"
+],
+"priority": 10,
+"group": "final_lap",
+"energy": 3,
+"speech": [
+0.115,
+2.322
+],
+"take": "eng_final_a__2"
+},
+{
+"id": "eng_final_b",
+"speaker": "engineer",
+"text": "Final lap. Bring it home.",
+"language": "en",
+"duration": 1.663,
+"file": "voice/eng_final_b.ogg",
+"tags": [
+"radio",
+"final_lap"
+],
+"priority": 9,
+"group": "final_lap_b",
+"energy": 2,
+"speech": [
+0.115,
+1.383
+],
+"take": "eng_final_b__1"
+},
+{
+"id": "eng_win",
+"speaker": "engineer",
+"text": "YES! YES! YOU'VE WON MONACO!",
+"language": "en",
+"duration": 3.873,
+"file": "voice/eng_win.ogg",
+"tags": [
+"radio",
+"result",
+"win",
+"preload"
+],
+"priority": 10,
+"group": "win",
+"energy": 4,
+"speech": [
+0.115,
+3.593
+],
+"take": "eng_win__1"
+},
+{
+"id": "eng_win_b",
+"speaker": "engineer",
+"text": "Unbelievable! What a drive! You have just won the Monaco Grand Prix!",
+"language": "en",
+"duration": 5.703,
+"file": "voice/eng_win_b.ogg",
+"tags": [
+"radio",
+"result",
+"win"
+],
+"priority": 9,
+"group": "win_after",
+"energy": 4,
+"speech": [
+0.115,
+5.423
+],
+"take": "eng_win_b__1"
+},
+{
+"id": "eng_win_c",
+"speaker": "engineer",
+"text": "You did it! From P4 to the win! You absolute legend!",
+"language": "en",
+"duration": 5.774,
+"file": "voice/eng_win_c.ogg",
+"tags": [
+"radio",
+"result",
+"win"
+],
+"priority": 9,
+"group": "win_after",
+"energy": 4,
+"speech": [
+0.115,
+5.494
+],
+"take": "eng_win_c__0"
+},
+{
+"id": "eng_win_line",
+"speaker": "engineer",
+"text": "You've got it! On the line! You've won it on the line!",
+"language": "en",
+"duration": 4.373,
+"file": "voice/eng_win_line.ogg",
+"tags": [
+"radio",
+"result",
+"win",
+"photo"
+],
+"priority": 10,
+"group": "win_close",
+"energy": 4,
+"speech": [
+0.115,
+4.093
+],
+"take": "eng_win_line__0"
+},
+{
+"id": "eng_gain_6",
+"speaker": "engineer",
+"text": "You're gaining on him. Six tenths now.",
+"language": "en",
+"duration": 2.913,
+"file": "voice/eng_gain_6.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"gain",
+"t6"
+],
+"priority": 5,
+"group": "gap_gain",
+"energy": 2,
+"speech": [
+0.115,
+2.633
+],
+"take": "eng_gain_6__0"
+},
+{
+"id": "eng_gain_a",
+"speaker": "engineer",
+"text": "You're quicker than him. Keep the pressure on.",
+"language": "en",
+"duration": 2.649,
+"file": "voice/eng_gain_a.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"gain"
+],
+"priority": 4,
+"group": "gap_gain_x",
+"energy": 2,
+"speech": [
+0.115,
+2.369
+],
+"take": "eng_gain_a__1"
+},
+{
+"id": "eng_gain_b",
+"speaker": "engineer",
+"text": "You're catching him. He can see you in his mirrors.",
+"language": "en",
+"duration": 3.444,
+"file": "voice/eng_gain_b.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"gain"
+],
+"priority": 4,
+"group": "gap_gain_x",
+"energy": 2,
+"speech": [
+0.115,
+3.164
+],
+"take": "eng_gain_b__0"
+},
+{
+"id": "eng_gap_20",
+"speaker": "engineer",
+"text": "Two seconds to the car ahead.",
+"language": "en",
+"duration": 1.786,
+"file": "voice/eng_gap_20.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t20"
+],
+"priority": 3,
+"group": "gap_a20",
+"energy": 1,
+"speech": [
+0.115,
+1.506
+],
+"take": "eng_gap_20__0"
+},
+{
+"id": "eng_gap_15",
+"speaker": "engineer",
+"text": "One and a half seconds. Keep chipping away.",
+"language": "en",
+"duration": 3.218,
+"file": "voice/eng_gap_15.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t15"
+],
+"priority": 3,
+"group": "gap_a15",
+"energy": 1,
+"speech": [
+0.115,
+2.938
+],
+"take": "eng_gap_15__1"
+},
+{
+"id": "eng_gap_10",
+"speaker": "engineer",
+"text": "One second to the car ahead.",
+"language": "en",
+"duration": 1.748,
+"file": "voice/eng_gap_10.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t10"
+],
+"priority": 4,
+"group": "gap_a10",
+"energy": 1,
+"speech": [
+0.115,
+1.468
+],
+"take": "eng_gap_10__0"
+},
+{
+"id": "eng_gap_9",
+"speaker": "engineer",
+"text": "Nine tenths.",
+"language": "en",
+"duration": 1.678,
+"file": "voice/eng_gap_9.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t9"
+],
+"priority": 4,
+"group": "gap_a9",
+"energy": 1,
+"speech": [
+0.115,
+1.398
+],
+"take": "eng_gap_9__2"
+},
+{
+"id": "eng_gap_8",
+"speaker": "engineer",
+"text": "Eight tenths. You're gaining.",
+"language": "en",
+"duration": 2.708,
+"file": "voice/eng_gap_8.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t8"
+],
+"priority": 4,
+"group": "gap_a8",
+"energy": 1,
+"speech": [
+0.115,
+2.428
+],
+"take": "eng_gap_8__2"
+},
+{
+"id": "eng_gap_7",
+"speaker": "engineer",
+"text": "Seven tenths and closing.",
+"language": "en",
+"duration": 1.677,
+"file": "voice/eng_gap_7.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t7"
+],
+"priority": 4,
+"group": "gap_a7",
+"energy": 2,
+"speech": [
+0.115,
+1.397
+],
+"take": "eng_gap_7__1"
+},
+{
+"id": "eng_gap_6",
+"speaker": "engineer",
+"text": "Six tenths now.",
+"language": "en",
+"duration": 1.675,
+"file": "voice/eng_gap_6.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t6"
+],
+"priority": 4,
+"group": "gap_a6",
+"energy": 2,
+"speech": [
+0.115,
+1.395
+],
+"take": "eng_gap_6__0"
+},
+{
+"id": "eng_gap_5",
+"speaker": "engineer",
+"text": "Half a second. You're in the fight.",
+"language": "en",
+"duration": 2.209,
+"file": "voice/eng_gap_5.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t5"
+],
+"priority": 5,
+"group": "gap_a5",
+"energy": 2,
+"speech": [
+0.115,
+1.929
+],
+"take": "eng_gap_5__0"
+},
+{
+"id": "eng_gap_4",
+"speaker": "engineer",
+"text": "Four tenths. You're right with him.",
+"language": "en",
+"duration": 2.255,
+"file": "voice/eng_gap_4.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t4"
+],
+"priority": 5,
+"group": "gap_a4",
+"energy": 2,
+"speech": [
+0.115,
+1.975
+],
+"take": "eng_gap_4__0"
+},
+{
+"id": "eng_gap_3",
+"speaker": "engineer",
+"text": "Three tenths. Pick your moment.",
+"language": "en",
+"duration": 2.375,
+"file": "voice/eng_gap_3.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t3"
+],
+"priority": 5,
+"group": "gap_a3",
+"energy": 2,
+"speech": [
+0.115,
+2.095
+],
+"take": "eng_gap_3__1"
+},
+{
+"id": "eng_gap_2",
+"speaker": "engineer",
+"text": "Two tenths! He's right there!",
+"language": "en",
+"duration": 3.29,
+"file": "voice/eng_gap_2.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t2"
+],
+"priority": 5,
+"group": "gap_a2",
+"energy": 3,
+"speech": [
+0.115,
+3.01
+],
+"take": "eng_gap_2__0"
+},
+{
+"id": "eng_gap_1",
+"speaker": "engineer",
+"text": "One tenth! Go for it!",
+"language": "en",
+"duration": 2.153,
+"file": "voice/eng_gap_1.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"t1"
+],
+"priority": 6,
+"group": "gap_a1",
+"energy": 3,
+"speech": [
+0.115,
+1.873
+],
+"take": "eng_gap_1__0"
+},
+{
+"id": "eng_drop",
+"speaker": "engineer",
+"text": "He's pulled out a couple of tenths. Focus on your exits.",
+"language": "en",
+"duration": 3.86,
+"file": "voice/eng_drop.ogg",
+"tags": [
+"radio",
+"gap",
+"ahead",
+"loss"
+],
+"priority": 4,
+"group": "gap_loss",
+"energy": 1,
+"speech": [
+0.115,
+3.58
+],
+"take": "eng_drop__2"
+},
+{
+"id": "eng_beh_10",
+"speaker": "engineer",
+"text": "Halvorsen behind, one second.",
+"language": "en",
+"duration": 2.26,
+"file": "voice/eng_beh_10.ogg",
+"tags": [
+"radio",
+"gap",
+"behind",
+"t10"
+],
+"priority": 3,
+"group": "gap_b10",
+"energy": 1,
+"speech": [
+0.115,
+1.98
+],
+"take": "eng_beh_10__2"
+},
+{
+"id": "eng_beh_8",
+"speaker": "engineer",
+"text": "Halvorsen, eight tenths behind.",
+"language": "en",
+"duration": 2.82,
+"file": "voice/eng_beh_8.ogg",
+"tags": [
+"radio",
+"gap",
+"behind",
+"t8"
+],
+"priority": 3,
+"group": "gap_b8",
+"energy": 1,
+"speech": [
+0.115,
+2.54
+],
+"take": "eng_beh_8__1"
+},
+{
+"id": "eng_beh_6",
+"speaker": "engineer",
+"text": "Halvorsen, six tenths. He's coming.",
+"language": "en",
+"duration": 2.491,
+"file": "voice/eng_beh_6.ogg",
+"tags": [
+"radio",
+"gap",
+"behind",
+"t6"
+],
+"priority": 4,
+"group": "gap_b6",
+"energy": 2,
+"speech": [
+0.115,
+2.211
+],
+"take": "eng_beh_6__1"
+},
+{
+"id": "eng_beh_4",
+"speaker": "engineer",
+"text": "Four tenths behind. Watch your mirrors.",
+"language": "en",
+"duration": 2.577,
+"file": "voice/eng_beh_4.ogg",
+"tags": [
+"radio",
+"gap",
+"behind",
+"t4"
+],
+"priority": 5,
+"group": "gap_b4",
+"energy": 2,
+"speech": [
+0.115,
+2.297
+],
+"take": "eng_beh_4__0"
+},
+{
+"id": "eng_beh_2",
+"speaker": "engineer",
+"text": "Two tenths behind! He's looking for a way through!",
+"language": "en",
+"duration": 3.146,
+"file": "voice/eng_beh_2.ogg",
+"tags": [
+"radio",
+"gap",
+"behind",
+"t2"
+],
+"priority": 6,
+"group": "gap_b2",
+"energy": 3,
+"speech": [
+0.115,
+2.866
+],
+"take": "eng_beh_2__1"
+},
+{
+"id": "eng_beh_ok",
+"speaker": "engineer",
+"text": "Gap behind is growing. Eyes forward.",
+"language": "en",
+"duration": 2.816,
+"file": "voice/eng_beh_ok.ogg",
+"tags": [
+"radio",
+"gap",
+"behind",
+"open"
+],
+"priority": 3,
+"group": "gap_open",
+"energy": 1,
+"speech": [
+0.115,
+2.536
+],
+"take": "eng_beh_ok__1"
+},
+{
+"id": "eng_batt_exit_a",
+"speaker": "engineer",
+"text": "Good exit. Use the battery.",
+"language": "en",
+"duration": 2.547,
+"file": "voice/eng_batt_exit_a.ogg",
+"tags": [
+"radio",
+"battery",
+"exit"
+],
+"priority": 5,
+"group": "battery_use",
+"energy": 2,
+"speech": [
+0.115,
+2.267
+],
+"take": "eng_batt_exit_a__0"
+},
+{
+"id": "eng_batt_exit_b",
+"speaker": "engineer",
+"text": "Lovely exit. Deploy now.",
+"language": "en",
+"duration": 2.104,
+"file": "voice/eng_batt_exit_b.ogg",
+"tags": [
+"radio",
+"battery",
+"exit"
+],
+"priority": 5,
+"group": "battery_use",
+"energy": 2,
+"speech": [
+0.115,
+1.824
+],
+"take": "eng_batt_exit_b__0"
+},
+{
+"id": "eng_batt_full",
+"speaker": "engineer",
+"text": "Battery's full. Don't finish with it unused.",
+"language": "en",
+"duration": 3.385,
+"file": "voice/eng_batt_full.ogg",
+"tags": [
+"radio",
+"battery"
+],
+"priority": 4,
+"group": "battery_full",
+"energy": 1,
+"speech": [
+0.115,
+3.105
+],
+"take": "eng_batt_full__2"
+},
+{
+"id": "eng_batt_low",
+"speaker": "engineer",
+"text": "Battery's low. Let it harvest under braking.",
+"language": "en",
+"duration": 3.366,
+"file": "voice/eng_batt_low.ogg",
+"tags": [
+"radio",
+"battery"
+],
+"priority": 4,
+"group": "battery_low",
+"energy": 1,
+"speech": [
+0.115,
+3.086
+],
+"take": "eng_batt_low__1"
+},
+{
+"id": "eng_batt_save",
+"speaker": "engineer",
+"text": "Save the battery for the tunnel.",
+"language": "en",
+"duration": 2.214,
+"file": "voice/eng_batt_save.ogg",
+"tags": [
+"radio",
+"battery"
+],
+"priority": 4,
+"group": "battery_save",
+"energy": 1,
+"speech": [
+0.115,
+1.934
+],
+"take": "eng_batt_save__2"
+},
+{
+"id": "eng_batt_last",
+"speaker": "engineer",
+"text": "Use everything in the battery! Everything!",
+"language": "en",
+"duration": 3.34,
+"file": "voice/eng_batt_last.ogg",
+"tags": [
+"radio",
+"battery",
+"final_lap"
+],
+"priority": 6,
+"group": "battery_last",
+"energy": 3,
+"speech": [
+0.115,
+3.06
+],
+"take": "eng_batt_last__3"
+},
+{
+"id": "eng_slip",
+"speaker": "engineer",
+"text": "You're in his slipstream. Stay tucked in.",
+"language": "en",
+"duration": 2.529,
+"file": "voice/eng_slip.ogg",
+"tags": [
+"radio",
+"attack"
+],
+"priority": 5,
+"group": "slipstream",
+"energy": 2,
+"speech": [
+0.115,
+2.249
+],
+"take": "eng_slip__2"
+},
+{
+"id": "eng_p3",
+"speaker": "engineer",
+"text": "That's P3. Excellent move.",
+"language": "en",
+"duration": 3.115,
+"file": "voice/eng_p3.ogg",
+"tags": [
+"radio",
+"overtake",
+"p3",
+"preload"
+],
+"priority": 8,
+"group": "gain_p3",
+"energy": 3,
+"speech": [
+0.115,
+2.835
+],
+"take": "eng_p3__0"
+},
+{
+"id": "eng_p3_b",
+"speaker": "engineer",
+"text": "P3! That's the podium! Now hold on to it!",
+"language": "en",
+"duration": 4.195,
+"file": "voice/eng_p3_b.ogg",
+"tags": [
+"radio",
+"overtake",
+"p3"
+],
+"priority": 8,
+"group": "gain_p3",
+"energy": 3,
+"speech": [
+0.115,
+3.915
+],
+"take": "eng_p3_b__3"
+},
+{
+"id": "eng_p2",
+"speaker": "engineer",
+"text": "That's P2! Superb! One more to go!",
+"language": "en",
+"duration": 3.305,
+"file": "voice/eng_p2.ogg",
+"tags": [
+"radio",
+"overtake",
+"p2"
+],
+"priority": 8,
+"group": "gain_p2",
+"energy": 3,
+"speech": [
+0.115,
+3.025
+],
+"take": "eng_p2__3"
+},
+{
+"id": "eng_p2_b",
+"speaker": "engineer",
+"text": "P2! Brilliant! Varga is next!",
+"language": "en",
+"duration": 3.235,
+"file": "voice/eng_p2_b.ogg",
+"tags": [
+"radio",
+"overtake",
+"p2"
+],
+"priority": 8,
+"group": "gain_p2",
+"energy": 3,
+"speech": [
+0.115,
+2.955
+],
+"take": "eng_p2_b__1"
+},
+{
+"id": "eng_p1",
+"speaker": "engineer",
+"text": "You've got him! That's the lead!",
+"language": "en",
+"duration": 2.398,
+"file": "voice/eng_p1.ogg",
+"tags": [
+"radio",
+"overtake",
+"p1",
+"preload"
+],
+"priority": 9,
+"group": "gain_p1",
+"energy": 3,
+"speech": [
+0.115,
+2.118
+],
+"take": "eng_p1__3"
+},
+{
+"id": "eng_p1_b",
+"speaker": "engineer",
+"text": "You're leading Monaco! You are leading Monaco!",
+"language": "en",
+"duration": 3.611,
+"file": "voice/eng_p1_b.ogg",
+"tags": [
+"radio",
+"overtake",
+"p1"
+],
+"priority": 9,
+"group": "gain_p1",
+"energy": 4,
+"speech": [
+0.115,
+3.331
+],
+"take": "eng_p1_b__0"
+},
+{
+"id": "eng_back",
+"speaker": "engineer",
+"text": "That's the place back. Good lad.",
+"language": "en",
+"duration": 2.414,
+"file": "voice/eng_back.ogg",
+"tags": [
+"radio",
+"overtake"
+],
+"priority": 7,
+"group": "gain_back",
+"energy": 2,
+"speech": [
+0.115,
+2.134
+],
+"take": "eng_back__2"
+},
+{
+"id": "eng_gen_pass",
+"speaker": "engineer",
+"text": "Great move! Keep going!",
+"language": "en",
+"duration": 2.324,
+"file": "voice/eng_gen_pass.ogg",
+"tags": [
+"radio",
+"overtake"
+],
+"priority": 7,
+"group": "gain_any",
+"energy": 3,
+"speech": [
+0.115,
+2.044
+],
+"take": "eng_gen_pass__3"
+},
+{
+"id": "eng_lost_a",
+"speaker": "engineer",
+"text": "He's through. Stay with him, he'll make a mistake.",
+"language": "en",
+"duration": 2.906,
+"file": "voice/eng_lost_a.ogg",
+"tags": [
+"radio",
+"lost"
+],
+"priority": 7,
+"group": "lost",
+"energy": 2,
+"speech": [
+0.115,
+2.627
+],
+"take": "eng_lost_a__1"
+},
+{
+"id": "eng_lost_b",
+"speaker": "engineer",
+"text": "We've lost the place. Reset, and go again.",
+"language": "en",
+"duration": 3.428,
+"file": "voice/eng_lost_b.ogg",
+"tags": [
+"radio",
+"lost"
+],
+"priority": 7,
+"group": "lost",
+"energy": 1,
+"speech": [
+0.115,
+3.148
+],
+"take": "eng_lost_b__0"
+},
+{
+"id": "eng_lost_p5",
+"speaker": "engineer",
+"text": "That's Halvorsen through. P5. Get him back.",
+"language": "en",
+"duration": 2.941,
+"file": "voice/eng_lost_p5.ogg",
+"tags": [
+"radio",
+"lost"
+],
+"priority": 7,
+"group": "lost_p5",
+"energy": 2,
+"speech": [
+0.115,
+2.661
+],
+"take": "eng_lost_p5__1"
+},
+{
+"id": "eng_side_a",
+"speaker": "engineer",
+"text": "Car alongside. Leave him room.",
+"language": "en",
+"duration": 2.666,
+"file": "voice/eng_side_a.ogg",
+"tags": [
+"radio",
+"alongside"
+],
+"priority": 8,
+"group": "alongside",
+"energy": 2,
+"speech": [
+0.115,
+2.386
+],
+"take": "eng_side_a__1"
+},
+{
+"id": "eng_side_l",
+"speaker": "engineer",
+"text": "Car on your left.",
+"language": "en",
+"duration": 1.632,
+"file": "voice/eng_side_l.ogg",
+"tags": [
+"radio",
+"alongside",
+"left"
+],
+"priority": 8,
+"group": "side_left",
+"energy": 2,
+"speech": [
+0.115,
+1.352
+],
+"take": "eng_side_l__0"
+},
+{
+"id": "eng_side_r",
+"speaker": "engineer",
+"text": "Car on your right.",
+"language": "en",
+"duration": 1.387,
+"file": "voice/eng_side_r.ogg",
+"tags": [
+"radio",
+"alongside",
+"right"
+],
+"priority": 8,
+"group": "side_right",
+"energy": 2,
+"speech": [
+0.115,
+1.107
+],
+"take": "eng_side_r__2"
+},
+{
+"id": "eng_side_still",
+"speaker": "engineer",
+"text": "Still there. Still there.",
+"language": "en",
+"duration": 2.829,
+"file": "voice/eng_side_still.ogg",
+"tags": [
+"radio",
+"alongside"
+],
+"priority": 7,
+"group": "side_still",
+"energy": 2,
+"speech": [
+0.115,
+2.549
+],
+"take": "eng_side_still__2"
+},
+{
+"id": "eng_side_clear",
+"speaker": "engineer",
+"text": "Clear. You're clear.",
+"language": "en",
+"duration": 2.677,
+"file": "voice/eng_side_clear.ogg",
+"tags": [
+"radio",
+"alongside",
+"clear"
+],
+"priority": 7,
+"group": "side_clear",
+"energy": 1,
+"speech": [
+0.115,
+2.397
+],
+"take": "eng_side_clear__1"
+},
+{
+"id": "eng_def_a",
+"speaker": "engineer",
+"text": "He's gaining behind. Defend the inside.",
+"language": "en",
+"duration": 2.55,
+"file": "voice/eng_def_a.ogg",
+"tags": [
+"radio",
+"defend"
+],
+"priority": 7,
+"group": "defend",
+"energy": 2,
+"speech": [
+0.115,
+2.27
+],
+"take": "eng_def_a__2"
+},
+{
+"id": "eng_def_b",
+"speaker": "engineer",
+"text": "He's having a look. Cover the inside.",
+"language": "en",
+"duration": 2.612,
+"file": "voice/eng_def_b.ogg",
+"tags": [
+"radio",
+"defend"
+],
+"priority": 7,
+"group": "defend",
+"energy": 2,
+"speech": [
+0.115,
+2.332
+],
+"take": "eng_def_b__2"
+},
+{
+"id": "eng_def_c",
+"speaker": "engineer",
+"text": "Defend! Defend! Defend!",
+"language": "en",
+"duration": 2.745,
+"file": "voice/eng_def_c.ogg",
+"tags": [
+"radio",
+"defend"
+],
+"priority": 7,
+"group": "defend",
+"energy": 3,
+"speech": [
+0.115,
+2.465
+],
+"take": "eng_def_c__0"
+},
+{
+"id": "eng_def_dev",
+"speaker": "engineer",
+"text": "Cover the inside into Sainte Dévote.",
+"language": "en",
+"duration": 2.475,
+"file": "voice/eng_def_dev.ogg",
+"tags": [
+"radio",
+"defend",
+"devote"
+],
+"priority": 7,
+"group": "defend_devote",
+"energy": 2,
+"speech": [
+0.115,
+2.195
+],
+"take": "eng_def_dev__0"
+},
+{
+"id": "eng_def_chi",
+"speaker": "engineer",
+"text": "He'll try you at the chicane. Cover the inside.",
+"language": "en",
+"duration": 2.832,
+"file": "voice/eng_def_chi.ogg",
+"tags": [
+"radio",
+"defend",
+"chicane"
+],
+"priority": 7,
+"group": "defend_chicane",
+"energy": 2,
+"speech": [
+0.115,
+2.552
+],
+"take": "eng_def_chi__1"
+},
+{
+"id": "eng_def_ras",
+"speaker": "engineer",
+"text": "Protect the inside at Rascasse.",
+"language": "en",
+"duration": 1.879,
+"file": "voice/eng_def_ras.ogg",
+"tags": [
+"radio",
+"defend",
+"rascasse"
+],
+"priority": 7,
+"group": "defend_rascasse",
+"energy": 2,
+"speech": [
+0.115,
+1.599
+],
+"take": "eng_def_ras__1"
+},
+{
+"id": "eng_att_dev",
+"speaker": "engineer",
+"text": "Sainte Dévote. Late on the brakes, down the inside.",
+"language": "en",
+"duration": 4.551,
+"file": "voice/eng_att_dev.ogg",
+"tags": [
+"radio",
+"attack",
+"devote"
+],
+"priority": 6,
+"group": "attack_devote",
+"energy": 2,
+"speech": [
+0.115,
+4.271
+],
+"take": "eng_att_dev__0"
+},
+{
+"id": "eng_att_cas",
+"speaker": "engineer",
+"text": "Casino Square. No room there. Be patient.",
+"language": "en",
+"duration": 4.475,
+"file": "voice/eng_att_cas.ogg",
+"tags": [
+"radio",
+"attack",
+"casino"
+],
+"priority": 5,
+"group": "attack_casino",
+"energy": 1,
+"speech": [
+0.115,
+4.195
+],
+"take": "eng_att_cas__2"
+},
+{
+"id": "eng_att_mir",
+"speaker": "engineer",
+"text": "He brakes early for Mirabeau. Be ready.",
+"language": "en",
+"duration": 2.24,
+"file": "voice/eng_att_mir.ogg",
+"tags": [
+"radio",
+"attack",
+"mirabeau"
+],
+"priority": 6,
+"group": "attack_mirabeau",
+"energy": 2,
+"speech": [
+0.115,
+1.96
+],
+"take": "eng_att_mir__2"
+},
+{
+"id": "eng_att_hai",
+"speaker": "engineer",
+"text": "Hairpin next. If the door's open, take it.",
+"language": "en",
+"duration": 3.137,
+"file": "voice/eng_att_hai.ogg",
+"tags": [
+"radio",
+"attack",
+"hairpin"
+],
+"priority": 6,
+"group": "attack_hairpin",
+"energy": 2,
+"speech": [
+0.115,
+2.857
+],
+"take": "eng_att_hai__2"
+},
+{
+"id": "eng_att_por",
+"speaker": "engineer",
+"text": "Get a good run out of Portier. The tunnel's your chance.",
+"language": "en",
+"duration": 3.201,
+"file": "voice/eng_att_por.ogg",
+"tags": [
+"radio",
+"attack",
+"portier"
+],
+"priority": 6,
+"group": "attack_portier",
+"energy": 2,
+"speech": [
+0.115,
+2.921
+],
+"take": "eng_att_por__1"
+},
+{
+"id": "eng_att_tun",
+"speaker": "engineer",
+"text": "You're quicker through the tunnel. The chicane is the place.",
+"language": "en",
+"duration": 2.968,
+"file": "voice/eng_att_tun.ogg",
+"tags": [
+"radio",
+"attack",
+"tunnel"
+],
+"priority": 6,
+"group": "attack_tunnel",
+"energy": 2,
+"speech": [
+0.115,
+2.688
+],
+"take": "eng_att_tun__0"
+},
+{
+"id": "eng_att_chi",
+"speaker": "engineer",
+"text": "Now! Out-brake him into the chicane!",
+"language": "en",
+"duration": 2.889,
+"file": "voice/eng_att_chi.ogg",
+"tags": [
+"radio",
+"attack",
+"chicane"
+],
+"priority": 7,
+"group": "attack_chicane",
+"energy": 3,
+"speech": [
+0.115,
+2.609
+],
+"take": "eng_att_chi__0"
+},
+{
+"id": "eng_att_ras",
+"speaker": "engineer",
+"text": "He runs wide at Rascasse. Be ready to pounce.",
+"language": "en",
+"duration": 3.277,
+"file": "voice/eng_att_ras.ogg",
+"tags": [
+"radio",
+"attack",
+"rascasse"
+],
+"priority": 6,
+"group": "attack_rascasse",
+"energy": 2,
+"speech": [
+0.115,
+2.997
+],
+"take": "eng_att_ras__1"
+},
+{
+"id": "eng_att_def",
+"speaker": "engineer",
+"text": "He's defending the inside. Try the outside.",
+"language": "en",
+"duration": 2.959,
+"file": "voice/eng_att_def.ogg",
+"tags": [
+"radio",
+"attack"
+],
+"priority": 6,
+"group": "attack_defending",
+"energy": 2,
+"speech": [
+0.115,
+2.679
+],
+"take": "eng_att_def__1"
+},
+{
+"id": "eng_riv_rey",
+"speaker": "engineer",
+"text": "That's Reyes ahead, P3. His rear tyres are going.",
+"language": "en",
+"duration": 4.434,
+"file": "voice/eng_riv_rey.ogg",
+"tags": [
+"radio",
+"rival",
+"reyes"
+],
+"priority": 4,
+"group": "rival_reyes",
+"energy": 1,
+"speech": [
+0.115,
+4.154
+],
+"take": "eng_riv_rey__1"
+},
+{
+"id": "eng_riv_mor",
+"speaker": "engineer",
+"text": "Moretti is next, P2. He will defend hard.",
+"language": "en",
+"duration": 4.406,
+"file": "voice/eng_riv_mor.ogg",
+"tags": [
+"radio",
+"rival",
+"moretti"
+],
+"priority": 4,
+"group": "rival_moretti",
+"energy": 1,
+"speech": [
+0.115,
+4.126
+],
+"take": "eng_riv_mor__1"
+},
+{
+"id": "eng_riv_var",
+"speaker": "engineer",
+"text": "Varga leads. He hasn't put a wheel wrong all day.",
+"language": "en",
+"duration": 3.589,
+"file": "voice/eng_riv_var.ogg",
+"tags": [
+"radio",
+"rival",
+"varga"
+],
+"priority": 4,
+"group": "rival_varga",
+"energy": 1,
+"speech": [
+0.115,
+3.309
+],
+"take": "eng_riv_var__0"
+},
+{
+"id": "eng_riv_hal",
+"speaker": "engineer",
+"text": "Halvorsen is behind. He's aggressive. Watch him.",
+"language": "en",
+"duration": 4.238,
+"file": "voice/eng_riv_hal.ogg",
+"tags": [
+"radio",
+"rival",
+"halvorsen"
+],
+"priority": 4,
+"group": "rival_halvorsen",
+"energy": 1,
+"speech": [
+0.115,
+3.958
+],
+"take": "eng_riv_hal__0"
+},
+{
+"id": "eng_err_rey",
+"speaker": "engineer",
+"text": "Reyes has locked up! He's vulnerable!",
+"language": "en",
+"duration": 2.851,
+"file": "voice/eng_err_rey.ogg",
+"tags": [
+"radio",
+"rival",
+"mistake",
+"reyes"
+],
+"priority": 8,
+"group": "error_reyes",
+"energy": 3,
+"speech": [
+0.115,
+2.571
+],
+"take": "eng_err_rey__0"
+},
+{
+"id": "eng_err_mor",
+"speaker": "engineer",
+"text": "Moretti's made a mistake! Go! Go!",
+"language": "en",
+"duration": 2.747,
+"file": "voice/eng_err_mor.ogg",
+"tags": [
+"radio",
+"rival",
+"mistake",
+"moretti"
+],
+"priority": 8,
+"group": "error_moretti",
+"energy": 3,
+"speech": [
+0.115,
+2.467
+],
+"take": "eng_err_mor__2"
+},
+{
+"id": "eng_err_var",
+"speaker": "engineer",
+"text": "Varga's made a mistake! This is your chance!",
+"language": "en",
+"duration": 3.388,
+"file": "voice/eng_err_var.ogg",
+"tags": [
+"radio",
+"rival",
+"mistake",
+"varga"
+],
+"priority": 8,
+"group": "error_varga",
+"energy": 3,
+"speech": [
+0.115,
+3.107
+],
+"take": "eng_err_var__2"
+},
+{
+"id": "eng_err_any",
+"speaker": "engineer",
+"text": "He's gone deep! Take it!",
+"language": "en",
+"duration": 2.201,
+"file": "voice/eng_err_any.ogg",
+"tags": [
+"radio",
+"rival",
+"mistake"
+],
+"priority": 8,
+"group": "error_any",
+"energy": 3,
+"speech": [
+0.115,
+1.921
+],
+"take": "eng_err_any__1"
+},
+{
+"id": "eng_tyr_front",
+"speaker": "engineer",
+"text": "Front tyres are getting hot. Ease the entry speed.",
+"language": "en",
+"duration": 3.815,
+"file": "voice/eng_tyr_front.ogg",
+"tags": [
+"radio",
+"tyres"
+],
+"priority": 3,
+"group": "tyres_front_hot",
+"energy": 1,
+"speech": [
+0.115,
+3.535
+],
+"take": "eng_tyr_front__0"
+},
+{
+"id": "eng_tyr_rear",
+"speaker": "engineer",
+"text": "Rears are overheating. Smooth on the throttle.",
+"language": "en",
+"duration": 4.029,
+"file": "voice/eng_tyr_rear.ogg",
+"tags": [
+"radio",
+"tyres"
+],
+"priority": 3,
+"group": "tyres_rear_hot",
+"energy": 1,
+"speech": [
+0.115,
+3.749
+],
+"take": "eng_tyr_rear__2"
+},
+{
+"id": "eng_tyr_ok",
+"speaker": "engineer",
+"text": "Tyres are in the window. You can push.",
+"language": "en",
+"duration": 2.959,
+"file": "voice/eng_tyr_ok.ogg",
+"tags": [
+"radio",
+"tyres"
+],
+"priority": 2,
+"group": "tyres_ok",
+"energy": 1,
+"speech": [
+0.115,
+2.679
+],
+"take": "eng_tyr_ok__1"
+},
+{
+"id": "eng_tyr_cold",
+"speaker": "engineer",
+"text": "Tyre temperatures are low. Careful on the brakes.",
+"language": "en",
+"duration": 3.415,
+"file": "voice/eng_tyr_cold.ogg",
+"tags": [
+"radio",
+"tyres"
+],
+"priority": 3,
+"group": "tyres_cold",
+"energy": 1,
+"speech": [
+0.115,
+3.135
+],
+"take": "eng_tyr_cold__2"
+},
+{
+"id": "eng_lock_a",
+"speaker": "engineer",
+"text": "Lock-up. Watch the front left.",
+"language": "en",
+"duration": 2.066,
+"file": "voice/eng_lock_a.ogg",
+"tags": [
+"radio",
+"lockup"
+],
+"priority": 5,
+"group": "lockup",
+"energy": 2,
+"speech": [
+0.115,
+1.786
+],
+"take": "eng_lock_a__1"
+},
+{
+"id": "eng_lock_b",
+"speaker": "engineer",
+"text": "You locked up there. Brake a touch earlier.",
+"language": "en",
+"duration": 2.915,
+"file": "voice/eng_lock_b.ogg",
+"tags": [
+"radio",
+"lockup"
+],
+"priority": 5,
+"group": "lockup",
+"energy": 1,
+"speech": [
+0.115,
+2.635
+],
+"take": "eng_lock_b__0"
+},
+{
+"id": "eng_lock_c",
+"speaker": "engineer",
+"text": "Big lock-up. You'll feel a vibration from that.",
+"language": "en",
+"duration": 3.101,
+"file": "voice/eng_lock_c.ogg",
+"tags": [
+"radio",
+"lockup"
+],
+"priority": 6,
+"group": "lockup_big",
+"energy": 2,
+"speech": [
+0.115,
+2.821
+],
+"take": "eng_lock_c__0"
+},
+{
+"id": "eng_dam_fw",
+"speaker": "engineer",
+"text": "Front wing damage. Expect some understeer.",
+"language": "en",
+"duration": 2.937,
+"file": "voice/eng_dam_fw.ogg",
+"tags": [
+"radio",
+"damage",
+"preload"
+],
+"priority": 8,
+"group": "damage_wing",
+"energy": 2,
+"speech": [
+0.115,
+2.657
+],
+"take": "eng_dam_fw__2"
+},
+{
+"id": "eng_dam_fw2",
+"speaker": "engineer",
+"text": "Front wing is badly damaged. You'll have very little front end.",
+"language": "en",
+"duration": 4.589,
+"file": "voice/eng_dam_fw2.ogg",
+"tags": [
+"radio",
+"damage"
+],
+"priority": 8,
+"group": "damage_wing_bad",
+"energy": 2,
+"speech": [
+0.115,
+4.309
+],
+"take": "eng_dam_fw2__2"
+},
+{
+"id": "eng_dam_sus",
+"speaker": "engineer",
+"text": "Suspension damage. The car may pull to one side.",
+"language": "en",
+"duration": 3.159,
+"file": "voice/eng_dam_sus.ogg",
+"tags": [
+"radio",
+"damage"
+],
+"priority": 8,
+"group": "damage_suspension",
+"energy": 2,
+"speech": [
+0.115,
+2.879
+],
+"take": "eng_dam_sus__0"
+},
+{
+"id": "eng_dam_floor",
+"speaker": "engineer",
+"text": "Floor damage. We've lost some downforce.",
+"language": "en",
+"duration": 3.049,
+"file": "voice/eng_dam_floor.ogg",
+"tags": [
+"radio",
+"damage"
+],
+"priority": 7,
+"group": "damage_floor",
+"energy": 1,
+"speech": [
+0.115,
+2.769
+],
+"take": "eng_dam_floor__0"
+},
+{
+"id": "eng_dam_rear",
+"speaker": "engineer",
+"text": "Rear wing damage. The rear will be light. Careful.",
+"language": "en",
+"duration": 3.399,
+"file": "voice/eng_dam_rear.ogg",
+"tags": [
+"radio",
+"damage"
+],
+"priority": 8,
+"group": "damage_rear",
+"energy": 2,
+"speech": [
+0.115,
+3.119
+],
+"take": "eng_dam_rear__1"
+},
+{
+"id": "eng_dam_ok",
+"speaker": "engineer",
+"text": "You touched the wall. Data looks okay. Keep pushing.",
+"language": "en",
+"duration": 4.294,
+"file": "voice/eng_dam_ok.ogg",
+"tags": [
+"radio",
+"damage"
+],
+"priority": 6,
+"group": "damage_ok",
+"energy": 1,
+"speech": [
+0.115,
+4.014
+],
+"take": "eng_dam_ok__2"
+},
+{
+"id": "eng_dam_hit",
+"speaker": "engineer",
+"text": "Contact. Car looks okay. Carry on.",
+"language": "en",
+"duration": 3.395,
+"file": "voice/eng_dam_hit.ogg",
+"tags": [
+"radio",
+"damage"
+],
+"priority": 7,
+"group": "contact",
+"energy": 2,
+"speech": [
+0.115,
+3.115
+],
+"take": "eng_dam_hit__0"
+},
+{
+"id": "eng_punc_rr",
+"speaker": "engineer",
+"text": "Puncture, rear right. Nurse it home.",
+"language": "en",
+"duration": 2.562,
+"file": "voice/eng_punc_rr.ogg",
+"tags": [
+"radio",
+"damage",
+"puncture"
+],
+"priority": 9,
+"group": "puncture_rr",
+"energy": 2,
+"speech": [
+0.115,
+2.282
+],
+"take": "eng_punc_rr__1"
+},
+{
+"id": "eng_punc_rl",
+"speaker": "engineer",
+"text": "Puncture, rear left. Nurse it home.",
+"language": "en",
+"duration": 2.734,
+"file": "voice/eng_punc_rl.ogg",
+"tags": [
+"radio",
+"damage",
+"puncture"
+],
+"priority": 9,
+"group": "puncture_rl",
+"energy": 2,
+"speech": [
+0.115,
+2.454
+],
+"take": "eng_punc_rl__1"
+},
+{
+"id": "eng_punc_fr",
+"speaker": "engineer",
+"text": "Front puncture. It won't turn. Take it easy.",
+"language": "en",
+"duration": 2.948,
+"file": "voice/eng_punc_fr.ogg",
+"tags": [
+"radio",
+"damage",
+"puncture"
+],
+"priority": 9,
+"group": "puncture_front",
+"energy": 2,
+"speech": [
+0.115,
+2.668
+],
+"take": "eng_punc_fr__0"
+},
+{
+"id": "eng_yel_a",
+"speaker": "engineer",
+"text": "Yellow flag, yellow flag. No overtaking.",
+"language": "en",
+"duration": 2.275,
+"file": "voice/eng_yel_a.ogg",
+"tags": [
+"radio",
+"flag"
+],
+"priority": 8,
+"group": "yellow",
+"energy": 2,
+"speech": [
+0.115,
+1.995
+],
+"take": "eng_yel_a__1"
+},
+{
+"id": "eng_yel_b",
+"speaker": "engineer",
+"text": "Incident ahead. Yellow flag. Back off.",
+"language": "en",
+"duration": 3.083,
+"file": "voice/eng_yel_b.ogg",
+"tags": [
+"radio",
+"flag"
+],
+"priority": 8,
+"group": "yellow_ahead",
+"energy": 2,
+"speech": [
+0.115,
+2.803
+],
+"take": "eng_yel_b__1"
+},
+{
+"id": "eng_green",
+"speaker": "engineer",
+"text": "Green flag. Push now.",
+"language": "en",
+"duration": 2.347,
+"file": "voice/eng_green.ogg",
+"tags": [
+"radio",
+"flag"
+],
+"priority": 7,
+"group": "green",
+"energy": 2,
+"speech": [
+0.115,
+2.067
+],
+"take": "eng_green__2"
+},
+{
+"id": "eng_last_pool",
+"speaker": "engineer",
+"text": "Swimming Pool. Be precise. Don't touch the wall.",
+"language": "en",
+"duration": 4.795,
+"file": "voice/eng_last_pool.ogg",
+"tags": [
+"radio",
+"final_lap",
+"last_corners"
+],
+"priority": 6,
+"group": "last_pool",
+"energy": 2,
+"speech": [
+0.115,
+4.515
+],
+"take": "eng_last_pool__2"
+},
+{
+"id": "eng_last_ras",
+"speaker": "engineer",
+"text": "Rascasse! Then Noghès! Get the exit!",
+"language": "en",
+"duration": 3.757,
+"file": "voice/eng_last_ras.ogg",
+"tags": [
+"radio",
+"final_lap",
+"last_corners"
+],
+"priority": 7,
+"group": "last_rascasse",
+"energy": 3,
+"speech": [
+0.115,
+3.477
+],
+"take": "eng_last_ras__1"
+},
+{
+"id": "eng_last_two",
+"speaker": "engineer",
+"text": "Two corners left! Hold him off!",
+"language": "en",
+"duration": 2.192,
+"file": "voice/eng_last_two.ogg",
+"tags": [
+"radio",
+"final_lap",
+"last_corners"
+],
+"priority": 8,
+"group": "last_two",
+"energy": 3,
+"speech": [
+0.115,
+1.912
+],
+"take": "eng_last_two__3"
+},
+{
+"id": "eng_last_line",
+"speaker": "engineer",
+"text": "Drag him to the line! Go! Go! Go!",
+"language": "en",
+"duration": 2.593,
+"file": "voice/eng_last_line.ogg",
+"tags": [
+"radio",
+"final_lap",
+"last_corners"
+],
+"priority": 9,
+"group": "last_line",
+"energy": 4,
+"speech": [
+0.115,
+2.313
+],
+"take": "eng_last_line__1"
+},
+{
+"id": "eng_last_att",
+"speaker": "engineer",
+"text": "This is your last chance! Go for it!",
+"language": "en",
+"duration": 2.818,
+"file": "voice/eng_last_att.ogg",
+"tags": [
+"radio",
+"final_lap",
+"last_corners"
+],
+"priority": 8,
+"group": "last_attack",
+"energy": 3,
+"speech": [
+0.115,
+2.538
+],
+"take": "eng_last_att__2"
+},
+{
+"id": "eng_save",
+"speaker": "engineer",
+"text": "Good save! Breathe.",
+"language": "en",
+"duration": 1.497,
+"file": "voice/eng_save.ogg",
+"tags": [
+"radio",
+"recover"
+],
+"priority": 6,
+"group": "save",
+"energy": 2,
+"speech": [
+0.115,
+1.217
+],
+"take": "eng_save__2"
+},
+{
+"id": "eng_spin",
+"speaker": "engineer",
+"text": "You're okay. Get it pointing the right way and go.",
+"language": "en",
+"duration": 3.153,
+"file": "voice/eng_spin.ogg",
+"tags": [
+"radio",
+"recover"
+],
+"priority": 7,
+"group": "spin",
+"energy": 2,
+"speech": [
+0.115,
+2.873
+],
+"take": "eng_spin__0"
+},
+{
+"id": "eng_calm",
+"speaker": "engineer",
+"text": "Deep breath. There's plenty of time.",
+"language": "en",
+"duration": 3.036,
+"file": "voice/eng_calm.ogg",
+"tags": [
+"radio",
+"recover"
+],
+"priority": 3,
+"group": "calm",
+"energy": 1,
+"speech": [
+0.115,
+2.756
+],
+"take": "eng_calm__0"
+},
+{
+"id": "eng_good_a",
+"speaker": "engineer",
+"text": "Beautiful. Keep this rhythm.",
+"language": "en",
+"duration": 2.313,
+"file": "voice/eng_good_a.ogg",
+"tags": [
+"radio",
+"praise"
+],
+"priority": 3,
+"group": "praise",
+"energy": 1,
+"speech": [
+0.115,
+2.033
+],
+"take": "eng_good_a__0"
+},
+{
+"id": "eng_good_b",
+"speaker": "engineer",
+"text": "You're flying. Keep it clean.",
+"language": "en",
+"duration": 2.651,
+"file": "voice/eng_good_b.ogg",
+"tags": [
+"radio",
+"praise"
+],
+"priority": 3,
+"group": "praise",
+"energy": 1,
+"speech": [
+0.115,
+2.371
+],
+"take": "eng_good_b__1"
+},
+{
+"id": "eng_fast",
+"speaker": "engineer",
+"text": "That's the fastest lap of the race.",
+"language": "en",
+"duration": 2.321,
+"file": "voice/eng_fast.ogg",
+"tags": [
+"radio",
+"praise"
+],
+"priority": 5,
+"group": "fastest_lap",
+"energy": 2,
+"speech": [
+0.115,
+2.041
+],
+"take": "eng_fast__0"
+},
+{
+"id": "eng_purple",
+"speaker": "engineer",
+"text": "Purple sector. Keep going.",
+"language": "en",
+"duration": 2.351,
+"file": "voice/eng_purple.ogg",
+"tags": [
+"radio",
+"praise"
+],
+"priority": 4,
+"group": "purple",
+"energy": 2,
+"speech": [
+0.115,
+2.071
+],
+"take": "eng_purple__0"
+},
+{
+"id": "eng_quiet",
+"speaker": "engineer",
+"text": "I'll leave you to it.",
+"language": "en",
+"duration": 1.395,
+"file": "voice/eng_quiet.ogg",
+"tags": [
+"radio",
+"praise"
+],
+"priority": 2,
+"group": "quiet",
+"energy": 1,
+"speech": [
+0.115,
+1.115
+],
+"take": "eng_quiet__1"
+},
+{
+"id": "eng_wall",
+"speaker": "engineer",
+"text": "Respect the walls. They're closer than they look.",
+"language": "en",
+"duration": 3.309,
+"file": "voice/eng_wall.ogg",
+"tags": [
+"radio",
+"praise"
+],
+"priority": 3,
+"group": "walls",
+"energy": 1,
+"speech": [
+0.115,
+3.029
+],
+"take": "eng_wall__2"
+},
+{
+"id": "eng_res2",
+"speaker": "engineer",
+"text": "P2! Second in Monaco! What a brilliant drive!",
+"language": "en",
+"duration": 4.101,
+"file": "voice/eng_res2.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 10,
+"group": "result_p2",
+"energy": 3,
+"speech": [
+0.115,
+3.821
+],
+"take": "eng_res2__1"
+},
+{
+"id": "eng_res3",
+"speaker": "engineer",
+"text": "P3! That's a podium in Monaco! Fantastic job!",
+"language": "en",
+"duration": 4.835,
+"file": "voice/eng_res3.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 10,
+"group": "result_p3",
+"energy": 3,
+"speech": [
+0.115,
+4.555
+],
+"take": "eng_res3__3"
+},
+{
+"id": "eng_res4",
+"speaker": "engineer",
+"text": "P4. So close. You gave it everything today.",
+"language": "en",
+"duration": 4.469,
+"file": "voice/eng_res4.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "result_p4",
+"energy": 5,
+"speech": [
+0.115,
+4.189
+],
+"take": "eng_res4__3"
+},
+{
+"id": "eng_res5",
+"speaker": "engineer",
+"text": "P5. Good points. We'll come back stronger.",
+"language": "en",
+"duration": 4.651,
+"file": "voice/eng_res5.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "result_p5",
+"energy": 5,
+"speech": [
+0.115,
+4.371
+],
+"take": "eng_res5__1"
+},
+{
+"id": "eng_res6",
+"speaker": "engineer",
+"text": "That's P6. Tough one. We'll take the points.",
+"language": "en",
+"duration": 5.03,
+"file": "voice/eng_res6.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "result_p6",
+"energy": 5,
+"speech": [
+0.115,
+4.75
+],
+"take": "eng_res6__0"
+},
+{
+"id": "eng_res7",
+"speaker": "engineer",
+"text": "P7. Not our day. Good effort though.",
+"language": "en",
+"duration": 3.98,
+"file": "voice/eng_res7.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "result_p7",
+"energy": 5,
+"speech": [
+0.115,
+3.7
+],
+"take": "eng_res7__2"
+},
+{
+"id": "eng_res8",
+"speaker": "engineer",
+"text": "P8 at the flag. We'll look at it together.",
+"language": "en",
+"duration": 3.37,
+"file": "voice/eng_res8.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "result_p8",
+"energy": 5,
+"speech": [
+0.115,
+3.09
+],
+"take": "eng_res8__2"
+},
+{
+"id": "eng_res9",
+"speaker": "engineer",
+"text": "That's the flag. Not what we wanted. Head up.",
+"language": "en",
+"duration": 3.993,
+"file": "voice/eng_res9.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "result_low",
+"energy": 5,
+"speech": [
+0.115,
+3.713
+],
+"take": "eng_res9__2"
+},
+{
+"id": "eng_dnf_a",
+"speaker": "engineer",
+"text": "Are you okay? Talk to me. Are you okay?",
+"language": "en",
+"duration": 2.749,
+"file": "voice/eng_dnf_a.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 10,
+"group": "dnf",
+"energy": 2,
+"speech": [
+0.115,
+2.469
+],
+"take": "eng_dnf_a__1"
+},
+{
+"id": "eng_dnf_b",
+"speaker": "engineer",
+"text": "Okay. That's the end of our race. Glad you're all right.",
+"language": "en",
+"duration": 5.121,
+"file": "voice/eng_dnf_b.ogg",
+"tags": [
+"radio",
+"result"
+],
+"priority": 9,
+"group": "dnf_after",
+"energy": 5,
+"speech": [
+0.115,
+4.841
+],
+"take": "eng_dnf_b__0"
+},
+{
+"id": "eng_pho_a",
+"speaker": "engineer",
+"text": "Photo finish! It's too close to call! Stand by!",
+"language": "en",
+"duration": 3.657,
+"file": "voice/eng_pho_a.ogg",
+"tags": [
+"radio",
+"result",
+"photo"
+],
+"priority": 10,
+"group": "photo",
+"energy": 3,
+"speech": [
+0.115,
+3.377
+],
+"take": "eng_pho_a__1"
+},
+{
+"id": "eng_pho_b",
+"speaker": "engineer",
+"text": "Stand by. Stand by. They're checking it.",
+"language": "en",
+"duration": 2.549,
+"file": "voice/eng_pho_b.ogg",
+"tags": [
+"radio",
+"result",
+"photo"
+],
+"priority": 9,
+"group": "photo_wait",
+"energy": 2,
+"speech": [
+0.115,
+2.269
+],
+"take": "eng_pho_b__2"
+},
+{
+"id": "eng_pho_no",
+"speaker": "engineer",
+"text": "He's got it by nothing. I'm so sorry.",
+"language": "en",
+"duration": 3.401,
+"file": "voice/eng_pho_no.ogg",
+"tags": [
+"radio",
+"result",
+"photo"
+],
+"priority": 9,
+"group": "photo_lost",
+"energy": 5,
+"speech": [
+0.115,
+3.121
+],
+"take": "eng_pho_no__2"
+},
+{
+"id": "eng_retry_a",
+"speaker": "engineer",
+"text": "Okay. Reset. Let's go again.",
+"language": "en",
+"duration": 3.474,
+"file": "voice/eng_retry_a.ogg",
+"tags": [
+"radio",
+"retry"
+],
+"priority": 9,
+"group": "retry",
+"energy": 1,
+"speech": [
+0.115,
+3.194
+],
+"take": "eng_retry_a__2"
+},
+{
+"id": "eng_retry_b",
+"speaker": "engineer",
+"text": "Forget that one. Two laps. You know what to do.",
+"language": "en",
+"duration": 4.571,
+"file": "voice/eng_retry_b.ogg",
+"tags": [
+"radio",
+"retry"
+],
+"priority": 9,
+"group": "retry",
+"energy": 1,
+"speech": [
+0.115,
+4.291
+],
+"take": "eng_retry_b__2"
+},
+{
+"id": "eng_retry_c",
+"speaker": "engineer",
+"text": "Right. P4, two laps. Let's have that podium.",
+"language": "en",
+"duration": 4.993,
+"file": "voice/eng_retry_c.ogg",
+"tags": [
+"radio",
+"retry"
+],
+"priority": 9,
+"group": "retry",
+"energy": 1,
+"speech": [
+0.115,
+4.713
+],
+"take": "eng_retry_c__2"
+},
+{
+"id": "eng_retry_d",
+"speaker": "engineer",
+"text": "Same car, same gap. You can do this.",
+"language": "en",
+"duration": 3.715,
+"file": "voice/eng_retry_d.ogg",
+"tags": [
+"radio",
+"retry"
+],
+"priority": 9,
+"group": "retry",
+"energy": 1,
+"speech": [
+0.115,
+3.435
+],
+"take": "eng_retry_d__0"
+},
+{
+"id": "tv_o1",
+"speaker": "tv_lead",
+"text": "Just over two laps to go in Monte Carlo, and Elias Varga still leads for Kestrel!",
+"language": "en",
+"duration": 5.101,
+"file": "voice/tv_o1.ogg",
+"tags": [
+"tv_opening",
+"preload"
+],
+"priority": 4,
+"group": "tv_opening",
+"energy": 2,
+"speech": [
+0.06,
+4.891
+],
+"take": "tv_o1__1"
+},
+{
+"id": "tv_o2",
+"speaker": "tv_expert",
+"text": "Not a single mistake all afternoon. But Moretti is close enough to try something.",
+"language": "en",
+"duration": 4.848,
+"file": "voice/tv_o2.ogg",
+"tags": [
+"tv_opening",
+"preload"
+],
+"priority": 4,
+"group": "tv_opening",
+"energy": 1,
+"speech": [
+0.06,
+4.638
+],
+"take": "tv_o2__0"
+},
+{
+"id": "tv_o3",
+"speaker": "tv_lead",
+"text": "Moretti second, Reyes third, and the Vesper is all over the back of him for that final podium place!",
+"language": "en",
+"duration": 5.38,
+"file": "voice/tv_o3.ogg",
+"tags": [
+"tv_opening",
+"preload"
+],
+"priority": 4,
+"group": "tv_opening",
+"energy": 3,
+"speech": [
+0.06,
+5.17
+],
+"take": "tv_o3__1"
+},
+{
+"id": "tv_o4",
+"speaker": "tv_expert",
+"text": "And behind the Vesper, Halvorsen. He is not known for his patience.",
+"language": "en",
+"duration": 5.732,
+"file": "voice/tv_o4.ogg",
+"tags": [
+"tv_opening",
+"preload"
+],
+"priority": 4,
+"group": "tv_opening",
+"energy": 1,
+"speech": [
+0.06,
+5.522
+],
+"take": "tv_o4__2"
+},
+{
+"id": "tv_pass_a",
+"speaker": "tv_lead",
+"text": "Oh, what a move! Down the inside, and he's through!",
+"language": "en",
+"duration": 3.266,
+"file": "voice/tv_pass_a.ogg",
+"tags": [
+"overtake",
+"tv_overtake"
+],
+"priority": 7,
+"group": "tv_overtake",
+"energy": 3,
+"speech": [
+0.06,
+3.056
+],
+"take": "tv_pass_a__2"
+},
+{
+"id": "tv_pass_b",
+"speaker": "tv_expert",
+"text": "That is brave. That is really, really brave.",
+"language": "en",
+"duration": 3.527,
+"file": "voice/tv_pass_b.ogg",
+"tags": [
+"overtake",
+"tv_overtake"
+],
+"priority": 6,
+"group": "tv_overtake",
+"energy": 2,
+"speech": [
+0.06,
+3.317
+],
+"take": "tv_pass_b__2"
+},
+{
+"id": "tv_pass_c",
+"speaker": "tv_lead",
+"text": "He's done it! He has actually done it!",
+"language": "en",
+"duration": 2.576,
+"file": "voice/tv_pass_c.ogg",
+"tags": [
+"overtake",
+"tv_overtake"
+],
+"priority": 7,
+"group": "tv_overtake",
+"energy": 3,
+"speech": [
+0.06,
+2.366
+],
+"take": "tv_pass_c__0"
+},
+{
+"id": "tv_pass_me",
+"speaker": "tv_lead",
+"text": "The Vesper goes through! Number twenty-eight takes the place!",
+"language": "en",
+"duration": 3.988,
+"file": "voice/tv_pass_me.ogg",
+"tags": [
+"overtake",
+"tv_overtake_player"
+],
+"priority": 8,
+"group": "tv_overtake_player",
+"energy": 3,
+"speech": [
+0.06,
+3.778
+],
+"take": "tv_pass_me__2"
+},
+{
+"id": "tv_lead_new",
+"speaker": "tv_lead",
+"text": "We have a new leader of the Monaco Grand Prix!",
+"language": "en",
+"duration": 3.338,
+"file": "voice/tv_lead_new.ogg",
+"tags": [
+"overtake",
+"tv_lead_change"
+],
+"priority": 9,
+"group": "tv_lead_change",
+"energy": 4,
+"speech": [
+0.06,
+3.128
+],
+"take": "tv_lead_new__0"
+},
+{
+"id": "tv_side",
+"speaker": "tv_lead",
+"text": "Side by side out of the tunnel! Who is going to brake last?",
+"language": "en",
+"duration": 3.75,
+"file": "voice/tv_side.ogg",
+"tags": [
+"battle",
+"tv_battle"
+],
+"priority": 6,
+"group": "tv_battle",
+"energy": 3,
+"speech": [
+0.06,
+3.54
+],
+"take": "tv_side__1"
+},
+{
+"id": "tv_nose",
+"speaker": "tv_lead",
+"text": "Nose to tail through the Swimming Pool. You could not fit a postcard between them.",
+"language": "en",
+"duration": 4.771,
+"file": "voice/tv_nose.ogg",
+"tags": [
+"battle",
+"tv_battle"
+],
+"priority": 5,
+"group": "tv_battle",
+"energy": 2,
+"speech": [
+0.06,
+4.561
+],
+"take": "tv_nose__2"
+},
+{
+"id": "tv_press",
+"speaker": "tv_expert",
+"text": "He's piling on the pressure now. One small slip, and that place is gone.",
+"language": "en",
+"duration": 5.157,
+"file": "voice/tv_press.ogg",
+"tags": [
+"battle",
+"tv_battle"
+],
+"priority": 5,
+"group": "tv_battle",
+"energy": 2,
+"speech": [
+0.06,
+4.947
+],
+"take": "tv_press__0"
+},
+{
+"id": "tv_crash_a",
+"speaker": "tv_lead",
+"text": "Into the barrier! Oh, that is a heavy one!",
+"language": "en",
+"duration": 3.406,
+"file": "voice/tv_crash_a.ogg",
+"tags": [
+"crash",
+"tv_crash"
+],
+"priority": 8,
+"group": "tv_crash",
+"energy": 3,
+"speech": [
+0.06,
+3.196
+],
+"take": "tv_crash_a__0"
+},
+{
+"id": "tv_crash_b",
+"speaker": "tv_lead",
+"text": "Contact! There's carbon fibre everywhere!",
+"language": "en",
+"duration": 3.262,
+"file": "voice/tv_crash_b.ogg",
+"tags": [
+"crash",
+"tv_contact"
+],
+"priority": 7,
+"group": "tv_contact",
+"energy": 3,
+"speech": [
+0.06,
+3.052
+],
+"take": "tv_crash_b__0"
+},
+{
+"id": "tv_crash_c",
+"speaker": "tv_expert",
+"text": "There is simply no margin for error at this place.",
+"language": "en",
+"duration": 3.051,
+"file": "voice/tv_crash_c.ogg",
+"tags": [
+"crash",
+"tv_crash_after"
+],
+"priority": 6,
+"group": "tv_crash_after",
+"energy": 1,
+"speech": [
+0.06,
+2.841
+],
+"take": "tv_crash_c__0"
+},
+{
+"id": "tv_lock",
+"speaker": "tv_lead",
+"text": "Big lock-up into the chicane!",
+"language": "en",
+"duration": 2.193,
+"file": "voice/tv_lock.ogg",
+"tags": [
+"lockup",
+"tv_lockup"
+],
+"priority": 5,
+"group": "tv_lockup",
+"energy": 3,
+"speech": [
+0.06,
+1.983
+],
+"take": "tv_lock__0"
+},
+{
+"id": "tv_wide",
+"speaker": "tv_lead",
+"text": "He's run wide! That's a mistake, and a big one!",
+"language": "en",
+"duration": 3.009,
+"file": "voice/tv_wide.ogg",
+"tags": [
+"mistake",
+"tv_mistake"
+],
+"priority": 6,
+"group": "tv_mistake",
+"energy": 3,
+"speech": [
+0.06,
+2.799
+],
+"take": "tv_wide__1"
+},
+{
+"id": "tv_final",
+"speaker": "tv_lead",
+"text": "This is it! The final lap of the Monaco Grand Prix!",
+"language": "en",
+"duration": 3.581,
+"file": "voice/tv_final.ogg",
+"tags": [
+"lap_final",
+"tv_final_lap"
+],
+"priority": 9,
+"group": "tv_final_lap",
+"energy": 3,
+"speech": [
+0.06,
+3.371
+],
+"take": "tv_final__1"
+},
+{
+"id": "tv_final_b",
+"speaker": "tv_expert",
+"text": "If you're going to try something, it has to be now.",
+"language": "en",
+"duration": 3.012,
+"file": "voice/tv_final_b.ogg",
+"tags": [
+"lap_final",
+"tv_final_after"
+],
+"priority": 6,
+"group": "tv_final_after",
+"energy": 2,
+"speech": [
+0.06,
+2.802
+],
+"take": "tv_final_b__0"
+},
+{
+"id": "tv_last",
+"speaker": "tv_lead",
+"text": "Rascasse, for the last time! Here they come!",
+"language": "en",
+"duration": 2.689,
+"file": "voice/tv_last.ogg",
+"tags": [
+"last_corners",
+"tv_last"
+],
+"priority": 8,
+"group": "tv_last",
+"energy": 3,
+"speech": [
+0.06,
+2.479
+],
+"take": "tv_last__1"
+},
+{
+"id": "tv_win_me",
+"speaker": "tv_lead",
+"text": "The Vesper wins in Monaco! What a drive! What a finish!",
+"language": "en",
+"duration": 4.207,
+"file": "voice/tv_win_me.ogg",
+"tags": [
+"finish",
+"tv_win_player"
+],
+"priority": 10,
+"group": "tv_win_player",
+"energy": 4,
+"speech": [
+0.06,
+3.997
+],
+"take": "tv_win_me__2"
+},
+{
+"id": "tv_win_me2",
+"speaker": "tv_expert",
+"text": "From fourth to first in two laps. I have never seen anything like it.",
+"language": "en",
+"duration": 4.378,
+"file": "voice/tv_win_me2.ogg",
+"tags": [
+"finish",
+"tv_win_after"
+],
+"priority": 8,
+"group": "tv_win_after",
+"energy": 3,
+"speech": [
+0.06,
+4.168
+],
+"take": "tv_win_me2__2"
+},
+{
+"id": "tv_win_var",
+"speaker": "tv_lead",
+"text": "Elias Varga wins the Monaco Grand Prix!",
+"language": "en",
+"duration": 2.747,
+"file": "voice/tv_win_var.ogg",
+"tags": [
+"finish",
+"tv_win_varga"
+],
+"priority": 10,
+"group": "tv_win_varga",
+"energy": 3,
+"speech": [
+0.06,
+2.537
+],
+"take": "tv_win_var__1"
+},
+{
+"id": "tv_win_mor",
+"speaker": "tv_lead",
+"text": "Luca Moretti wins the Monaco Grand Prix!",
+"language": "en",
+"duration": 2.817,
+"file": "voice/tv_win_mor.ogg",
+"tags": [
+"finish",
+"tv_win_moretti"
+],
+"priority": 10,
+"group": "tv_win_moretti",
+"energy": 4,
+"speech": [
+0.06,
+2.607
+],
+"take": "tv_win_mor__1"
+},
+{
+"id": "tv_win_rey",
+"speaker": "tv_lead",
+"text": "Callum Reyes wins the Monaco Grand Prix!",
+"language": "en",
+"duration": 2.605,
+"file": "voice/tv_win_rey.ogg",
+"tags": [
+"finish",
+"tv_win_reyes"
+],
+"priority": 10,
+"group": "tv_win_reyes",
+"energy": 4,
+"speech": [
+0.06,
+2.395
+],
+"take": "tv_win_rey__2"
+},
+{
+"id": "tv_photo",
+"speaker": "tv_lead",
+"text": "They cross the line together! Who has got it?",
+"language": "en",
+"duration": 2.869,
+"file": "voice/tv_photo.ogg",
+"tags": [
+"finish",
+"tv_photo"
+],
+"priority": 10,
+"group": "tv_photo",
+"energy": 4,
+"speech": [
+0.06,
+2.659
+],
+"take": "tv_photo__0"
+},
+{
+"id": "tv_podium",
+"speaker": "tv_lead",
+"text": "The Vesper is on the podium in Monaco! Sensational!",
+"language": "en",
+"duration": 3.748,
+"file": "voice/tv_podium.ogg",
+"tags": [
+"finish",
+"tv_podium_player"
+],
+"priority": 9,
+"group": "tv_podium_player",
+"energy": 3,
+"speech": [
+0.06,
+3.538
+],
+"take": "tv_podium__0"
+},
+{
+"id": "tv_out",
+"speaker": "tv_lead",
+"text": "And the Vesper is out! Heartbreak in Monaco!",
+"language": "en",
+"duration": 3.413,
+"file": "voice/tv_out.ogg",
+"tags": [
+"crash",
+"tv_dnf_player"
+],
+"priority": 9,
+"group": "tv_dnf_player",
+"energy": 3,
+"speech": [
+0.06,
+3.203
+],
+"take": "tv_out__2"
+},
+{
+"id": "tv_col_a",
+"speaker": "tv_expert",
+"text": "Those walls are centimetres away. You breathe in, and you hope.",
+"language": "en",
+"duration": 5.009,
+"file": "voice/tv_col_a.ogg",
+"tags": [
+"tv_colour"
+],
+"priority": 2,
+"group": "tv_colour",
+"energy": 1,
+"speech": [
+0.06,
+4.799
+],
+"take": "tv_col_a__0"
+},
+{
+"id": "tv_col_b",
+"speaker": "tv_expert",
+"text": "Track temperature is forty-eight degrees. The rear tyres are really suffering now.",
+"language": "en",
+"duration": 5.685,
+"file": "voice/tv_col_b.ogg",
+"tags": [
+"tv_colour"
+],
+"priority": 2,
+"group": "tv_colour",
+"energy": 1,
+"speech": [
+0.06,
+5.475
+],
+"take": "tv_col_b__0"
+},
+{
+"id": "tv_col_c",
+"speaker": "tv_lead",
+"text": "There is nowhere on earth quite like this harbour on race day.",
+"language": "en",
+"duration": 3.509,
+"file": "voice/tv_col_c.ogg",
+"tags": [
+"tv_colour"
+],
+"priority": 2,
+"group": "tv_colour",
+"energy": 2,
+"speech": [
+0.06,
+3.299
+],
+"take": "tv_col_c__2"
+},
+{
+"id": "tv_col_d",
+"speaker": "tv_expert",
+"text": "Watch how hard they ride the kerb here. Every car, every lap.",
+"language": "en",
+"duration": 5.348,
+"file": "voice/tv_col_d.ogg",
+"tags": [
+"tv_colour"
+],
+"priority": 2,
+"group": "tv_colour",
+"energy": 1,
+"speech": [
+0.06,
+5.138
+],
+"take": "tv_col_d__1"
+},
+{
+"id": "tv_col_e",
+"speaker": "tv_lead",
+"text": "Varga, Moretti, Reyes, and the Vesper. Four cars, covered by three seconds!",
+"language": "en",
+"duration": 5.63,
+"file": "voice/tv_col_e.ogg",
+"tags": [
+"tv_colour"
+],
+"priority": 2,
+"group": "tv_colour",
+"energy": 2,
+"speech": [
+0.06,
+5.42
+],
+"take": "tv_col_e__2"
+},
+{
+"id": "tf_o1",
+"speaker": "tv_fr",
+"text": "Il reste un peu plus de deux tours, et Varga est toujours en tête à Monaco !",
+"language": "fr",
+"duration": 3.972,
+"file": "voice/tf_o1.ogg",
+"tags": [
+"tv_fr_opening"
+],
+"priority": 4,
+"group": "tv_fr_opening",
+"energy": 2,
+"speech": [
+0.06,
+3.762
+],
+"take": "tf_o1__0"
+},
+{
+"id": "tf_o2",
+"speaker": "tv_fr",
+"text": "Moretti deuxième, Reyes troisième, et la Vesper qui revient très fort !",
+"language": "fr",
+"duration": 5.7,
+"file": "voice/tf_o2.ogg",
+"tags": [
+"tv_fr_opening"
+],
+"priority": 4,
+"group": "tv_fr_opening",
+"energy": 3,
+"speech": [
+0.06,
+5.49
+],
+"take": "tf_o2__0"
+},
+{
+"id": "tf_pass",
+"speaker": "tv_fr",
+"text": "Oh, quel dépassement ! Quel dépassement !",
+"language": "fr",
+"duration": 3.219,
+"file": "voice/tf_pass.ogg",
+"tags": [
+"overtake",
+"tv_fr_overtake"
+],
+"priority": 7,
+"group": "tv_fr_overtake",
+"energy": 3,
+"speech": [
+0.06,
+3.009
+],
+"take": "tf_pass__1"
+},
+{
+"id": "tf_final",
+"speaker": "tv_fr",
+"text": "Dernier tour ! C'est le dernier tour du Grand Prix de Monaco !",
+"language": "fr",
+"duration": 5.564,
+"file": "voice/tf_final.ogg",
+"tags": [
+"lap_final",
+"tv_fr_final_lap"
+],
+"priority": 9,
+"group": "tv_fr_final_lap",
+"energy": 3,
+"speech": [
+0.06,
+5.354
+],
+"take": "tf_final__0"
+},
+{
+"id": "tf_win",
+"speaker": "tv_fr",
+"text": "Victoire de la Vesper à Monaco ! C'est extraordinaire !",
+"language": "fr",
+"duration": 4.947,
+"file": "voice/tf_win.ogg",
+"tags": [
+"finish",
+"tv_fr_win_player"
+],
+"priority": 10,
+"group": "tv_fr_win_player",
+"energy": 4,
+"speech": [
+0.06,
+4.737
+],
+"take": "tf_win__0"
+},
+{
+"id": "pa_1",
+"speaker": "announcer",
+"text": "Mesdames et messieurs, il ne reste plus que deux tours.",
+"language": "fr",
+"duration": 3.965,
+"file": "voice/pa_1.ogg",
+"tags": [
+"pa_idle",
+"preload"
+],
+"priority": 3,
+"group": "pa_idle",
+"energy": 1,
+"speech": [
+0.06,
+3.525
+],
+"take": "pa_1__2"
+},
+{
+"id": "pa_2",
+"speaker": "announcer",
+"text": "Varga est en tête, devant Moretti et Reyes.",
+"language": "fr",
+"duration": 2.764,
+"file": "voice/pa_2.ogg",
+"tags": [
+"pa_idle"
+],
+"priority": 3,
+"group": "pa_idle",
+"energy": 1,
+"speech": [
+0.06,
+2.324
+],
+"take": "pa_2__0"
+},
+{
+"id": "pa_3",
+"speaker": "announcer",
+"text": "Attention à la Vesper numéro vingt-huit, en quatrième position !",
+"language": "fr",
+"duration": 4.041,
+"file": "voice/pa_3.ogg",
+"tags": [
+"pa_idle"
+],
+"priority": 3,
+"group": "pa_idle",
+"energy": 2,
+"speech": [
+0.06,
+3.601
+],
+"take": "pa_3__1"
+},
+{
+"id": "pa_4",
+"speaker": "announcer",
+"text": "Nous vous rappelons de ne pas vous pencher au-dessus des barrières.",
+"language": "fr",
+"duration": 4.063,
+"file": "voice/pa_4.ogg",
+"tags": [
+"pa_idle"
+],
+"priority": 2,
+"group": "pa_idle",
+"energy": 1,
+"speech": [
+0.06,
+3.623
+],
+"take": "pa_4__0"
+},
+{
+"id": "pa_final",
+"speaker": "announcer",
+"text": "Dernier tour ! Dernier tour du Grand Prix de Monaco !",
+"language": "fr",
+"duration": 3.757,
+"file": "voice/pa_final.ogg",
+"tags": [
+"pa_final_lap"
+],
+"priority": 7,
+"group": "pa_final_lap",
+"energy": 3,
+"speech": [
+0.06,
+3.317
+],
+"take": "pa_final__0"
+},
+{
+"id": "pa_yellow",
+"speaker": "announcer",
+"text": "Drapeau jaune, secteur deux.",
+"language": "fr",
+"duration": 1.935,
+"file": "voice/pa_yellow.ogg",
+"tags": [
+"pa_yellow"
+],
+"priority": 5,
+"group": "pa_yellow",
+"energy": 1,
+"speech": [
+0.06,
+1.495
+],
+"take": "pa_yellow__0"
+},
+{
+"id": "pa_win",
+"speaker": "announcer",
+"text": "Victoire de la Vesper numéro vingt-huit !",
+"language": "fr",
+"duration": 3.049,
+"file": "voice/pa_win.ogg",
+"tags": [
+"pa_win_player"
+],
+"priority": 9,
+"group": "pa_win_player",
+"energy": 3,
+"speech": [
+0.06,
+2.609
+],
+"take": "pa_win__1"
+},
+{
+"id": "pa_podium",
+"speaker": "announcer",
+"text": "Mesdames et messieurs, veuillez accueillir les vainqueurs du Grand Prix de Monaco !",
+"language": "fr",
+"duration": 5.07,
+"file": "voice/pa_podium.ogg",
+"tags": [
+"pa_podium"
+],
+"priority": 6,
+"group": "pa_podium",
+"energy": 2,
+"speech": [
+0.06,
+4.63
+],
+"take": "pa_podium__2"
+},
+{
+"id": "bc_enm_1",
+"speaker": "t_en_m",
+"text": "If Varga wins this, he goes eleven points clear in the championship.",
+"language": "en",
+"duration": 5.377,
+"file": "voice/bc_enm_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_enm_1",
+"energy": 1,
+"speech": [
+0.03,
+4.887
+],
+"take": "bc_enm_1__0"
+},
+{
+"id": "bc_enm_2",
+"speaker": "t_en_m",
+"text": "Moretti won't settle for second. Not here, not in Monaco.",
+"language": "en",
+"duration": 3.801,
+"file": "voice/bc_enm_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_enm_2",
+"energy": 1,
+"speech": [
+0.03,
+3.311
+],
+"take": "bc_enm_2__0"
+},
+{
+"id": "bc_enm_3",
+"speaker": "t_en_m",
+"text": "We've watched from this balcony for thirty years. It never gets old.",
+"language": "en",
+"duration": 4.112,
+"file": "voice/bc_enm_3.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_enm_3",
+"energy": 1,
+"speech": [
+0.03,
+3.622
+],
+"take": "bc_enm_3__2"
+},
+{
+"id": "bc_enm_a",
+"speaker": "t_en_m",
+"text": "Listen. Here they come.",
+"language": "en",
+"duration": 1.957,
+"file": "voice/bc_enm_a.ogg",
+"tags": [
+"balcony",
+"approach",
+"preload"
+],
+"priority": 4,
+"group": "bc_enm_a",
+"energy": 2,
+"speech": [
+0.03,
+1.467
+],
+"take": "bc_enm_a__1"
+},
+{
+"id": "bc_enm_w",
+"speaker": "t_en_m",
+"text": "Oh, good Lord!",
+"language": "en",
+"duration": 1.92,
+"file": "voice/bc_enm_w.ogg",
+"tags": [
+"balcony",
+"wow",
+"preload"
+],
+"priority": 4,
+"group": "bc_enm_w",
+"energy": 3,
+"speech": [
+0.03,
+1.43
+],
+"take": "bc_enm_w__1"
+},
+{
+"id": "bc_enf_1",
+"speaker": "t_en_f",
+"text": "Wait, who's in the purple car? He's been flying.",
+"language": "en",
+"duration": 3.734,
+"file": "voice/bc_enf_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_enf_1",
+"energy": 1,
+"speech": [
+0.03,
+3.244
+],
+"take": "bc_enf_1__2"
+},
+{
+"id": "bc_enf_2",
+"speaker": "t_en_f",
+"text": "Oh, thank you. Just half a glass, please.",
+"language": "en",
+"duration": 3.308,
+"file": "voice/bc_enf_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_enf_2",
+"energy": 1,
+"speech": [
+0.03,
+2.818
+],
+"take": "bc_enf_2__0"
+},
+{
+"id": "bc_enf_3",
+"speaker": "t_en_f",
+"text": "Hang on, I'm filming this. Don't bump me.",
+"language": "en",
+"duration": 2.993,
+"file": "voice/bc_enf_3.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_enf_3",
+"energy": 1,
+"speech": [
+0.03,
+2.503
+],
+"take": "bc_enf_3__0"
+},
+{
+"id": "bc_enf_a",
+"speaker": "t_en_f",
+"text": "They're coming, they're coming!",
+"language": "en",
+"duration": 1.969,
+"file": "voice/bc_enf_a.ogg",
+"tags": [
+"balcony",
+"approach",
+"preload"
+],
+"priority": 4,
+"group": "bc_enf_a",
+"energy": 3,
+"speech": [
+0.03,
+1.479
+],
+"take": "bc_enf_a__2"
+},
+{
+"id": "bc_enf_w",
+"speaker": "t_en_f",
+"text": "Oh my God!",
+"language": "en",
+"duration": 1.36,
+"file": "voice/bc_enf_w.ogg",
+"tags": [
+"balcony",
+"wow",
+"preload"
+],
+"priority": 4,
+"group": "bc_enf_w",
+"energy": 4,
+"speech": [
+0.03,
+0.87
+],
+"take": "bc_enf_w__1"
+},
+{
+"id": "bc_enf_w2",
+"speaker": "t_en_f",
+"text": "Did you see that? Did you see how close they were?",
+"language": "en",
+"duration": 3.03,
+"file": "voice/bc_enf_w2.ogg",
+"tags": [
+"balcony",
+"wow"
+],
+"priority": 4,
+"group": "bc_enf_w2",
+"energy": 3,
+"speech": [
+0.03,
+2.54
+],
+"take": "bc_enf_w2__0"
+},
+{
+"id": "bc_frf_1",
+"speaker": "t_fr_f",
+"text": "Tu as vu cette vue ? C'est incroyable.",
+"language": "fr",
+"duration": 3.175,
+"file": "voice/bc_frf_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_frf_1",
+"energy": 1,
+"speech": [
+0.03,
+2.685
+],
+"take": "bc_frf_1__0"
+},
+{
+"id": "bc_frf_2",
+"speaker": "t_fr_f",
+"text": "Encore un peu de champagne ? Allez, juste un doigt.",
+"language": "fr",
+"duration": 3.986,
+"file": "voice/bc_frf_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_frf_2",
+"energy": 1,
+"speech": [
+0.03,
+3.496
+],
+"take": "bc_frf_2__1"
+},
+{
+"id": "bc_frf_3",
+"speaker": "t_fr_f",
+"text": "Non, mais il fait une chaleur, aujourd'hui.",
+"language": "fr",
+"duration": 3.36,
+"file": "voice/bc_frf_3.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_frf_3",
+"energy": 1,
+"speech": [
+0.03,
+2.87
+],
+"take": "bc_frf_3__0"
+},
+{
+"id": "bc_frf_a",
+"speaker": "t_fr_f",
+"text": "Regarde, regarde, ils arrivent !",
+"language": "fr",
+"duration": 2.602,
+"file": "voice/bc_frf_a.ogg",
+"tags": [
+"balcony",
+"approach",
+"preload"
+],
+"priority": 4,
+"group": "bc_frf_a",
+"energy": 3,
+"speech": [
+0.03,
+2.112
+],
+"take": "bc_frf_a__0"
+},
+{
+"id": "bc_frf_w",
+"speaker": "t_fr_f",
+"text": "Allez ! Allez ! Allez !",
+"language": "fr",
+"duration": 3.009,
+"file": "voice/bc_frf_w.ogg",
+"tags": [
+"balcony",
+"wow",
+"preload"
+],
+"priority": 4,
+"group": "bc_frf_w",
+"energy": 4,
+"speech": [
+0.03,
+2.519
+],
+"take": "bc_frf_w__0"
+},
+{
+"id": "bc_frm_1",
+"speaker": "t_fr_m",
+"text": "Champagne, madame ?",
+"language": "fr",
+"duration": 1.612,
+"file": "voice/bc_frm_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_frm_1",
+"energy": 1,
+"speech": [
+0.03,
+1.122
+],
+"take": "bc_frm_1__2"
+},
+{
+"id": "bc_frm_2",
+"speaker": "t_fr_m",
+"text": "Pardon, je passe derrière vous.",
+"language": "fr",
+"duration": 2.317,
+"file": "voice/bc_frm_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_frm_2",
+"energy": 1,
+"speech": [
+0.03,
+1.827
+],
+"take": "bc_frm_2__0"
+},
+{
+"id": "bc_frm_3",
+"speaker": "t_fr_m",
+"text": "Je vous en prie, monsieur.",
+"language": "fr",
+"duration": 2.663,
+"file": "voice/bc_frm_3.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_frm_3",
+"energy": 1,
+"speech": [
+0.03,
+2.173
+],
+"take": "bc_frm_3__2"
+},
+{
+"id": "bc_itm_1",
+"speaker": "t_it_m",
+"text": "Moretti ci prova alla chicane, vedrai.",
+"language": "it",
+"duration": 3.854,
+"file": "voice/bc_itm_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_itm_1",
+"energy": 1,
+"speech": [
+0.03,
+3.364
+],
+"take": "bc_itm_1__0"
+},
+{
+"id": "bc_itm_2",
+"speaker": "t_it_m",
+"text": "Secondo me le gomme non durano due giri.",
+"language": "it",
+"duration": 4.123,
+"file": "voice/bc_itm_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_itm_2",
+"energy": 1,
+"speech": [
+0.03,
+3.633
+],
+"take": "bc_itm_2__0"
+},
+{
+"id": "bc_itm_a",
+"speaker": "t_it_m",
+"text": "Eccoli, eccoli! Arrivano!",
+"language": "it",
+"duration": 3.043,
+"file": "voice/bc_itm_a.ogg",
+"tags": [
+"balcony",
+"approach"
+],
+"priority": 4,
+"group": "bc_itm_a",
+"energy": 3,
+"speech": [
+0.03,
+2.553
+],
+"take": "bc_itm_a__1"
+},
+{
+"id": "bc_itm_w",
+"speaker": "t_it_m",
+"text": "Dai, Moretti! Dai!",
+"language": "it",
+"duration": 2.151,
+"file": "voice/bc_itm_w.ogg",
+"tags": [
+"balcony",
+"wow",
+"preload"
+],
+"priority": 4,
+"group": "bc_itm_w",
+"energy": 4,
+"speech": [
+0.03,
+1.661
+],
+"take": "bc_itm_w__1"
+},
+{
+"id": "bc_itf_1",
+"speaker": "t_it_f",
+"text": "Ma quella barca lì, è quella di ieri sera?",
+"language": "it",
+"duration": 5.084,
+"file": "voice/bc_itf_1.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_itf_1",
+"energy": 1,
+"speech": [
+0.03,
+4.594
+],
+"take": "bc_itf_1__1"
+},
+{
+"id": "bc_itf_2",
+"speaker": "t_it_f",
+"text": "Scusa, mi fai una foto con la pista dietro?",
+"language": "it",
+"duration": 3.483,
+"file": "voice/bc_itf_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_itf_2",
+"energy": 2,
+"speech": [
+0.03,
+2.993
+],
+"take": "bc_itf_2__2"
+},
+{
+"id": "bc_itf_w",
+"speaker": "t_it_f",
+"text": "Mamma mia, che paura!",
+"language": "it",
+"duration": 2.368,
+"file": "voice/bc_itf_w.ogg",
+"tags": [
+"balcony",
+"wow"
+],
+"priority": 4,
+"group": "bc_itf_w",
+"energy": 3,
+"speech": [
+0.03,
+1.878
+],
+"take": "bc_itf_w__0"
+},
+{
+"id": "bc_dem_1",
+"speaker": "t_de_m",
+"text": "Noch zwei Runden. Das wird richtig eng.",
+"language": "de",
+"duration": 3.344,
+"file": "voice/bc_dem_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_dem_1",
+"energy": 1,
+"speech": [
+0.03,
+2.854
+],
+"take": "bc_dem_1__1"
+},
+{
+"id": "bc_dem_2",
+"speaker": "t_de_m",
+"text": "Der Halvorsen fährt heute wie ein Verrückter.",
+"language": "de",
+"duration": 4.735,
+"file": "voice/bc_dem_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_dem_2",
+"energy": 1,
+"speech": [
+0.03,
+4.245
+],
+"take": "bc_dem_2__2"
+},
+{
+"id": "bc_dem_a",
+"speaker": "t_de_m",
+"text": "Achtung, jetzt kommen sie.",
+"language": "de",
+"duration": 1.952,
+"file": "voice/bc_dem_a.ogg",
+"tags": [
+"balcony",
+"approach"
+],
+"priority": 4,
+"group": "bc_dem_a",
+"energy": 2,
+"speech": [
+0.03,
+1.462
+],
+"take": "bc_dem_a__2"
+},
+{
+"id": "bc_dem_w",
+"speaker": "t_de_m",
+"text": "Wahnsinn! Hast du das gesehen?",
+"language": "de",
+"duration": 2.374,
+"file": "voice/bc_dem_w.ogg",
+"tags": [
+"balcony",
+"wow"
+],
+"priority": 4,
+"group": "bc_dem_w",
+"energy": 3,
+"speech": [
+0.03,
+1.884
+],
+"take": "bc_dem_w__0"
+},
+{
+"id": "bc_esf_1",
+"speaker": "t_es_f",
+"text": "¿Me pasas las gafas de sol, por favor?",
+"language": "es",
+"duration": 3.022,
+"file": "voice/bc_esf_1.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_esf_1",
+"energy": 1,
+"speech": [
+0.03,
+2.532
+],
+"take": "bc_esf_1__0"
+},
+{
+"id": "bc_esf_2",
+"speaker": "t_es_f",
+"text": "Desde aquí se ve todo, es una maravilla.",
+"language": "es",
+"duration": 3.005,
+"file": "voice/bc_esf_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_esf_2",
+"energy": 1,
+"speech": [
+0.03,
+2.515
+],
+"take": "bc_esf_2__1"
+},
+{
+"id": "bc_esf_a",
+"speaker": "t_es_f",
+"text": "¡Que vienen, que vienen!",
+"language": "es",
+"duration": 2.287,
+"file": "voice/bc_esf_a.ogg",
+"tags": [
+"balcony",
+"approach"
+],
+"priority": 4,
+"group": "bc_esf_a",
+"energy": 3,
+"speech": [
+0.03,
+1.797
+],
+"take": "bc_esf_a__0"
+},
+{
+"id": "bc_esf_w",
+"speaker": "t_es_f",
+"text": "¡Madre mía!",
+"language": "es",
+"duration": 1.57,
+"file": "voice/bc_esf_w.ogg",
+"tags": [
+"balcony",
+"wow"
+],
+"priority": 4,
+"group": "bc_esf_w",
+"energy": 4,
+"speech": [
+0.03,
+1.08
+],
+"take": "bc_esf_w__1"
+},
+{
+"id": "bc_jaf_1",
+"speaker": "t_ja_f",
+"text": "すごい景色だね。夢みたい。",
+"language": "ja",
+"duration": 3.178,
+"file": "voice/bc_jaf_1.ogg",
+"tags": [
+"balcony",
+"chat",
+"preload"
+],
+"priority": 2,
+"group": "bc_jaf_1",
+"energy": 1,
+"speech": [
+0.03,
+2.688
+],
+"take": "bc_jaf_1__1"
+},
+{
+"id": "bc_jaf_2",
+"speaker": "t_ja_f",
+"text": "ねえ、写真撮ってもらおうよ。",
+"language": "ja",
+"duration": 3.49,
+"file": "voice/bc_jaf_2.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_jaf_2",
+"energy": 1,
+"speech": [
+0.03,
+3.0
+],
+"take": "bc_jaf_2__1"
+},
+{
+"id": "bc_jaf_a",
+"speaker": "t_ja_f",
+"text": "来るよ、来るよ！",
+"language": "ja",
+"duration": 1.839,
+"file": "voice/bc_jaf_a.ogg",
+"tags": [
+"balcony",
+"approach"
+],
+"priority": 4,
+"group": "bc_jaf_a",
+"energy": 3,
+"speech": [
+0.03,
+1.349
+],
+"take": "bc_jaf_a__2"
+},
+{
+"id": "bc_jaf_w",
+"speaker": "t_ja_f",
+"text": "うわあ、はやい！",
+"language": "ja",
+"duration": 2.068,
+"file": "voice/bc_jaf_w.ogg",
+"tags": [
+"balcony",
+"wow",
+"preload"
+],
+"priority": 4,
+"group": "bc_jaf_w",
+"energy": 4,
+"speech": [
+0.03,
+1.578
+],
+"take": "bc_jaf_w__2"
+},
+{
+"id": "bc_jam_1",
+"speaker": "t_ja_m",
+"text": "あと二周で終わりだって。",
+"language": "ja",
+"duration": 1.998,
+"file": "voice/bc_jam_1.ogg",
+"tags": [
+"balcony",
+"chat"
+],
+"priority": 2,
+"group": "bc_jam_1",
+"energy": 1,
+"speech": [
+0.03,
+1.508
+],
+"take": "bc_jam_1__2"
+},
+{
+"id": "bc_jam_w",
+"speaker": "t_ja_m",
+"text": "すごい音！",
+"language": "ja",
+"duration": 1.126,
+"file": "voice/bc_jam_w.ogg",
+"tags": [
+"balcony",
+"wow"
+],
+"priority": 4,
+"group": "bc_jam_w",
+"energy": 3,
+"speech": [
+0.03,
+0.636
+],
+"take": "bc_jam_w__0"
+},
+{
+"id": "bl_enm",
+"speaker": "t_en_m",
+"text": "Ha ha ha! Oh, that's marvellous.",
+"language": "en",
+"duration": 3.131,
+"file": "voice/bl_enm.ogg",
+"tags": [
+"balcony",
+"chat",
+"laugh"
+],
+"priority": 2,
+"group": "bl_enm",
+"energy": 1,
+"speech": [
+0.03,
+2.641
+],
+"take": "bl_enm__2"
+},
+{
+"id": "bl_enf",
+"speaker": "t_en_f",
+"text": "Ha ha ha! No way! Stop it!",
+"language": "en",
+"duration": 3.385,
+"file": "voice/bl_enf.ogg",
+"tags": [
+"balcony",
+"chat",
+"laugh"
+],
+"priority": 2,
+"group": "bl_enf",
+"energy": 2,
+"speech": [
+0.03,
+2.895
+],
+"take": "bl_enf__2"
+},
+{
+"id": "bl_frf",
+"speaker": "t_fr_f",
+"text": "Ha ha ha ! Mais non, arrête !",
+"language": "fr",
+"duration": 3.367,
+"file": "voice/bl_frf.ogg",
+"tags": [
+"balcony",
+"chat",
+"laugh"
+],
+"priority": 2,
+"group": "bl_frf",
+"energy": 2,
+"speech": [
+0.03,
+2.877
+],
+"take": "bl_frf__0"
+},
+{
+"id": "bl_itm",
+"speaker": "t_it_m",
+"text": "Ah ah ah! Ma figurati!",
+"language": "it",
+"duration": 3.946,
+"file": "voice/bl_itm.ogg",
+"tags": [
+"balcony",
+"chat",
+"laugh"
+],
+"priority": 2,
+"group": "bl_itm",
+"energy": 2,
+"speech": [
+0.03,
+3.456
+],
+"take": "bl_itm__1"
+}
+]
+}

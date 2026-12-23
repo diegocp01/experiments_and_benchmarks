@@ -1,0 +1,10 @@
+node_modules/
+dist/
+tools/env/
+tools/models/
+tools/.locks/
+sim/bin/
+.DS_Store
+*.log
+__pycache__/
+*.pyc

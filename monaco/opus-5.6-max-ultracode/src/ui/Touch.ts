@@ -1,0 +1,23 @@
+// @ts-nocheck
+import type { Input } from '../core/Input.ts';
+/** Thumb controls for phones and tablets. The left thumb steers from wherever it lands, the right one slides between brake and throttle without lifting. */
+export class Touch {
+  root: HTMLElement; private pad; private knob; private ring; private zone; private fill: Record<string, HTMLElement> = {}; private steerId = -1; private x0 = 0; private pedals = new Map<number, 'thr' | 'brk'>(); private shown = false;
+  constructor(private input: Input, host: HTMLElement) {
+    const d = (this.root = document.createElement('div')); d.id = 'touch'; d.innerHTML = '<div class="tpad"><div class="tring"><i></i></div></div><div class="tzone"><div class="tped brk"><i></i><span>BRAKE</span></div><div class="tped thr"><i></i><span>THROTTLE</span></div></div><div class="tside"><button data-hold="boost">ENERGY</button><button class="man" data-tap="ShiftLeft">GEAR +</button><button class="man" data-tap="ControlLeft">GEAR −</button></div><div class="ttop"><button data-tap="KeyC">CAMERA</button><button data-hold="look">BEHIND</button><button data-tap="KeyV">REPLAY</button><button data-tap="KeyP">PAUSE</button></div>'; host.appendChild(d);
+    this.pad = d.querySelector('.tpad'); this.ring = d.querySelector('.tring'); this.knob = this.ring.firstElementChild; this.zone = d.querySelector('.tzone'); for (const k of ['thr', 'brk']) this.fill[k] = d.querySelector('.' + k + ' i');
+    const T = input.touch, hold = (el, id) => { try { el.setPointerCapture(id); } catch { /* the finger has already left */ } };
+    const steer = (e) => { const R = Math.min(96, innerWidth * .11), v = Math.max(-1, Math.min(1, (e.clientX - this.x0) / R)), a = Math.abs(v) < .03 ? 0 : (Math.abs(v) - .03) / .97; T.steer = -Math.sign(v) * Math.pow(a, 1.35); this.knob.style.transform = `translateX(${(v * R).toFixed(1)}px)`; };
+    this.pad.addEventListener('pointerdown', (e) => { if (this.steerId >= 0) return; e.preventDefault(); this.steerId = e.pointerId; hold(this.pad, e.pointerId); this.x0 = e.clientX; const b = this.pad.getBoundingClientRect(); this.ring.style.left = e.clientX - b.left + 'px'; this.ring.style.top = e.clientY - b.top + 'px'; this.ring.classList.add('on'); steer(e); });
+    this.pad.addEventListener('pointermove', (e) => { if (e.pointerId === this.steerId) steer(e); }); const off = (e) => { if (e.pointerId !== this.steerId) return; this.steerId = -1; T.steer = 0; this.knob.style.transform = ''; this.ring.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) this.pad.addEventListener(n, off);
+    const ped = (e, down = false) => { if (!down && !this.pedals.has(e.pointerId)) return; const b = this.zone.getBoundingClientRect(), k = e.clientX > b.left + b.width * .47 ? 'thr' : 'brk', was = this.pedals.get(e.pointerId); if (was && was !== k) this.press(was, 0); this.pedals.set(e.pointerId, k); this.press(k, Math.max(.2, Math.min(1, ((b.bottom - e.clientY) / b.height) * 1.5 + .2))); }, up = (e) => { const k = this.pedals.get(e.pointerId); if (!k) return; this.pedals.delete(e.pointerId); if (![...this.pedals.values()].includes(k)) this.press(k, 0); };
+    this.zone.addEventListener('pointerdown', (e) => { e.preventDefault(); hold(this.zone, e.pointerId); ped(e, true); }); this.zone.addEventListener('pointermove', (e) => ped(e)); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) this.zone.addEventListener(n, up);
+    d.querySelectorAll('button').forEach((b) => { const h = b.dataset.hold, t = b.dataset.tap; b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); if (h) { T[h] = true; hold(b, e.pointerId); } else input.press(t); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) b.addEventListener(n, () => { b.classList.remove('on'); if (h) T[h] = false; }); });
+  }
+  private press(k: 'thr' | 'brk', v: number) { this.input.touch[k] = v; this.fill[k].style.transform = `scaleY(${v.toFixed(2)})`; }
+  /** called every frame; the controls are only there while a touch player drives */
+  update(driving: boolean, manualGears: boolean) {
+    const on = driving && this.input.device === 'touch'; this.input.touch.on = on; if (on !== this.shown) { this.shown = on; this.root.classList.toggle('on', on); if (!on) { this.steerId = -1; this.pedals.clear(); this.ring.classList.remove('on'); this.knob.style.transform = ''; this.input.touch.steer = 0; this.input.touch.boost = this.input.touch.look = false; this.press('thr', 0); this.press('brk', 0); } }
+    this.root.classList.toggle('manual', manualGears);
+  }
+}
