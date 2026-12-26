@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Close-up: drinking water</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #14110e; overflow: hidden; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #e7d5c2; }
+    svg.scene { display: block; width: 100%; height: 100%; }
+    .grain, .vignette { pointer-events: none; position: absolute; inset: 0; }
+    .grain {
+      opacity: 0.1;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    }
+    .vignette { background: radial-gradient(ellipse at 40% 42%, transparent 50%, rgba(36, 22, 14, 0.32) 100%); }
+    .ui {
+      position: absolute; left: 20px; bottom: 16px;
+      color: rgba(42, 30, 22, 0.48);
+      font: 11px/1.3 "Avenir Next", "Segoe UI", sans-serif;
+      letter-spacing: 0.16em; text-transform: uppercase; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <svg class="scene" id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Close-up side view of a person drinking a glass of water">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f4e7d7"/>
+          <stop offset="0.5" stop-color="#e3cfb8"/>
+          <stop offset="1" stop-color="#b7ced4"/>
+        </linearGradient>
+        <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0" stop-color="#f0c4a4"/>
+          <stop offset="0.55" stop-color="#e2a784"/>
+          <stop offset="1" stop-color="#cc8a68"/>
+        </linearGradient>
+        <linearGradient id="hair" x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0" stop-color="#3a2c26"/>
+          <stop offset="1" stop-color="#16110f"/>
+        </linearGradient>
+        <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4b7380"/>
+          <stop offset="1" stop-color="#2c4b55"/>
+        </linearGradient>
+        <linearGradient id="glassFill" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.18"/>
+          <stop offset="0.18" stop-color="#fff" stop-opacity="0.5"/>
+          <stop offset="0.55" stop-color="#d7eef6" stop-opacity="0.08"/>
+          <stop offset="1" stop-color="#8ebccc" stop-opacity="0.32"/>
+        </linearGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c8f0f8"/>
+          <stop offset="0.45" stop-color="#6fc4db"/>
+          <stop offset="1" stop-color="#3a96b1"/>
+        </linearGradient>
+        <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d07a72"/>
+          <stop offset="1" stop-color="#b05652"/>
+        </linearGradient>
+        <radialGradient id="cheek" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#e08978" stop-opacity="0.4"/>
+          <stop offset="1" stop-color="#e08978" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="iris" cx="35%" cy="30%" r="70%">
+          <stop offset="0" stop-color="#7ea08a"/>
+          <stop offset="1" stop-color="#2c4a3b"/>
+        </radialGradient>
+        <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="16"/>
+        </filter>
+        <clipPath id="glassInner">
+          <path d="M -54 -108 L 54 -108 L 46 118 L -46 118 Z"/>
+        </clipPath>
+      </defs>
+
+      <rect width="1200" height="800" fill="url(#wall)"/>
+      <ellipse cx="1040" cy="120" rx="260" ry="180" fill="#fff8ee" opacity="0.35" filter="url(#soft)"/>
+      <rect x="930" y="-10" width="250" height="430" rx="8" fill="#f7efe4" opacity="0.2"/>
+      <rect x="958" y="18" width="194" height="372" rx="3" fill="#d4e6eb" opacity="0.28"/>
+
+      <g id="torso">
+        <path d="M -20 800 C 40 680, 140 610, 280 590 C 430 568, 620 620, 820 730 C 930 790, 1040 800, 1220 800 Z" fill="url(#shirt)"/>
+      </g>
+
+      <g id="neck">
+        <path d="M 236 520
+                 C 248 580, 256 650, 242 730
+                 L 230 800
+                 L 560 800
+                 L 548 730
+                 C 536 650, 552 590, 586 548
+                 C 500 568, 360 572, 236 520 Z" fill="url(#skin)"/>
+        <ellipse id="swallow" cx="400" cy="620" rx="30" ry="18" fill="#d09274" opacity="0"/>
+      </g>
+
+      <g id="head">
+        <!-- ear -->
+        <ellipse cx="214" cy="318" rx="42" ry="64" fill="#d49674"/>
+        <ellipse cx="220" cy="320" rx="24" ry="40" fill="#c47d62"/>
+        <path d="M 214 292 C 234 304, 236 338, 216 354" fill="none" stroke="#b56d52" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- clean profile silhouette, facing right -->
+        <path d="M 250 28
+                 C 150 48, 108 140, 118 250
+                 C 126 340, 160 410, 206 462
+                 C 232 492, 246 530, 236 590
+                 L 222 800
+                 L 560 800
+                 C 556 700, 562 620, 578 560
+                 C 588 530, 598 508, 598 508
+                 C 628 486, 652 470, 662 452
+                 C 668 440, 660 432, 648 434
+                 C 638 436, 630 440, 624 434
+                 C 632 426, 644 420, 656 414
+                 C 666 408, 670 400, 664 392
+                 C 672 384, 684 386, 696 378
+                 C 708 370, 714 356, 708 344
+                 C 702 332, 688 326, 676 332
+                 C 666 336, 660 322, 658 306
+                 C 654 274, 650 240, 644 210
+                 C 636 174, 622 144, 598 122
+                 C 568 90, 500 52, 420 36
+                 C 360 24, 300 20, 250 28 Z" fill="url(#skin)"/>
+
+        <!-- jaw shade -->
+        <path d="M 560 300 C 620 340, 650 400, 640 470 C 620 510, 590 545, 600 620 L 560 800 L 500 800 C 530 640, 545 470, 560 300 Z" fill="#c98464" opacity="0.18"/>
+        <ellipse cx="560" cy="400" rx="78" ry="52" fill="url(#cheek)"/>
+
+        <!-- hair -->
+        <path d="M 228 36
+                 C 132 68, 92 162, 106 268
+                 C 112 328, 132 380, 166 424
+                 C 142 348, 146 254, 184 188
+                 C 148 234, 142 308, 168 368
+                 C 214 286, 204 176, 270 112
+                 C 328 56, 430 34, 528 72
+                 C 572 90, 604 118, 622 152
+                 C 586 118, 530 96, 470 92
+                 C 400 86, 330 104, 286 78
+                 C 258 60, 240 44, 228 36 Z" fill="url(#hair)"/>
+        <path d="M 276 64 C 360 22, 480 30, 556 92 C 500 54, 380 46, 304 78 Z" fill="#534036" opacity="0.45"/>
+        <path d="M 122 268 C 116 336, 136 398, 174 448 C 146 386, 138 324, 146 268 Z" fill="#1a1210"/>
+        <path d="M 300 48 C 250 96, 232 160, 248 214" fill="none" stroke="#4a3830" stroke-width="9" opacity="0.28" stroke-linecap="round"/>
+
+        <!-- brow -->
+        <path d="M 548 216 C 586 198, 632 200, 666 218" fill="none" stroke="#241a16" stroke-width="9" stroke-linecap="round"/>
+
+        <!-- profile eye -->
+        <g id="eye">
+          <path d="M 586 250 C 604 234, 646 232, 664 248 C 646 264, 604 266, 586 250 Z" fill="#f8f1e8"/>
+          <ellipse id="iris" cx="640" cy="250" rx="12" ry="13" fill="url(#iris)"/>
+          <circle cx="643" cy="250" r="6" fill="#16110e"/>
+          <circle cx="646" cy="245" r="2.2" fill="#fff"/>
+          <path d="M 584 250 C 604 230, 648 228, 668 246" fill="none" stroke="#241a16" stroke-width="4.5" stroke-linecap="round"/>
+          <path id="lid" d="M 586 250 C 606 266, 646 268, 664 250 L 664 258 C 646 274, 606 272, 586 258 Z" fill="#e2a784" opacity="0"/>
+        </g>
+
+        <!-- nose detail -->
+        <path d="M 658 306 C 662 322, 670 334, 676 332 C 688 326, 702 332, 708 344 C 714 356, 708 370, 696 378" fill="none" stroke="#c98464" stroke-width="3" opacity="0.35"/>
+        <ellipse cx="694" cy="360" rx="10" ry="6.5" fill="#b56d52" opacity="0.4"/>
+        <path d="M 668 248 C 676 270, 680 294, 674 318" fill="none" stroke="#f0c4a4" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+
+        <!-- lips -->
+        <g id="mouth">
+          <path id="upperLip" d="M 624 434 C 640 424, 662 420, 678 428 C 662 436, 640 438, 624 434 Z" fill="url(#lip)"/>
+          <path id="lowerLip" d="M 626 436 C 640 452, 664 456, 682 442 C 664 448, 642 448, 626 436 Z" fill="#b85a56"/>
+          <ellipse id="mouthOpen" cx="652" cy="438" rx="20" ry="7" fill="#5a2424" opacity="0"/>
+        </g>
+
+        <ellipse cx="646" cy="486" rx="30" ry="16" fill="#f0c4a4" opacity="0.25"/>
+      </g>
+
+      <g id="arm">
+        <path id="forearm" d="M 1120 800 C 1040 700, 980 640, 920 590" fill="none" stroke="#d49674" stroke-width="92" stroke-linecap="round"/>
+        <path id="forearmShade" d="M 1120 800 C 1040 700, 980 640, 920 590" fill="none" stroke="#c98464" stroke-width="30" stroke-linecap="round" opacity="0.28"/>
+      </g>
+
+      <g id="drink">
+        <g id="farFingers">
+          <path d="M -58 -8 C -78 -18, -86 10, -74 28 C -66 40, -50 36, -46 20 Z" fill="#c98464"/>
+          <path d="M -62 18 C -84 10, -90 38, -76 54 C -66 66, -50 60, -48 44 Z" fill="#d49674"/>
+          <path d="M -60 44 C -80 38, -86 64, -72 78 C -62 88, -48 82, -46 66 Z" fill="#c98464"/>
+          <path d="M -54 68 C -72 64, -76 86, -64 98 C -54 106, -42 100, -40 86 Z" fill="#b56d52"/>
+        </g>
+
+        <g id="glass">
+          <ellipse cx="0" cy="-108" rx="58" ry="14" fill="#eaf7fb" opacity="0.3"/>
+          <g clip-path="url(#glassInner)">
+            <g id="waterWorld">
+              <rect id="waterBody" x="-100" y="6" width="200" height="200" fill="url(#water)"/>
+              <ellipse id="waterSurface" cx="0" cy="6" rx="84" ry="12" fill="#def6fb" opacity="0.9"/>
+              <ellipse id="waterShine" cx="-18" cy="30" rx="12" ry="26" fill="#fff" opacity="0.18"/>
+            </g>
+          </g>
+          <path d="M -54 -108 L -46 118 L 46 118 L 54 -108" fill="url(#glassFill)" stroke="rgba(255,255,255,0.8)" stroke-width="3.5"/>
+          <ellipse cx="0" cy="118" rx="46" ry="12" fill="#d7eef6" opacity="0.38" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+          <ellipse cx="0" cy="-108" rx="58" ry="14" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="4"/>
+          <path d="M -32 -84 L -28 96" stroke="#fff" stroke-width="6" opacity="0.32" stroke-linecap="round"/>
+          <g fill="#fff" opacity="0.45">
+            <circle cx="-20" cy="-16" r="2.6"/>
+            <circle cx="-8" cy="20" r="2"/>
+            <circle cx="16" cy="4" r="2.3"/>
+            <circle cx="24" cy="44" r="1.8"/>
+            <circle cx="-26" cy="50" r="2.1"/>
+          </g>
+        </g>
+
+        <g id="nearHand">
+          <ellipse cx="4" cy="96" rx="60" ry="34" fill="#e2a784"/>
+          <rect x="-50" y="8" width="24" height="78" rx="12" fill="#e2a784" transform="rotate(-8 -38 47)"/>
+          <rect x="-24" y="-2" width="24" height="88" rx="12" fill="#e8b08c"/>
+          <rect x="2" y="4" width="23" height="82" rx="11.5" fill="#e2a784" transform="rotate(6 13 45)"/>
+          <rect x="26" y="16" width="22" height="70" rx="11" fill="#d49674" transform="rotate(12 37 51)"/>
+          <path d="M 48 78 C 78 58, 88 16, 72 -12 C 62 -28, 42 -24, 36 -6 C 44 14, 42 46, 30 68 Z" fill="#e2a784"/>
+          <ellipse cx="60" cy="10" rx="9" ry="14" fill="#f0c4a4" opacity="0.32"/>
+        </g>
+      </g>
+
+      <g id="droplets"></g>
+    </svg>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+    <div class="ui">side view · close shot</div>
+  </div>
+
+  <script>
+    const scene = document.getElementById("scene");
+    const drink = document.getElementById("drink");
+    const head = document.getElementById("head");
+    const neck = document.getElementById("neck");
+    const forearm = document.getElementById("forearm");
+    const forearmShade = document.getElementById("forearmShade");
+    const waterWorld = document.getElementById("waterWorld");
+    const waterBody = document.getElementById("waterBody");
+    const waterSurface = document.getElementById("waterSurface");
+    const waterShine = document.getElementById("waterShine");
+    const swallow = document.getElementById("swallow");
+    const lid = document.getElementById("lid");
+    const iris = document.getElementById("iris");
+    const mouthOpen = document.getElementById("mouthOpen");
+    const upperLip = document.getElementById("upperLip");
+    const lowerLip = document.getElementById("lowerLip");
+    const droplets = document.getElementById("droplets");
+    const stage = document.getElementById("stage");
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const params = new URLSearchParams(location.search);
+    const freezeAt = params.has("t") ? Number(params.get("t")) : null;
+
+    const LOOP = 9.4;
+    let paused = false;
+    let t0 = performance.now();
+    let pausedAt = 0;
+    let lastDrop = 0;
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+    const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    const ease = (t) => { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+    function fitView() {
+      const portrait = window.innerHeight / window.innerWidth > 1.12;
+      scene.setAttribute("viewBox", portrait ? "210 30 680 740" : "90 20 900 720");
+    }
+    fitView();
+    window.addEventListener("resize", fitView);
+
+    function pose(time) {
+      const t = ((time % LOOP) + LOOP) % LOOP;
+      const breath = Math.sin(time * 1.55) * 2.4;
+
+      // Glass origin is the glass center. Rim sits ~108px above center when upright.
+      // Mouth is near (646, 412). Drink pose puts the left rim at the lips.
+      let x = 800, y = 620, tilt = -8, fill = 0.8;
+      let headRot = 0, headY = 0, mouth = 0, gulp = 0, blink = 0, sip = 0, look = 0.1;
+
+      if (t < 1.15) {
+        y += breath;
+      } else if (t < 2.55) {
+        const u = ease(span(t, 1.15, 2.55));
+        x = lerp(800, 790, u);
+        y = lerp(620, 530, u);
+        tilt = lerp(-8, -20, u);
+        headRot = lerp(0, 4, u);
+        look = lerp(0.1, 0.7, u);
+      } else if (t < 3.25) {
+        const u = ease(span(t, 2.55, 3.25));
+        x = lerp(790, 756, u);
+        y = lerp(530, 516, u);
+        tilt = lerp(-20, -42, u);
+        headRot = lerp(4, 9, u);
+        headY = lerp(0, 6, u);
+        mouth = lerp(0, 0.8, u);
+        look = 0.45;
+      } else if (t < 5.55) {
+        const u = span(t, 3.25, 5.55);
+        x = 756 + Math.sin(u * Math.PI * 2) * 1.6;
+        y = 516 + Math.sin(u * Math.PI * 3) * 1.3;
+        tilt = -42 + Math.sin(u * Math.PI * 2) * 3;
+        headRot = 9;
+        headY = 6;
+        mouth = 0.9;
+        sip = 1;
+        fill = lerp(0.8, 0.38, smooth(u));
+        gulp = Math.max(Math.sin(span(t, 3.75, 4.4) * Math.PI), Math.sin(span(t, 4.6, 5.25) * Math.PI));
+        look = 0.15;
+        blink = t > 5.05 && t < 5.28 ? 1 : 0;
+      } else if (t < 6.25) {
+        const u = ease(span(t, 5.55, 6.25));
+        x = lerp(756, 790, u);
+        y = lerp(516, 540, u);
+        tilt = lerp(-42, -16, u);
+        headRot = lerp(9, 3, u);
+        headY = lerp(6, 0, u);
+        mouth = lerp(0.8, 0, u);
+        fill = 0.38;
+        look = 0.35;
+      } else if (t < 7.7) {
+        const u = ease(span(t, 6.25, 7.7));
+        x = lerp(800, 800, u);
+        y = lerp(540, 620, u) + breath * u;
+        tilt = lerp(-16, -8, u);
+        headRot = lerp(3, 0, u);
+        fill = 0.38;
+        look = lerp(0.35, 0.1, u);
+      } else {
+        y = 620 + breath;
+        fill = lerp(0.38, 0.8, smooth(span(t, 8.45, 9.3)));
+        blink = (t > 8.0 && t < 8.18) || (t > 8.85 && t < 9.02) ? 1 : 0;
+      }
+
+      if (t > 0.4 && t < 0.56) blink = 1;
+      return { t, x, y, tilt, fill, headRot, headY, mouth, gulp, blink, sip, look };
+    }
+
+    function setWater(fill, tilt) {
+      waterWorld.setAttribute("transform", `rotate(${-tilt})`);
+      const top = lerp(88, -72, fill);
+      waterBody.setAttribute("y", String(top));
+      waterSurface.setAttribute("cy", String(top));
+      waterShine.setAttribute("cy", String(top + 22));
+      const vis = fill > 0.05 ? 1 : 0;
+      waterBody.setAttribute("opacity", String(vis));
+      waterSurface.setAttribute("opacity", String(0.9 * vis));
+    }
+
+    function spawnDrop(x, y) {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x);
+      c.setAttribute("cy", y);
+      c.setAttribute("r", String(1.6 + Math.random() * 2));
+      c.setAttribute("fill", "#b9e7f4");
+      droplets.appendChild(c);
+      const vx = (Math.random() - 0.2) * 18;
+      const born = performance.now();
+      (function fall(now) {
+        const dt = (now - born) / 1000;
+        if (dt > 0.65) { c.remove(); return; }
+        c.setAttribute("cx", String(x + vx * dt));
+        c.setAttribute("cy", String(y + 36 * dt + 110 * dt * dt));
+        c.setAttribute("opacity", String(0.9 * (1 - dt / 0.65)));
+        requestAnimationFrame(fall);
+      })(born);
+    }
+
+    function apply(p, time) {
+      drink.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${p.tilt})`);
+      head.setAttribute("transform", `translate(0 ${p.headY}) rotate(${p.headRot} 400 380)`);
+      neck.setAttribute("transform", `translate(0 ${p.headY * 0.3})`);
+
+      const hx = p.x - 10;
+      const hy = p.y + 86;
+      const d = `M 1120 800 C 1040 710, ${hx + 60} ${hy + 70}, ${hx + 16} ${hy + 18} C ${hx} ${hy}, ${hx - 10} ${hy - 18}, ${hx - 18} ${hy - 34}`;
+      forearm.setAttribute("d", d);
+      forearmShade.setAttribute("d", d);
+
+      setWater(p.fill, p.tilt);
+
+      swallow.setAttribute("opacity", String(0.55 * p.gulp));
+      swallow.setAttribute("cy", String(600 + p.gulp * 30));
+
+      lid.setAttribute("opacity", String(p.blink));
+      iris.setAttribute("cx", String(636 + p.look * 6));
+
+      mouthOpen.setAttribute("opacity", String(p.mouth));
+      mouthOpen.setAttribute("ry", String(4 + p.mouth * 7));
+      lowerLip.setAttribute("transform", `translate(0 ${p.mouth * 6})`);
+      upperLip.setAttribute("transform", `translate(0 ${-p.mouth * 2})`);
+
+      if (p.sip && !reduceMotion && freezeAt == null && time - lastDrop > 0.16 && Math.random() > 0.4) {
+        lastDrop = time;
+        spawnDrop(p.x - 40, p.y - 90);
+      }
+    }
+
+    function frame(now) {
+      const time = freezeAt != null ? freezeAt : (paused ? pausedAt : (now - t0) / 1000);
+      apply(pose(reduceMotion && freezeAt == null ? 4.3 : time), time);
+      requestAnimationFrame(frame);
+    }
+
+    stage.addEventListener("click", () => {
+      if (reduceMotion || freezeAt != null) return;
+      if (!paused) {
+        paused = true;
+        pausedAt = (performance.now() - t0) / 1000;
+      } else {
+        paused = false;
+        t0 = performance.now() - pausedAt * 1000;
+      }
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
