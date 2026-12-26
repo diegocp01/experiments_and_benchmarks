@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Drinking Water — Side View Close-Up</title>
+<style>
+  :root {
+    --bg-outer: #e9dfd1;
+    --wall-top: #f9f3ea;
+    --wall-mid: #efe4d4;
+    --wall-bot: #dccbb6;
+    --window-glow: #fffaf0;
+    --sunbeam: rgba(255, 248, 228, 0.24);
+    --vignette: rgba(48, 32, 20, 0.2);
+
+    --skin-light: #f9dac6;
+    --skin-mid: #ebbca0;
+    --skin-shadow: #cd9579;
+    --skin-deep: #a86f57;
+    --skin-rim: #fff3e6;
+    --blush: #e88e7c;
+
+    --lip-top: #c9756b;
+    --lip-bot: #dc8a7f;
+    --lip-line: #8f4d47;
+
+    --hair-light: #5c4338;
+    --hair-mid: #3a2923;
+    --hair-dark: #221714;
+    --hair-rim: #cc9f7d;
+
+    --shirt-light: #526e7e;
+    --shirt-mid: #3a5261;
+    --shirt-dark: #253642;
+
+    --water-top: #def7ff;
+    --water-mid: #7dcce9;
+    --water-deep: #3d98be;
+    --caustic: rgba(215, 247, 255, 0.42);
+
+    --ui-bg: rgba(28, 24, 21, 0.56);
+    --ui-border: rgba(255, 255, 255, 0.18);
+    --ui-text: #f7f3ee;
+    --ui-muted: rgba(247, 243, 238, 0.68);
+    --ui-accent: #8ad6f2;
+  }
+
+  body[data-mood="golden"] {
+    --bg-outer: #d7a882;
+    --wall-top: #fde4c2;
+    --wall-mid: #ebc093;
+    --wall-bot: #c58962;
+    --window-glow: #fff0c8;
+    --sunbeam: rgba(255, 218, 145, 0.28);
+    --vignette: rgba(58, 26, 12, 0.28);
+
+    --skin-light: #fbd3b2;
+    --skin-mid: #e6aa82;
+    --skin-shadow: #bd7c5b;
+    --skin-deep: #8f543e;
+    --skin-rim: #ffedd0;
+    --blush: #e57c63;
+
+    --lip-top: #bd6658;
+    --lip-bot: #d47b69;
+    --lip-line: #7d3e37;
+
+    --hair-light: #6a4431;
+    --hair-mid: #3c241b;
+    --hair-dark: #21120e;
+    --hair-rim: #f7ba79;
+
+    --shirt-light: #5c5f6e;
+    --shirt-mid: #3f4352;
+    --shirt-dark: #272936;
+
+    --water-top: #eefaff;
+    --water-mid: #7ec7d8;
+    --water-deep: #3a839e;
+    --caustic: rgba(255, 243, 200, 0.45);
+    --ui-accent: #ffcf87;
+  }
+
+  body[data-mood="bluehour"] {
+    --bg-outer: #0d1624;
+    --wall-top: #263954;
+    --wall-mid: #1a2940;
+    --wall-bot: #101a2b;
+    --window-glow: #7ec5e8;
+    --sunbeam: rgba(135, 212, 248, 0.14);
+    --vignette: rgba(4, 9, 18, 0.46);
+
+    --skin-light: #e0c1b8;
+    --skin-mid: #c09790;
+    --skin-shadow: #8e6868;
+    --skin-deep: #64464c;
+    --skin-rim: #bfe8ff;
+    --blush: #c77c7e;
+
+    --lip-top: #a8646a;
+    --lip-bot: #bc777d;
+    --lip-line: #6d3a41;
+
+    --hair-light: #3c3a4c;
+    --hair-mid: #232230;
+    --hair-dark: #13131d;
+    --hair-rim: #7ec6eb;
+
+    --shirt-light: #3c5468;
+    --shirt-mid: #263848;
+    --shirt-dark: #16222e;
+
+    --water-top: #d6f7ff;
+    --water-mid: #5bb8dc;
+    --water-deep: #246f94;
+    --caustic: rgba(155, 232, 255, 0.48);
+    --ui-bg: rgba(11, 18, 30, 0.68);
+    --ui-accent: #7fd4f7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-outer);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.6s ease;
+  }
+
+  .viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #scene {
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100vh;
+    display: block;
+  }
+
+  .hud {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--ui-text);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 20;
+  }
+
+  .hud.hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px);
+    pointer-events: none;
+  }
+
+  .hud-btn {
+    appearance: none;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--ui-text);
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .hud-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .hud-btn:active {
+    transform: scale(0.96);
+  }
+
+  .hud-btn.icon-only {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .hud-btn.active {
+    background: rgba(138, 214, 242, 0.25);
+    color: var(--ui-accent);
+  }
+
+  .scrubber-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 4px;
+  }
+
+  .phase-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ui-muted);
+    min-width: 72px;
+    text-align: right;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="range"].scrubber {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 140px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow: 0 0 8px rgba(138, 214, 242, 0.65);
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"].scrubber::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .ui-hint {
+    position: fixed;
+    top: 16px;
+    right: 18px;
+    font-size: 11px;
+    color: var(--ui-text);
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    backdrop-filter: blur(10px);
+    padding: 5px 10px;
+    border-radius: 999px;
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+    z-index: 20;
+  }
+
+  .ui-hint:hover {
+    opacity: 1;
+  }
+
+  @media (max-width: 680px) {
+    .hud {
+      gap: 6px;
+      padding: 6px 10px;
+      bottom: 12px;
+      max-width: calc(100vw - 20px);
+    }
+    input[type="range"].scrubber {
+      width: 82px;
+    }
+    .phase-label {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body data-mood="morning">
+<div class="viewport">
+  <svg id="scene" viewBox="0 0 960 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-label="Side view close-up animation of a person drinking water">
+    <defs>
+      <!-- Background & Lighting Gradients -->
+      <linearGradient id="bgWallGrad" x1="0.86" y1="0.04" x2="0.14" y2="0.98">
+        <stop offset="0%" style="stop-color: var(--wall-top)" />
+        <stop offset="52%" style="stop-color: var(--wall-mid)" />
+        <stop offset="100%" style="stop-color: var(--wall-bot)" />
+      </linearGradient>
+
+      <radialGradient id="windowGlowGrad" cx="0.84" cy="0.14" r="0.64">
+        <stop offset="0%" style="stop-color: var(--window-glow); stop-opacity: 0.85" />
+        <stop offset="48%" style="stop-color: var(--window-glow); stop-opacity: 0.22" />
+        <stop offset="100%" style="stop-color: var(--window-glow); stop-opacity: 0" />
+      </radialGradient>
+
+      <radialGradient id="vignetteGrad" cx="0.5" cy="0.48" r="0.7">
+        <stop offset="60%" stop-color="rgba(0,0,0,0)" />
+        <stop offset="100%" style="stop-color: var(--vignette)" />
+      </radialGradient>
+
+      <linearGradient id="sunbeamGrad" x1="0.82" y1="0" x2="0.18" y2="1">
+        <stop offset="0%" style="stop-color: var(--sunbeam)" />
+        <stop offset="65%" style="stop-color: var(--sunbeam); stop-opacity: 0.3" />
+        <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+      </linearGradient>
+
+      <!-- Spatial Skin Gradients (unified color across face, ear & lip overlap) -->
+      <linearGradient id="faceSkinGrad" gradientUnits="userSpaceOnUse" x1="496" y1="185" x2="255" y2="395">
+        <stop offset="0%" style="stop-color: var(--skin-light)" />
+        <stop offset="52%" style="stop-color: var(--skin-mid)" />
+        <stop offset="92%" style="stop-color: var(--skin-shadow)" />
+        <stop offset="100%" style="stop-color: var(--skin-deep)" />
+      </linearGradient>
+
+      <linearGradient id="neckSkinGrad" gradientUnits="userSpaceOnUse" x1="420" y1="415" x2="225" y2="545">
+        <stop offset="0%" style="stop-color: var(--skin-light)" />
+        <stop offset="48%" style="stop-color: var(--skin-mid)" />
+        <stop offset="88%" style="stop-color: var(--skin-shadow)" />
+        <stop offset="100%" style="stop-color: var(--skin-deep)" />
+      </linearGradient>
+
+      <linearGradient id="jawShadowGrad" x1="0.55" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" style="stop-color: var(--skin-deep); stop-opacity: 0.42" />
+        <stop offset="55%" style="stop-color: var(--skin-shadow); stop-opacity: 0.16" />
+        <stop offset="100%" style="stop-color: var(--skin-shadow); stop-opacity: 0" />
+      </linearGradient>
+
+      <radialGradient id="cheekBlushGrad" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0%" style="stop-color: var(--blush); stop-opacity: 0.32" />
+        <stop offset="65%" style="stop-color: var(--blush); stop-opacity: 0.1" />
+        <stop offset="100%" style="stop-color: var(--blush); stop-opacity: 0" />
+      </radialGradient>
+
+      <radialGradient id="noseSubsurfaceGrad" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0%" style="stop-color: var(--blush); stop-opacity: 0.26" />
+        <stop offset="100%" style="stop-color: var(--blush); stop-opacity: 0" />
+      </radialGradient>
+
+      <!-- Unified World-Aligned Arm + Hand Lighting Gradient (ZERO wrist-to-palm tonal seam!) -->
+      <linearGradient id="armHandGrad" gradientUnits="userSpaceOnUse" x1="780" y1="290" x2="640" y2="570">
+        <stop offset="0%" style="stop-color: var(--skin-light)" />
+        <stop offset="55%" style="stop-color: var(--skin-mid)" />
+        <stop offset="100%" style="stop-color: var(--skin-shadow)" />
+      </linearGradient>
+
+      <linearGradient id="thumbTipGrad" gradientUnits="userSpaceOnUse" x1="20" y1="-22" x2="40" y2="34">
+        <stop offset="0%" style="stop-color: var(--skin-light)" />
+        <stop offset="58%" style="stop-color: var(--skin-mid)" />
+        <stop offset="100%" style="stop-color: var(--skin-shadow)" />
+      </linearGradient>
+
+      <!-- Soft refracted skin behind glass -->
+      <linearGradient id="handBehindGlassGrad" x1="0" y1="0" x2="1" y2="0.4">
+        <stop offset="0%" style="stop-color: var(--skin-mid); stop-opacity: 0.68" />
+        <stop offset="55%" style="stop-color: var(--skin-shadow); stop-opacity: 0.52" />
+        <stop offset="100%" style="stop-color: var(--skin-mid); stop-opacity: 0.62" />
+      </linearGradient>
+
+      <!-- Hair Gradients -->
+      <linearGradient id="hairMainGrad" gradientUnits="userSpaceOnUse" x1="445" y1="70" x2="210" y2="360">
+        <stop offset="0%" style="stop-color: var(--hair-light)" />
+        <stop offset="46%" style="stop-color: var(--hair-mid)" />
+        <stop offset="100%" style="stop-color: var(--hair-dark)" />
+      </linearGradient>
+
+      <linearGradient id="hairBackGrad" gradientUnits="userSpaceOnUse" x1="340" y1="65" x2="195" y2="365">
+        <stop offset="0%" style="stop-color: var(--hair-mid)" />
+        <stop offset="100%" style="stop-color: var(--hair-dark)" />
+      </linearGradient>
+
+      <linearGradient id="shirtGrad" x1="0.78" y1="0.1" x2="0.18" y2="0.95">
+        <stop offset="0%" style="stop-color: var(--shirt-light)" />
+        <stop offset="52%" style="stop-color: var(--shirt-mid)" />
+        <stop offset="100%" style="stop-color: var(--shirt-dark)" />
+      </linearGradient>
+
+      <!-- Glass & Water Gradients -->
+      <linearGradient id="waterBodyGrad" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" style="stop-color: var(--water-top); stop-opacity: 0.78" />
+        <stop offset="32%" style="stop-color: var(--water-mid); stop-opacity: 0.82" />
+        <stop offset="86%" style="stop-color: var(--water-deep); stop-opacity: 0.88" />
+        <stop offset="100%" style="stop-color: var(--water-top); stop-opacity: 0.92" />
+      </linearGradient>
+
+      <linearGradient id="waterStreamGrad" x1="1" y1="0.2" x2="0" y2="0.8">
+        <stop offset="0%" style="stop-color: var(--water-mid); stop-opacity: 0.86" />
+        <stop offset="50%" style="stop-color: var(--water-top); stop-opacity: 0.92" />
+        <stop offset="100%" style="stop-color: var(--water-mid); stop-opacity: 0.78" />
+      </linearGradient>
+
+      <linearGradient id="glassBodyTint" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+        <stop offset="14%" stop-color="#d8f2fc" stop-opacity="0.1" />
+        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06" />
+        <stop offset="82%" stop-color="#e5f7ff" stop-opacity="0.14" />
+        <stop offset="94%" stop-color="#ffffff" stop-opacity="0.46" />
+        <stop offset="100%" stop-color="#cce9f6" stop-opacity="0.22" />
+      </linearGradient>
+
+      <linearGradient id="glassBaseGrad" x1="0" y1="0" x2="1" y2="0.3">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6" />
+        <stop offset="22%" stop-color="#b8e4f5" stop-opacity="0.42" />
+        <stop offset="55%" stop-color="#e9f9ff" stop-opacity="0.54" />
+        <stop offset="82%" stop-color="#8ecce6" stop-opacity="0.38" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.66" />
+      </linearGradient>
+
+      <linearGradient id="frostGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="30%" stop-color="#ebf8ff" stop-opacity="0.15" />
+        <stop offset="100%" stop-color="#dff4ff" stop-opacity="0.25" />
+      </linearGradient>
+
+      <radialGradient id="irisGrad" cx="0.6" cy="0.42" r="0.65">
+        <stop offset="0%" stop-color="#6e4b3a" />
+        <stop offset="65%" stop-color="#3a2319" />
+        <stop offset="100%" stop-color="#1b0f0a" />
+      </radialGradient>
+
+      <!-- Filters -->
+      <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+      <filter id="sunbeamBlur" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="24" />
+      </filter>
+      <filter id="subtleBlur" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur stdDeviation="3.2" />
+      </filter>
+      <filter id="causticBlur" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="3.8" />
+      </filter>
+
+      <!-- Clip Paths -->
+      <clipPath id="glassInnerClip">
+        <path d="M -40.5 -108 L 40.5 -108 L 30.5 89 Q 0 95 -30.5 89 Z" />
+      </clipPath>
+
+      <clipPath id="glassOuterClip">
+        <path d="M -45 -110 L 45 -110 L 35 106 Q 0 114 -35 106 Z" />
+      </clipPath>
+
+      <clipPath id="waterShapeClip">
+        <path id="water-clip-path" d="" />
+      </clipPath>
+
+      <clipPath id="eyeOpenClip">
+        <path id="eye-clip-path" d="" />
+      </clipPath>
+
+      <clipPath id="faceCausticClip">
+        <path id="face-caustic-clip-path" d="" />
+      </clipPath>
+
+      <clipPath id="neckClip">
+        <path id="neck-clip-path" d="" />
+      </clipPath>
+    </defs>
+
+    <!-- LAYER 0: ATMOSPHERIC BACKGROUND -->
+    <g id="layer-bg">
+      <rect x="0" y="0" width="960" height="640" fill="url(#bgWallGrad)" />
+      <g opacity="0.52" filter="url(#softBlur)">
+        <polygon points="620,-20 980,-20 980,440 480,330" fill="url(#windowGlowGrad)" />
+        <line x1="785" y1="-20" x2="660" y2="395" stroke="var(--wall-mid)" stroke-width="18" opacity="0.32" />
+        <line x1="560" y1="150" x2="980" y2="230" stroke="var(--wall-mid)" stroke-width="16" opacity="0.28" />
+      </g>
+      <rect x="0" y="0" width="960" height="640" fill="url(#windowGlowGrad)" />
+      <circle cx="805" cy="128" r="76" fill="var(--window-glow)" opacity="0.16" filter="url(#softBlur)" />
+      <circle cx="675" cy="86" r="42" fill="var(--window-glow)" opacity="0.14" filter="url(#softBlur)" />
+      <circle cx="875" cy="276" r="54" fill="var(--window-glow)" opacity="0.1" filter="url(#softBlur)" />
+    </g>
+
+    <!-- LAYER 1: TORSO, NECK & SWALLOWING THROAT -->
+    <g id="layer-body">
+      <path id="neck-shape" d="" fill="url(#neckSkinGrad)" />
+
+      <g clip-path="url(#neckClip)">
+        <path id="neck-scm-shadow" d="" fill="var(--skin-shadow)" opacity="0.22" filter="url(#softBlur)" />
+        <path id="jaw-cast-shadow" d="" fill="url(#jawShadowGrad)" filter="url(#softBlur)" />
+        <path id="larynx-shadow" d="" fill="none" stroke="var(--skin-deep)" stroke-width="3.6" stroke-linecap="round" opacity="0.22" filter="url(#subtleBlur)" />
+        <path id="larynx-highlight" d="" fill="none" stroke="var(--skin-rim)" stroke-width="2.4" stroke-linecap="round" opacity="0.52" />
+        <path id="throat-rim-light" d="" fill="none" stroke="var(--skin-rim)" stroke-width="2.4" stroke-linecap="round" opacity="0.54" />
+        <path d="M 354 552 Q 388 558 412 548" fill="none" stroke="var(--skin-shadow)" stroke-width="2.6" stroke-linecap="round" opacity="0.3" filter="url(#subtleBlur)" />
+      </g>
+
+      <!-- Shirt / Upper Chest & Shoulder (clean seamless front collar edge, zero notch!) -->
+      <g id="torso-breath-group">
+        <path d="M 212 494 C 272 524 342 545 413 554 L 414 574 C 340 564 270 544 208 516 Z" fill="var(--shirt-dark)" />
+        <path d="M 86 648 C 118 574 166 516 214 494 C 276 528 346 550 416 556 C 430 584 443 615 454 648 Z" fill="url(#shirtGrad)" />
+        <path d="M 211 497 C 272 532 342 553 414 559" fill="none" stroke="var(--shirt-light)" stroke-width="7.2" stroke-linecap="round" opacity="0.82" />
+        <path d="M 207 505 C 270 541 341 562 415 567" fill="none" stroke="var(--shirt-dark)" stroke-width="2" stroke-linecap="round" opacity="0.46" />
+        <path d="M 262 554 C 248 586 238 616 234 648" fill="none" stroke="var(--shirt-dark)" stroke-width="8" stroke-linecap="round" opacity="0.24" filter="url(#subtleBlur)" />
+        <path d="M 342 578 C 346 606 348 626 348 648" fill="none" stroke="var(--shirt-light)" stroke-width="5" stroke-linecap="round" opacity="0.16" filter="url(#subtleBlur)" />
+      </g>
+    </g>
+
+    <!-- LAYER 2: HEAD RIG -->
+    <g id="head-rig">
+      <!-- 2a. Smooth Back Hair Mass (organic curved nape, NO protruding horn/spike!) -->
+      <path id="hair-back" d="M 244 356 C 214 346 186 318 172 276 C 156 226 160 166 190 120 C 224 68 288 48 356 54 C 414 58 456 86 472 126 C 440 124 398 130 356 154 C 318 176 296 220 288 272 C 282 314 268 344 244 356 Z" fill="url(#hairBackGrad)" />
+
+      <!-- 2b. Face & Cranium Base Skin -->
+      <path id="face-base" d="" fill="url(#faceSkinGrad)" />
+
+      <ellipse id="cheek-blush" cx="422" cy="296" rx="40" ry="28" fill="url(#cheekBlushGrad)" />
+      <ellipse cx="497" cy="285" rx="14" ry="11" fill="url(#noseSubsurfaceGrad)" />
+      <path id="jawline-accent" d="" fill="none" stroke="var(--skin-shadow)" stroke-width="2" stroke-linecap="round" opacity="0.32" />
+      <path id="face-rim-light" d="" fill="none" stroke="var(--skin-rim)" stroke-width="2.4" stroke-linecap="round" opacity="0.6" />
+
+      <!-- Nostril -->
+      <g id="nose-detail">
+        <path d="M 477 288 C 483 287 489 289 488 292 C 485 294 479 293 476 291 Z" fill="var(--skin-deep)" opacity="0.48" />
+        <path d="M 471 282 C 469 287 473 293 480 294" fill="none" stroke="var(--skin-shadow)" stroke-width="1.6" stroke-linecap="round" opacity="0.46" />
+      </g>
+
+      <!-- Mouth interior cavity (soft warm interior when lips part) -->
+      <path id="mouth-cavity" d="" fill="#5e2e2d" opacity="0" />
+      <path id="mouth-water-gleam" d="" fill="var(--water-top)" opacity="0" />
+
+      <!-- Lips vermilion + clean bounded seam (clipped strictly to face silhouette) + delicate gloss -->
+      <path id="upper-lip-fill" d="" fill="var(--lip-top)" opacity="0.88" />
+      <path id="lower-lip-fill" d="" fill="var(--lip-bot)" opacity="0.86" />
+      <path id="lip-seam" d="" fill="none" stroke="var(--lip-line)" stroke-width="1.6" stroke-linecap="round" opacity="0.68" clip-path="url(#faceCausticClip)" />
+      <path id="lower-lip-sheen" d="" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.22" />
+      <path id="under-lip-shadow" d="" fill="none" stroke="var(--skin-deep)" stroke-width="2.2" stroke-linecap="round" opacity="0.26" filter="url(#subtleBlur)" />
+
+      <!-- Eye (Side-Profile Anatomy) -->
+      <g id="eye-rig">
+        <path d="M 422 217 C 434 209 450 209 461 217 C 453 222 438 222 424 224 Z" fill="var(--skin-shadow)" opacity="0.28" filter="url(#subtleBlur)" />
+
+        <g clip-path="url(#eyeOpenClip)">
+          <path d="M 427 229 C 436 218 449 218 456 226.5 C 455 234.5 444 237 427 229 Z" fill="#f9f5f0" />
+          <path d="M 428 225 C 437 219 449 219 456 225 L 456 216 L 426 216 Z" fill="#9a8b87" opacity="0.26" />
+          <g id="eye-iris-group">
+            <ellipse cx="448.0" cy="227.2" rx="5.5" ry="8.6" fill="url(#irisGrad)" />
+            <ellipse cx="449.2" cy="227.2" rx="2.7" ry="4.6" fill="#120a07" />
+            <ellipse cx="450.4" cy="224.2" rx="1.9" ry="2.4" fill="#ffffff" opacity="0.94" />
+            <circle cx="446.2" cy="230.2" r="1.0" fill="#d9f3ff" opacity="0.58" />
+          </g>
+        </g>
+
+        <path id="upper-eyelid-fold" d="" fill="none" stroke="var(--skin-deep)" stroke-width="1.4" stroke-linecap="round" opacity="0.44" />
+        <path id="lower-eyelid-line" d="" fill="none" stroke="var(--skin-deep)" stroke-width="1.3" stroke-linecap="round" opacity="0.42" />
+        <path id="upper-eyelash-line" d="" fill="none" stroke="#241714" stroke-width="2.6" stroke-linecap="round" />
+        <path id="lash-tip" d="" fill="none" stroke="#241714" stroke-width="1.5" stroke-linecap="round" />
+        <path id="eyebrow-shape" d="" fill="var(--hair-mid)" opacity="0.88" />
+      </g>
+
+      <!-- Dynamic water caustics refracted onto cheek & chin -->
+      <g clip-path="url(#faceCausticClip)" opacity="0.56">
+        <g id="face-caustics" filter="url(#causticBlur)" opacity="0">
+          <path d="M 416 318 Q 438 310 458 320 Q 442 332 418 326 Z" fill="var(--caustic)" />
+          <path d="M 426 346 Q 452 338 470 350 Q 454 362 428 355 Z" fill="var(--caustic)" />
+          <path d="M 406 368 Q 434 362 456 374 Q 434 384 408 378 Z" fill="var(--caustic)" />
+        </g>
+      </g>
+
+      <!-- 2e. Ear -->
+      <g id="ear-group">
+        <path d="M 332 232 C 324 215 304 216 297 235 C 292 251 296 274 305 289 C 312 301 326 303 333 292 C 336 286 335 278 333 272" fill="url(#faceSkinGrad)" stroke="var(--skin-shadow)" stroke-width="1.5" />
+        <path d="M 326 233 C 317 225 306 229 304 243 C 302 257 307 272 314 282 C 318 287 324 286 326 280" fill="none" stroke="var(--skin-shadow)" stroke-width="2" stroke-linecap="round" opacity="0.62" />
+        <path d="M 326 248 C 318 245 312 252 313 263 C 314 271 320 274 326 271" fill="var(--skin-deep)" opacity="0.2" />
+        <path d="M 333 255 C 328 258 328 266 333 268" fill="none" stroke="var(--skin-shadow)" stroke-width="1.6" stroke-linecap="round" opacity="0.54" />
+        <path d="M 303 227 C 296 239 296 259 302 276" fill="none" stroke="var(--blush)" stroke-width="2.1" stroke-linecap="round" opacity="0.3" />
+      </g>
+
+      <!-- 2f. Sculpted Seamless Organic Hair (no forehead notch, no two-tone sideburn stripe, no nape spike!) -->
+      <g id="hair-front-group">
+        <!-- Main crown, temple, behind-ear & cleanly rounded nape -->
+        <path d="M 244 358 C 214 340 192 300 186 248 C 180 184 202 120 256 80 C 308 44 388 44 446 80 C 464 92 474 108 477 124 C 454 114 422 110 386 118 C 354 126 334 150 324 188 C 320 202 318 214 316 222 C 304 216 294 226 292 246 C 290 268 298 292 308 304 C 294 330 272 350 244 358 Z" fill="url(#hairMainGrad)" />
+
+        <!-- Clean single-tone rooted sideburn curving naturally in front of ear -->
+        <g id="hair-temple-sway">
+          <path d="M 340 148 C 330 174 326 206 331 238 C 333 252 335 263 333 274 C 325 262 320 244 318 224 C 316 196 322 166 332 142 Z" fill="url(#hairMainGrad)" />
+        </g>
+
+        <!-- Seamless sweeping forehead bangs deeply rooted into crown (zero V-notch!) -->
+        <g id="hair-bangs-sway">
+          <path d="M 346 114 C 392 98 446 106 476 130 C 483 140 486 152 484 164 C 476 148 462 136 442 129 C 414 120 378 124 342 138 Z" fill="url(#hairMainGrad)" />
+          <path d="M 386 108 C 424 114 452 132 462 158 C 450 144 434 134 412 129 C 390 125 366 130 346 142 C 356 124 370 112 386 108 Z" fill="url(#hairMainGrad)" />
+          <path d="M 430 114 C 454 122 473 136 482 156" fill="none" stroke="var(--hair-rim)" stroke-width="1.8" stroke-linecap="round" opacity="0.54" />
+        </g>
+
+        <!-- Soft crown depth strokes & sunlit sheen -->
+        <path d="M 244 138 C 294 94 370 80 436 98" fill="none" stroke="var(--hair-dark)" stroke-width="3.6" stroke-linecap="round" opacity="0.32" />
+        <path d="M 218 192 C 258 140 326 112 396 114" fill="none" stroke="var(--hair-light)" stroke-width="3" stroke-linecap="round" opacity="0.34" />
+        <path d="M 322 58 C 382 56 438 74 468 110" fill="none" stroke="var(--hair-rim)" stroke-width="3" stroke-linecap="round" opacity="0.58" />
+        <path d="M 380 80 C 422 86 454 102 472 124" fill="none" stroke="var(--hair-rim)" stroke-width="1.9" stroke-linecap="round" opacity="0.42" />
+      </g>
+    </g>
+
+    <!-- LAYER 3: POUR STREAM BRIDGE (strictly gated when water physically meets the pouring rim!) -->
+    <g id="layer-pour-stream" opacity="0">
+      <path id="pour-stream-body" d="" fill="url(#waterStreamGrad)" />
+      <path id="pour-stream-highlight" d="" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.45" filter="url(#subtleBlur)" />
+    </g>
+
+    <!-- LAYER 4: BACK OF HAND (graduated fingers softly visible behind glass) -->
+    <g id="hand-back-rig">
+      <!-- Index -->
+      <path d="M -45 -24 C -20 -26 12 -24 37 -20 C 41 -14 41 -6 36 -2 C 12 -4 -20 -5 -44 -5 C -49 -10 -49 -19 -45 -24 Z" fill="url(#handBehindGlassGrad)" />
+      <!-- Middle (fullest) -->
+      <path d="M -46 -1 C -18 -2 12 -1 38 2 C 42 9 42 18 37 22 C 12 20 -18 20 -45 21 C -51 15 -51 5 -46 -1 Z" fill="url(#handBehindGlassGrad)" />
+      <!-- Ring -->
+      <path d="M -41 24 C -16 23 11 24 36 26 C 40 32 39 39 35 43 C 11 42 -16 41 -40 42 C -45 37 -45 29 -41 24 Z" fill="url(#handBehindGlassGrad)" />
+      <!-- Pinky (distinctly smaller) -->
+      <path d="M -35 46 C -14 46 10 47 33 49 C 36 53 36 59 32 62 C 10 61 -14 60 -34 61 C -38 57 -38 50 -35 46 Z" fill="url(#handBehindGlassGrad)" />
+    </g>
+
+    <!-- LAYER 5: WATER GLASS & REAL-TIME GRAVITY FLUID SIMULATION -->
+    <g id="glass-rig">
+      <!-- 5a. Back Glass Wall & Back Rim -->
+      <path d="M -45 -110 L 45 -110 L 35 106 Q 0 114 -35 106 Z" fill="rgba(235, 248, 255, 0.24)" />
+      <path d="M -42 -110 A 42 7.5 0 0 1 42 -110" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.6" />
+
+      <!-- 5b. Real-Time Volume-Conserving Gravity-Aligned Water -->
+      <g clip-path="url(#glassInnerClip)">
+        <path id="water-body-path" d="" fill="url(#waterBodyGrad)" />
+
+        <g clip-path="url(#waterShapeClip)">
+          <path id="water-internal-glow" d="" fill="#ffffff" opacity="0.22" filter="url(#subtleBlur)" />
+          <path id="water-internal-caustic" d="" fill="none" stroke="#e4fbff" stroke-width="3.4" stroke-linecap="round" opacity="0.34" filter="url(#subtleBlur)" />
+          <g id="water-bubbles"></g>
+        </g>
+
+        <path id="water-meniscus-fill" d="" fill="rgba(236, 252, 255, 0.56)" />
+        <path id="water-surface-line" d="" fill="none" stroke="rgba(255, 255, 255, 0.88)" stroke-width="1.9" stroke-linecap="round" />
+      </g>
+
+      <!-- 5c. Heavy Crystal Glass Base -->
+      <path d="M -31.5 89 Q 0 95 31.5 89 L 35 106 Q 0 114 -35 106 Z" fill="url(#glassBaseGrad)" />
+      <path d="M -30.5 89 Q 0 95 30.5 89" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
+      <path d="M -32 103 Q 0 110 32 103" fill="none" stroke="rgba(120, 205, 238, 0.52)" stroke-width="2.2" />
+
+      <!-- 5d. Front Glass Reflections, Wall Thickness & Specular Highlights -->
+      <path d="M -45 -110 L 45 -110 L 35 106 Q 0 114 -35 106 Z" fill="url(#glassBodyTint)" />
+      <path d="M -44.2 -108 L -34.2 104" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M -40 -105 L -30.5 89" fill="none" stroke="rgba(130,210,242,0.34)" stroke-width="1.4" />
+      <path d="M 44.2 -108 L 34.2 104" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="3" stroke-linecap="round" />
+      <path d="M 39.8 -105 L 30.2 89" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.5" />
+
+      <!-- Studio specular streaks -->
+      <path d="M 21 -99 L 13 88 L 23 89 L 31 -98 Z" fill="#ffffff" opacity="0.26" />
+      <path d="M -29 -97 L -21 86 L -16 86 L -24 -97 Z" fill="#ffffff" opacity="0.14" />
+
+      <!-- Cold frosted condensation band + droplets -->
+      <g clip-path="url(#glassOuterClip)">
+        <rect id="glass-frost-rect" x="-48" y="-30" width="96" height="145" fill="url(#frostGrad)" />
+        <g id="condensation-droplets"></g>
+      </g>
+
+      <!-- Single clean crystal front rim ellipse (no double/triple tick lines at lip!) -->
+      <path d="M -45 -110 A 45 8 0 0 0 45 -110" fill="none" stroke="rgba(255,255,255,0.84)" stroke-width="2.1" stroke-linecap="round" />
+    </g>
+
+    <!-- LAYER 5.5: UPPER LIP FOREGROUND OVERLAP (tucks cleanly OVER the left glass rim during sip!) -->
+    <g id="upper-lip-overlap-rig" opacity="0">
+      <path id="upper-lip-overlap-skin" d="" fill="url(#faceSkinGrad)" />
+      <path id="upper-lip-overlap-fill" d="" fill="var(--lip-top)" opacity="0.96" />
+      <path id="upper-lip-overlap-rim" d="" fill="none" stroke="var(--skin-rim)" stroke-width="1.6" stroke-linecap="round" opacity="0.44" />
+    </g>
+
+    <!-- LAYER 6: UNIFIED SEAMLESS FOREARM + WRIST + HAND + THUMB + GRADUATED FINGERTIPS -->
+    <g id="layer-hand-front">
+      <!-- ONE single seamless path for forearm + wrist + dorsal hand + palm heel (ZERO wrist seam or tonal step!) -->
+      <path id="arm-hand-unified" d="" fill="url(#armHandGrad)" />
+      <path id="arm-hand-rim-light" d="" fill="none" stroke="var(--skin-rim)" stroke-width="2.2" stroke-linecap="round" opacity="0.52" />
+      <path id="arm-hand-under-shadow" d="" fill="none" stroke="var(--skin-shadow)" stroke-width="6.5" stroke-linecap="round" opacity="0.26" filter="url(#subtleBlur)" />
+
+      <!-- Articulated Thumb & Distinctly Graduated Gripping Fingertips (locked to glass) -->
+      <g id="hand-front-rig">
+        <!-- Soft contact shadows on glass -->
+        <path d="M 38 -8 C 22 -8 6 -3 -1 7 C 5 17 20 20 38 18 Z" fill="#173445" opacity="0.14" filter="url(#subtleBlur)" />
+        <ellipse cx="-41" cy="-14" rx="4.2" ry="7.5" fill="#173445" opacity="0.1" filter="url(#subtleBlur)" />
+        <ellipse cx="-41" cy="10" rx="5.2" ry="9" fill="#173445" opacity="0.11" filter="url(#subtleBlur)" />
+        <ellipse cx="-38" cy="33" rx="4.2" ry="7.2" fill="#173445" opacity="0.1" filter="url(#subtleBlur)" />
+
+        <!-- Anatomically graduated fingertips on left glass edge (clearly distinct sizes!) -->
+        <!-- Index fingertip (slender, angled slightly upward) -->
+        <path d="M -45 -23 C -51.5 -21.5 -52 -14 -48.5 -8.5 C -45.5 -4.5 -40 -5 -38 -9 C -36.5 -14 -38.5 -22 -45 -23 Z" fill="url(#thumbTipGrad)" />
+        <!-- Middle fingertip (longest & most prominent) -->
+        <path d="M -45.5 -1 C -54 0.5 -55.5 10 -51.5 17.5 C -48 22.5 -40.5 22.5 -38 18 C -36 11.5 -37 0 -45.5 -1 Z" fill="url(#thumbTipGrad)" />
+        <!-- Ring fingertip (moderately tucked & slenderer) -->
+        <path d="M -41 24 C -46.8 25.2 -47.5 31.8 -44.5 37.5 C -41.5 41.8 -36.8 41.8 -34.8 38 C -33.2 33.2 -35 25 -41 24 Z" fill="url(#thumbTipGrad)" />
+        <!-- Pinky fingertip (noticeably petite & tucked) -->
+        <path d="M -36 47.5 C -40.2 48.5 -40.8 53.5 -38.5 57.5 C -36.2 60.8 -32.8 60.8 -31.2 57.8 C -30 53.8 -31.2 48.2 -36 47.5 Z" fill="url(#thumbTipGrad)" />
+
+        <!-- Delicate fingertip sunlit glints -->
+        <path d="M -44 -19 C -41 -18 -40 -14 -41 -10" fill="none" stroke="var(--skin-rim)" stroke-width="1.5" stroke-linecap="round" opacity="0.54" />
+        <path d="M -45 3.5 C -41.5 5 -40 10.5 -41.5 15" fill="none" stroke="var(--skin-rim)" stroke-width="1.7" stroke-linecap="round" opacity="0.56" />
+        <path d="M -40 28 C -37.5 29 -36.5 33 -37.5 36.5" fill="none" stroke="var(--skin-rim)" stroke-width="1.4" stroke-linecap="round" opacity="0.46" />
+
+        <!-- Refined anatomical two-segment thumb blending smoothly into dorsal hand -->
+        <path d="M 52 -10 C 42 -16 26 -15 12 -8 C 4 -4 -2 1 -2 8 C -1 15 6 18 16 17 C 28 16 40 17 50 22 C 58 14 59 -1 52 -10 Z" fill="url(#thumbTipGrad)" />
+        <path d="M 48 -10 C 37 -14 23 -13 10 -6" fill="none" stroke="var(--skin-rim)" stroke-width="2" stroke-linecap="round" opacity="0.62" />
+        <path d="M 23 -9 C 22 -2 23 5 25 11" fill="none" stroke="var(--skin-shadow)" stroke-width="1.3" stroke-linecap="round" opacity="0.36" />
+        <!-- Slender side-profile thumbnail -->
+        <path d="M 6 -4.5 C 1 -2 -1 2.5 2 6.5 C 5.5 7 9.5 4.5 10.5 0.5 C 11 -3 8.5 -5.5 6 -4.5 Z" fill="#f7e1d6" stroke="var(--skin-shadow)" stroke-width="0.85" opacity="0.86" />
+        <path d="M 3.5 -2 C 1.5 0 1.5 3 3.5 4.8" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.7" />
+      </g>
+    </g>
+
+    <!-- LAYER 7: SOFT ATMOSPHERIC SUNBEAMS, DUST MOTES & VIGNETTE -->
+    <g id="layer-atmosphere" pointer-events="none">
+      <g filter="url(#sunbeamBlur)" opacity="0.46">
+        <polygon points="610,-40 810,-40 410,680 210,680" fill="url(#sunbeamGrad)" />
+        <polygon points="830,-40 990,-40 650,680 510,680" fill="url(#sunbeamGrad)" opacity="0.7" />
+      </g>
+      <g id="dust-motes"></g>
+      <rect x="0" y="0" width="960" height="640" fill="url(#vignetteGrad)" />
+    </g>
+  </svg>
+
+  <!-- Minimal UI Hint & Controls -->
+  <button id="toggleHudBtn" class="ui-hint" title="Toggle controls (H)">Controls · H</button>
+
+  <div id="hud" class="hud" role="toolbar" aria-label="Animation Controls">
+    <button id="playPauseBtn" class="hud-btn icon-only" title="Play / Pause (Space)" aria-label="Play or Pause">
+      <svg id="pauseIcon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+        <rect x="2" y="1.5" width="3" height="9" rx="1" />
+        <rect x="7" y="1.5" width="3" height="9" rx="1" />
+      </svg>
+      <svg id="playIcon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="display:none">
+        <path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z" />
+      </svg>
+    </button>
+
+    <button id="sipBtn" class="hud-btn" title="Jump to sip (R)">Sip</button>
+
+    <div class="scrubber-wrap">
+      <span id="phaseLabel" class="phase-label">Poised</span>
+      <input id="scrubber" class="scrubber" type="range" min="0" max="11" step="0.01" value="0" aria-label="Animation timeline" />
+    </div>
+
+    <div class="divider"></div>
+
+    <button id="speedBtn" class="hud-btn" title="Playback speed">1×</button>
+    <button id="moodBtn" class="hud-btn" title="Lighting mood (L)">Morning</button>
+    <button id="soundBtn" class="hud-btn icon-only" title="Subtle water audio (M)" aria-label="Toggle Sound">
+      <svg id="soundOffIcon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 6H5.5L9 3V13L5.5 10H2.5V6Z" />
+        <path d="M11.5 6L14.5 10M14.5 6L11.5 10" />
+      </svg>
+      <svg id="soundOnIcon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <path d="M2.5 6H5.5L9 3V13L5.5 10H2.5V6Z" />
+        <path d="M11.3 5.5C12.3 6.5 12.3 9.5 11.3 10.5" />
+        <path d="M13.2 3.8C15 5.8 15 10.2 13.2 12.2" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CYCLE_DURATION = 11.0;
+  const HEAD_PIVOT = { x: 328, y: 422 };
+
+  const GLASS_INNER_POLY = [
+    { x: -40.5, y: -108 },
+    { x:  40.5, y: -108 },
+    { x:  30.5, y:   90 },
+    { x: -30.5, y:   90 }
+  ];
+  const GLASS_FULL_AREA = polygonArea(GLASS_INNER_POLY);
+  const GLASS_RIM_ANCHOR = { x: -43.5, y: -109 };
+
+  const el = {
+    headRig: document.getElementById('head-rig'),
+    neckShape: document.getElementById('neck-shape'),
+    neckClipPath: document.getElementById('neck-clip-path'),
+    throatRimLight: document.getElementById('throat-rim-light'),
+    neckScmShadow: document.getElementById('neck-scm-shadow'),
+    larynxHighlight: document.getElementById('larynx-highlight'),
+    larynxShadow: document.getElementById('larynx-shadow'),
+    jawCastShadow: document.getElementById('jaw-cast-shadow'),
+    torsoBreathGroup: document.getElementById('torso-breath-group'),
+
+    faceBase: document.getElementById('face-base'),
+    faceRimLight: document.getElementById('face-rim-light'),
+    jawlineAccent: document.getElementById('jawline-accent'),
+    cheekBlush: document.getElementById('cheek-blush'),
+    mouthCavity: document.getElementById('mouth-cavity'),
+    mouthWaterGleam: document.getElementById('mouth-water-gleam'),
+    upperLipFill: document.getElementById('upper-lip-fill'),
+    lowerLipFill: document.getElementById('lower-lip-fill'),
+    lipSeam: document.getElementById('lip-seam'),
+    lowerLipSheen: document.getElementById('lower-lip-sheen'),
+    underLipShadow: document.getElementById('under-lip-shadow'),
+
+    eyeClipPath: document.getElementById('eye-clip-path'),
+    eyeIrisGroup: document.getElementById('eye-iris-group'),
+    upperEyelidFold: document.getElementById('upper-eyelid-fold'),
+    lowerEyelidLine: document.getElementById('lower-eyelid-line'),
+    upperEyelashLine: document.getElementById('upper-eyelash-line'),
+    lashTip: document.getElementById('lash-tip'),
+    eyebrowShape: document.getElementById('eyebrow-shape'),
+
+    hairBangsSway: document.getElementById('hair-bangs-sway'),
+    hairTempleSway: document.getElementById('hair-temple-sway'),
+
+    faceCausticClipPath: document.getElementById('face-caustic-clip-path'),
+    faceCaustics: document.getElementById('face-caustics'),
+
+    pourStreamGroup: document.getElementById('layer-pour-stream'),
+    pourStreamBody: document.getElementById('pour-stream-body'),
+    pourStreamHighlight: document.getElementById('pour-stream-highlight'),
+
+    handBackRig: document.getElementById('hand-back-rig'),
+    glassRig: document.getElementById('glass-rig'),
+    handFrontRig: document.getElementById('hand-front-rig'),
+    armHandUnified: document.getElementById('arm-hand-unified'),
+    armHandRimLight: document.getElementById('arm-hand-rim-light'),
+    armHandUnderShadow: document.getElementById('arm-hand-under-shadow'),
+    armHandGrad: document.getElementById('armHandGrad'),
+
+    upperLipOverlapRig: document.getElementById('upper-lip-overlap-rig'),
+    upperLipOverlapSkin: document.getElementById('upper-lip-overlap-skin'),
+    upperLipOverlapFill: document.getElementById('upper-lip-overlap-fill'),
+    upperLipOverlapRim: document.getElementById('upper-lip-overlap-rim'),
+
+    waterBodyPath: document.getElementById('water-body-path'),
+    waterClipPath: document.getElementById('water-clip-path'),
+    waterBodyGrad: document.getElementById('waterBodyGrad'),
+    waterInternalGlow: document.getElementById('water-internal-glow'),
+    waterInternalCaustic: document.getElementById('water-internal-caustic'),
+    waterMeniscusFill: document.getElementById('water-meniscus-fill'),
+    waterSurfaceLine: document.getElementById('water-surface-line'),
+    waterBubbles: document.getElementById('water-bubbles'),
+    glassFrostRect: document.getElementById('glass-frost-rect'),
+    condensationDroplets: document.getElementById('condensation-droplets'),
+    dustMotes: document.getElementById('dust-motes'),
+
+    hud: document.getElementById('hud'),
+    toggleHudBtn: document.getElementById('toggleHudBtn'),
+    playPauseBtn: document.getElementById('playPauseBtn'),
+    pauseIcon: document.getElementById('pauseIcon'),
+    playIcon: document.getElementById('playIcon'),
+    sipBtn: document.getElementById('sipBtn'),
+    phaseLabel: document.getElementById('phaseLabel'),
+    scrubber: document.getElementById('scrubber'),
+    speedBtn: document.getElementById('speedBtn'),
+    moodBtn: document.getElementById('moodBtn'),
+    soundBtn: document.getElementById('soundBtn'),
+    soundOffIcon: document.getElementById('soundOffIcon'),
+    soundOnIcon: document.getElementById('soundOnIcon')
+  };
+
+  // ---------- Math & Easing Helpers ----------
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const smootherstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  };
+  const pulse = (t, t0, tPeak, t1) => {
+    if (t <= t0 || t >= t1) return 0;
+    return t < tPeak
+      ? smoothstep(t0, tPeak, t)
+      : 1 - smoothstep(tPeak, t1, t);
+  };
+  const deg2rad = (d) => d * Math.PI / 180;
+
+  function polygonArea(pts) {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      a += p.x * q.y - q.x * p.y;
+    }
+    return Math.abs(a) * 0.5;
+  }
+
+  function clipPolygonHalfPlane(poly, nx, ny, d) {
+    const out = [];
+    const n = poly.length;
+    if (n === 0) return out;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % n];
+      const da = nx * a.x + ny * a.y - d;
+      const db = nx * b.x + ny * b.y - d;
+      const inA = da >= 0;
+      const inB = db >= 0;
+      if (inA && inB) {
+        out.push(b);
+      } else if (inA && !inB) {
+        const t = da / (da - db);
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      } else if (!inA && inB) {
+        const t = da / (da - db);
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        out.push(b);
+      }
+    }
+    return out;
+  }
+
+  function solveWaterGeometry(thetaDeg, sloshDeg, targetFill) {
+    const effRad = deg2rad(thetaDeg - sloshDeg);
+    const gx = Math.sin(effRad);
+    const gy = Math.cos(effRad);
+
+    let minD = Infinity, maxD = -Infinity;
+    for (const p of GLASS_INNER_POLY) {
+      const proj = gx * p.x + gy * p.y;
+      if (proj < minD) minD = proj;
+      if (proj > maxD) maxD = proj;
+    }
+
+    const targetArea = clamp(targetFill, 0.02, 0.96) * GLASS_FULL_AREA;
+    let lo = minD, hi = maxD;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) * 0.5;
+      const area = polygonArea(clipPolygonHalfPlane(GLASS_INNER_POLY, gx, gy, mid));
+      if (area > targetArea) lo = mid;
+      else hi = mid;
+    }
+    const surfaceD = (lo + hi) * 0.5;
+    const poly = clipPolygonHalfPlane(GLASS_INNER_POLY, gx, gy, surfaceD);
+
+    const surfPts = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i];
+      if (Math.abs(gx * p.x + gy * p.y - surfaceD) < 0.85) {
+        surfPts.push({ p, idx: i });
+      }
+    }
+
+    let pLeft = null, pRight = null;
+    if (surfPts.length >= 2) {
+      const tx = gy, ty = -gx;
+      surfPts.sort((a, b) => (a.p.x * tx + a.p.y * ty) - (b.p.x * tx + b.p.y * ty));
+      pLeft = surfPts[0].p;
+      pRight = surfPts[surfPts.length - 1].p;
+    }
+
+    // Distance from left top inner pouring lip (-40.5, -108) to free surface
+    const leftRimProj = gx * (-40.5) + gy * (-108);
+    const rimMargin = leftRimProj - surfaceD; // >= 0 means water physically reaches/passes rim!
+
+    return { poly, pLeft, pRight, gx, gy, surfaceD, minD, maxD, rimMargin };
+  }
+
+  function headToWorld(x, y, headTiltDeg, headBobX, headBobY) {
+    const r = deg2rad(headTiltDeg);
+    const c = Math.cos(r), s = Math.sin(r);
+    const dx = x - HEAD_PIVOT.x;
+    const dy = y - HEAD_PIVOT.y;
+    return {
+      x: HEAD_PIVOT.x + headBobX + dx * c - dy * s,
+      y: HEAD_PIVOT.y + headBobY + dx * s + dy * c
+    };
+  }
+
+  function glassToWorld(lx, ly, gx, gy, gAngleDeg) {
+    const r = deg2rad(gAngleDeg);
+    const c = Math.cos(r), s = Math.sin(r);
+    return {
+      x: gx + lx * c - ly * s,
+      y: gy + lx * s + ly * c
+    };
+  }
+
+  // ---------- Particles: Bubbles, Condensation & Dust Motes ----------
+  const bubbles = [];
+  for (let i = 0; i < 14; i++) {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('fill', 'rgba(255, 255, 255, 0.72)');
+    circle.setAttribute('stroke', 'rgba(255, 255, 255, 0.9)');
+    circle.setAttribute('stroke-width', '0.5');
+    el.waterBubbles.appendChild(circle);
+    bubbles.push({
+      el: circle,
+      x: lerp(-25, 25, (i * 0.6180339) % 1),
+      y: lerp(-35, 84, (i * 0.381966) % 1),
+      r: 0.95 + (i % 4) * 0.52,
+      speed: 14 + (i % 5) * 5.2,
+      wobblePhase: i * 1.7
+    });
+  }
+
+  const droplets = [];
+  const staticDrops = [
+    { x: -24, y: 12, r: 2.1 }, { x: -16, y: 44, r: 1.6 }, { x: -27, y: 65, r: 2.5 },
+    { x: -8,  y: 26, r: 1.5 }, { x: 4,   y: 52, r: 2.2 }, { x: 14,  y: 18, r: 1.7 },
+    { x: 22,  y: 66, r: 2.4 }, { x: 27,  y: 35, r: 1.5 }, { x: -12, y: 74, r: 1.8 },
+    { x: 10,  y: 78, r: 1.4 }, { x: -31, y: 30, r: 1.5 }, { x: 19,  y: -2, r: 1.4 },
+    { x: -18, y: -6, r: 1.3 }, { x: 2,   y: 10, r: 1.5 }, { x: 25,  y: 52, r: 1.9 }
+  ];
+  const slidingDrops = [
+    { x: -14, y: -12, r: 2.4, speed: 6.0, sliding: true },
+    { x: 16,  y: 22,  r: 2.6, speed: 4.8, sliding: true },
+    { x: -2,  y: 42,  r: 2.2, speed: 6.8, sliding: true }
+  ];
+
+  [...staticDrops, ...slidingDrops].forEach((d) => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    const shadow = document.createElementNS(SVG_NS, 'ellipse');
+    shadow.setAttribute('cx', 0.4);
+    shadow.setAttribute('cy', d.r * 0.45);
+    shadow.setAttribute('rx', d.r * 0.95);
+    shadow.setAttribute('ry', d.r * 1.15);
+    shadow.setAttribute('fill', 'rgba(20, 62, 82, 0.22)');
+
+    const body = document.createElementNS(SVG_NS, 'ellipse');
+    body.setAttribute('cx', 0);
+    body.setAttribute('cy', 0);
+    body.setAttribute('rx', d.r * 0.92);
+    body.setAttribute('ry', d.r * 1.18);
+    body.setAttribute('fill', 'rgba(225, 248, 255, 0.56)');
+
+    const glint = document.createElementNS(SVG_NS, 'circle');
+    glint.setAttribute('cx', d.r * 0.28);
+    glint.setAttribute('cy', -d.r * 0.36);
+    glint.setAttribute('r', Math.max(0.55, d.r * 0.34));
+    glint.setAttribute('fill', '#ffffff');
+    glint.setAttribute('opacity', '0.9');
+
+    g.appendChild(shadow);
+    g.appendChild(body);
+    g.appendChild(glint);
+    g.setAttribute('transform', `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})`);
+    el.condensationDroplets.appendChild(g);
+    droplets.push({ ...d, el: g });
+  });
+
+  const motes = [];
+  for (let i = 0; i < 22; i++) {
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('r', (0.85 + (i % 4) * 0.6).toFixed(2));
+    c.setAttribute('fill', '#fff9eb');
+    el.dustMotes.appendChild(c);
+    motes.push({
+      el: c,
+      x: 260 + ((i * 173.3) % 660),
+      y: 20 + ((i * 97.7) % 590),
+      vx: -3.0 - (i % 3) * 1.3,
+      vy: 1.7 + (i % 4) * 0.8,
+      phase: i * 1.37,
+      baseOpacity: 0.14 + (i % 5) * 0.07
+    });
+  }
+
+  // ---------- Optional Subtle Procedural Web Audio ----------
+  const soundEngine = {
+    enabled: false,
+    ctx: null,
+    masterGain: null,
+    waterGain: null,
+    waterFilter: null,
+    lastSwallow1: false,
+    lastSwallow2: false,
+    lastContact: false,
+
+    init() {
+      if (this.ctx) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this.ctx = new AudioCtx();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.0;
+      this.masterGain.connect(this.ctx.destination);
+
+      const bufSize = this.ctx.sampleRate * 2;
+      const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+      const noiseSrc = this.ctx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+
+      this.waterFilter = this.ctx.createBiquadFilter();
+      this.waterFilter.type = 'bandpass';
+      this.waterFilter.frequency.value = 720;
+      this.waterFilter.Q.value = 2.6;
+
+      this.waterGain = this.ctx.createGain();
+      this.waterGain.gain.value = 0.001;
+
+      noiseSrc.connect(this.waterFilter);
+      this.waterFilter.connect(this.waterGain);
+      this.waterGain.connect(this.masterGain);
+      noiseSrc.start();
+    },
+
+    toggle() {
+      this.enabled = !this.enabled;
+      if (this.enabled) {
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.masterGain) {
+          this.masterGain.gain.setTargetAtTime(0.32, this.ctx.currentTime, 0.12);
+        }
+      } else if (this.masterGain) {
+        this.masterGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.1);
+      }
+      el.soundOffIcon.style.display = this.enabled ? 'none' : '';
+      el.soundOnIcon.style.display = this.enabled ? '' : 'none';
+      el.soundBtn.classList.toggle('active', this.enabled);
+    },
+
+    triggerSwallow() {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.exponentialRampToValueAtTime(270, now + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(118, now + 0.28);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.15, now + 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.32);
+    },
+
+    triggerRimTouch() {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1320, now);
+      osc.frequency.exponentialRampToValueAtTime(1260, now + 0.14);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.18);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    },
+
+    update(t, pourStrength, sloshEnergy, contact) {
+      if (!this.enabled || !this.ctx || !this.waterGain) return;
+      const now = this.ctx.currentTime;
+      const targetVol = clamp(pourStrength * 0.24 + sloshEnergy * 0.045, 0.001, 0.32);
+      const targetFreq = 580 + pourStrength * 480 + sloshEnergy * 180;
+      this.waterGain.gain.setTargetAtTime(targetVol, now, 0.06);
+      this.waterFilter.frequency.setTargetAtTime(targetFreq, now, 0.08);
+
+      const s1 = t > 3.52 && t < 3.72;
+      const s2 = t > 5.38 && t < 5.58;
+      const ct = contact > 0.85;
+      if (s1 && !this.lastSwallow1) this.triggerSwallow();
+      if (s2 && !this.lastSwallow2) this.triggerSwallow();
+      if (ct && !this.lastContact) this.triggerRimTouch();
+      this.lastSwallow1 = s1;
+      this.lastSwallow2 = s2;
+      this.lastContact = ct;
+    }
+  };
+
+  // ---------- Choreography Evaluator (Pure Function of Cycle Time t) ----------
+  function evaluateChoreography(t) {
+    let breath = Math.sin(t * 1.42) * 0.5 + 0.5;
+    breath += pulse(t, 6.8, 7.35, 8.7) * 0.45 - pulse(t, 7.5, 8.25, 9.2) * 0.55;
+
+    // 1. Head Tilt (tilts smoothly back to keep natural nose clearance at true pouring angles!)
+    let headTilt = 0;
+    headTilt += smoothstep(1.35, 2.35, t) * (1 - smoothstep(2.45, 3.05, t)) * 2.2;
+    headTilt -= smootherstep(2.50, 3.40, t) * 14.0; // first sip head tilt-back (-14°)
+    headTilt -= smootherstep(4.20, 5.15, t) * 7.5;  // deeper second sip tilt-back (total -21.5°)
+    headTilt += smootherstep(5.45, 7.05, t) * 21.5; // return smoothly upright
+    headTilt += Math.sin(t * 1.42 - 0.5) * 0.4;
+
+    const headBobX = Math.sin(t * 0.9) * 0.7 + (headTilt < 0 ? headTilt * 0.2 : 0);
+    const headBobY = -breath * 2.3;
+
+    // 2. Contact Blend (glass left rim seated cleanly against lower lip)
+    const contactIn  = smootherstep(1.95, 2.58, t);
+    const contactOut = 1 - smootherstep(6.18, 6.70, t);
+    const contactBlend = clamp(Math.min(contactIn, contactOut), 0, 1);
+
+    // 3. Mouth, Lip & Expression Articulation
+    const approachOpen = smoothstep(1.85, 2.52, t) * (1 - smoothstep(6.22, 6.75, t));
+    const sipOpen1 = pulse(t, 2.75, 3.18, 3.60);
+    const sipOpen2 = pulse(t, 4.45, 4.95, 5.38);
+    const mouthOpen = clamp(approachOpen * 0.28 + (sipOpen1 + sipOpen2) * 0.4, 0, 0.74);
+    const lipPress = pulse(t, 6.65, 6.96, 7.45);
+    const microSmile = smoothstep(6.85, 7.35, t) * (1 - smoothstep(9.35, 10.65, t));
+    // Subtle natural lower-lip gloss (never bright white U-shape!)
+    const lipWetness = 0.14 + smoothstep(2.9, 3.3, t) * 0.34 * (1 - smoothstep(8.8, 10.8, t) * 0.45);
+
+    const cheekPuff = clamp(
+      pulse(t, 2.98, 3.42, 3.88) * 0.8 +
+      pulse(t, 4.72, 5.18, 5.65) * 0.9,
+      0, 1
+    );
+
+    // 4. Two smooth anatomical throat swallows
+    const swallow1 = pulse(t, 3.44, 3.76, 4.24);
+    const swallow2 = pulse(t, 5.26, 5.60, 6.18);
+    const swallowWave = clamp(swallow1 + swallow2, 0, 1);
+
+    // 5. Eye Blink, Peaceful Closure & Downward Glance at Glass
+    const blink1 = pulse(t, 0.42, 0.52, 0.66);
+    const blink2 = pulse(t, 8.30, 8.41, 8.56);
+    const drinkEyes = smoothstep(2.58, 3.18, t) * (1 - smoothstep(6.15, 6.88, t)) * 0.96;
+    const eyeClose = clamp(Math.max(blink1, blink2, drinkEyes), 0, 1);
+
+    const gazeDown = smoothstep(0.85, 1.55, t) * (1 - smoothstep(6.4, 7.1, t));
+    const gazeX = gazeDown * 2.2;
+    const gazeY = gazeDown * 4.4;
+
+    // 6. Physically Accurate Pouring Angles (water genuinely climbs all the way to the pouring rim during BOTH sips!)
+    let glassAngle = 4.0;
+    glassAngle += smootherstep(1.05, 2.55, t) * (-30.0); // -> -26°
+    glassAngle += smootherstep(2.55, 3.35, t) * (-37.0); // -> -63° (water reaches rim cleanly on Sip 1!)
+    glassAngle += pulse(t, 3.48, 3.82, 4.24) * 11.5;     // eases back to -51.5° during Swallow 1 so water cleanly recedes!
+    glassAngle += smootherstep(4.20, 5.12, t) * (-10.0); // -> -73° (steep tilt so 48% water genuinely pours right over rim on Sip 2!)
+    glassAngle += smootherstep(5.30, 6.40, t) * 51.0;    // un-tilts cleanly to -22° before lip separation
+    glassAngle += smootherstep(6.40, 7.80, t) * 26.0;    // settles smoothly upright to +4°
+    glassAngle += Math.sin(t * 1.42) * 0.4;
+
+    const restRim = { x: 608, y: 336 };
+    const dipDown = smootherstep(9.10, 9.85, t);
+    const riseBack = smootherstep(10.02, 10.95, t);
+    const dipOffset = (dipDown - riseBack) * 350;
+
+    // Lower-lip contact point in head-local space (rim tucks cleanly onto lower lip, right below upper lip!)
+    const lipLocalAnchor = {
+      x: 477.5 + mouthOpen * 0.8,
+      y: 334.5 + mouthOpen * 4.5
+    };
+    const lipWorld = headToWorld(lipLocalAnchor.x, lipLocalAnchor.y, headTilt, headBobX, headBobY);
+
+    const liftProgress = smootherstep(1.05, 2.55, t) * (1 - smootherstep(6.32, 7.85, t));
+    const arcLiftY = Math.sin(liftProgress * Math.PI) * -26;
+    const arcLiftX = Math.sin(liftProgress * Math.PI) * 24;
+
+    const freeRimX = lerp(restRim.x, lipWorld.x, liftProgress) + arcLiftX;
+    const freeRimY = lerp(restRim.y, lipWorld.y, liftProgress) + arcLiftY + dipOffset;
+
+    const rimWorldX = lerp(freeRimX, lipWorld.x, contactBlend);
+    const rimWorldY = lerp(freeRimY, lipWorld.y, contactBlend);
+
+    const rad = deg2rad(glassAngle);
+    const cosA = Math.cos(rad), sinA = Math.sin(rad);
+    const glassX = rimWorldX - (GLASS_RIM_ANCHOR.x * cosA - GLASS_RIM_ANCHOR.y * sinA);
+    const glassY = rimWorldY - (GLASS_RIM_ANCHOR.x * sinA + GLASS_RIM_ANCHOR.y * cosA);
+
+    // 7. Water Volume (depletes smoothly in sync with the two true-contact sips!)
+    let waterFill = 0.83;
+    waterFill -= smootherstep(2.90, 3.55, t) * 0.21; // Sip 1: 0.83 -> 0.62
+    waterFill -= smootherstep(4.62, 5.32, t) * 0.20; // Sip 2: 0.62 -> 0.42
+    if (t >= 9.88) waterFill = 0.83;
+
+    // 8. Phase Label
+    let phase = 'Poised';
+    if (t >= 1.05 && t < 2.52) phase = 'Lifting';
+    else if ((t >= 2.52 && t < 3.48) || (t >= 4.20 && t < 5.30)) phase = 'Sipping';
+    else if ((t >= 3.48 && t < 4.20) || (t >= 5.30 && t < 6.22)) phase = 'Swallowing';
+    else if (t >= 6.22 && t < 7.80) phase = 'Lowering';
+    else if (t >= 7.80 && t < 9.15) phase = 'Exhaling';
+    else if (t >= 9.15) phase = 'Refilling';
+
+    return {
+      breath, headTilt, headBobX, headBobY,
+      contactBlend, mouthOpen, lipPress, microSmile, lipWetness,
+      cheekPuff, swallowWave, eyeClose, gazeX, gazeY,
+      glassX, glassY, glassAngle, rimWorldX, rimWorldY,
+      waterFill, phase, lipWorld
+    };
+  }
+
+  // ---------- Dynamic Portrait & Anatomy Rendering ----------
+  function updateCharacter(s, hairLag) {
+    const headTransform = `translate(${(HEAD_PIVOT.x + s.headBobX).toFixed(2)}, ${(HEAD_PIVOT.y + s.headBobY).toFixed(2)}) rotate(${s.headTilt.toFixed(2)}) translate(${-HEAD_PIVOT.x}, ${-HEAD_PIVOT.y})`;
+    el.headRig.setAttribute('transform', headTransform);
+    el.upperLipOverlapRig.setAttribute('transform', headTransform);
+
+    el.torsoBreathGroup.setAttribute('transform', `translate(0, ${(-s.breath * 3.0).toFixed(2)})`);
+    el.hairBangsSway.setAttribute('transform', `rotate(${(hairLag * 0.4).toFixed(2)}, 370, 112)`);
+    el.hairTempleSway.setAttribute('transform', `rotate(${(hairLag * 0.55).toFixed(2)}, 334, 152)`);
+
+    // 1. Dynamic Face Profile Path
+    const mo = s.mouthOpen;
+    const lp = s.lipPress;
+    const sm = s.microSmile;
+    const cp = s.cheekPuff;
+
+    // Upper lip settles gently forward & down over the left glass rim during contact!
+    const uLipPeakX = 483.8 + s.contactBlend * 2.4 - lp * 1.4;
+    const uLipPeakY = 315.8 + s.contactBlend * 3.2 + lp * 1.2 - sm * 0.8;
+    const uLipInX   = 474.5 + s.contactBlend * 1.8 - mo * 1.4;
+    const uLipInY   = 325.4 + s.contactBlend * 2.8 - mo * 2.4 + lp * 1.1 - sm * 1.0;
+
+    const jawDrop   = mo * 7.2;
+    const lLipInX   = 474.5 - mo * 1.0;
+    const lLipInY   = 326.8 + jawDrop - lp * 1.3 - sm * 0.8;
+    const lLipOutX  = 481.2 + mo * 0.7 - lp * 1.2;
+    const lLipOutY  = 338.2 + jawDrop * 0.92 - lp * 1.0 - sm * 0.7;
+
+    const creaseX    = 465.5 + mo * 0.4;
+    const creaseY    = 352.5 + jawDrop * 0.78;
+    const chinX      = 474.5 - mo * 1.2 + cp * 1.2;
+    const chinY      = 375.5 + jawDrop * 0.68;
+    const chinBotX   = 453.0 - mo * 1.4;
+    const chinBotY   = 396.5 + jawDrop * 0.62;
+    const subMentalX = 398.0;
+    const subMentalY = 402.0 + jawDrop * 0.35;
+
+    const cornerX = 446.5 - sm * 5.2 + cp * 1.6;
+    const cornerY = 328.0 + jawDrop * 0.25 - sm * 5.6;
+
+    const faceD = [
+      `M 218 150`,
+      `C 272 90 386 92 446 122`,
+      `C 464 142 473 172 472 195`,
+      `C 471 206 465 213 466 221`,
+      `C 474 239 494 264 505 277`,
+      `C 510 284 508 292 499 296`,
+      `C 491 299 480 298 473 298`,
+      `C 476 306 481 311 ${uLipPeakX.toFixed(1)} ${uLipPeakY.toFixed(1)}`,
+      `C ${(uLipPeakX + 2.2).toFixed(1)} ${(uLipPeakY + 4.8).toFixed(1)} ${(uLipInX + 6).toFixed(1)} ${(uLipInY + 1).toFixed(1)} ${uLipInX.toFixed(1)} ${uLipInY.toFixed(1)}`,
+      mo > 0.03
+        ? `C ${(uLipInX - 8).toFixed(1)} ${(uLipInY + 1.5).toFixed(1)} ${(lLipInX - 8).toFixed(1)} ${(lLipInY - 1.5).toFixed(1)} ${lLipInX.toFixed(1)} ${lLipInY.toFixed(1)}`
+        : `L ${lLipInX.toFixed(1)} ${lLipInY.toFixed(1)}`,
+      `C ${(lLipOutX + 3.2).toFixed(1)} ${(lLipInY + 3).toFixed(1)} ${(lLipOutX + 2.4).toFixed(1)} ${(lLipOutY - 3).toFixed(1)} ${lLipOutX.toFixed(1)} ${lLipOutY.toFixed(1)}`,
+      `C ${(lLipOutX - 4).toFixed(1)} ${(lLipOutY + 8).toFixed(1)} ${(creaseX + 4).toFixed(1)} ${(creaseY - 5).toFixed(1)} ${creaseX.toFixed(1)} ${creaseY.toFixed(1)}`,
+      `C ${(chinX + 2.5).toFixed(1)} ${(creaseY + 9).toFixed(1)} ${(chinX + 3).toFixed(1)} ${(chinY - 7).toFixed(1)} ${chinX.toFixed(1)} ${chinY.toFixed(1)}`,
+      `C ${(chinX - 1.5).toFixed(1)} ${(chinY + 12).toFixed(1)} ${(chinBotX + 13).toFixed(1)} ${(chinBotY + 2).toFixed(1)} ${chinBotX.toFixed(1)} ${chinBotY.toFixed(1)}`,
+      `C ${(chinBotX - 20).toFixed(1)} ${(chinBotY + 3).toFixed(1)} ${(subMentalX + 22).toFixed(1)} ${(subMentalY + 2).toFixed(1)} ${subMentalX.toFixed(1)} ${subMentalY.toFixed(1)}`,
+      `C 362 398 336 378 320 342`,
+      `C 304 316 286 300 242 320`,
+      `C 208 296 198 256 202 212`,
+      `C 204 184 208 164 218 150 Z`
+    ].join(' ');
+
+    el.faceBase.setAttribute('d', faceD);
+    el.faceCausticClipPath.setAttribute('d', faceD);
+
+    el.cheekBlush.setAttribute('cx', (422 + cp * 5.0 - sm * 2.5).toFixed(1));
+    el.cheekBlush.setAttribute('cy', (296 - sm * 4.0).toFixed(1));
+    el.cheekBlush.setAttribute('rx', (40 + cp * 5.2 + sm * 2.5).toFixed(1));
+    el.cheekBlush.setAttribute('ry', (28 + cp * 2.6).toFixed(1));
+
+    const rimD = [
+      `M 452 132`,
+      `C 466 150 472 175 471 195`,
+      `C 470 206 465 213 466 221`,
+      `C 474 239 494 264 504 277`,
+      `M ${(chinX + 0.5).toFixed(1)} ${(creaseY + 12).toFixed(1)}`,
+      `C ${(chinX + 1.5).toFixed(1)} ${(chinY - 4).toFixed(1)} ${(chinX - 1).toFixed(1)} ${(chinY + 8).toFixed(1)} ${(chinBotX + 14).toFixed(1)} ${(chinBotY - 2).toFixed(1)}`
+    ].join(' ');
+    el.faceRimLight.setAttribute('d', rimD);
+
+    el.jawlineAccent.setAttribute(
+      'd',
+      `M 336 318 C 344 352 362 380 398 394 C 422 400 442 396 ${(chinBotX + 4).toFixed(1)} ${(chinBotY - 2).toFixed(1)}`
+    );
+
+    if (mo > 0.05) {
+      const cavD = `M ${(cornerX + 1).toFixed(1)} ${cornerY.toFixed(1)} Q ${((cornerX + uLipInX) * 0.52).toFixed(1)} ${(uLipInY - 0.3).toFixed(1)} ${(uLipInX - 2).toFixed(1)} ${uLipInY.toFixed(1)} L ${(lLipInX - 2).toFixed(1)} ${lLipInY.toFixed(1)} Q ${((cornerX + lLipInX) * 0.52).toFixed(1)} ${(lLipInY + 0.3).toFixed(1)} ${(cornerX + 1).toFixed(1)} ${cornerY.toFixed(1)} Z`;
+      el.mouthCavity.setAttribute('d', cavD);
+      el.mouthCavity.setAttribute('opacity', clamp(mo * 1.25, 0, 0.85).toFixed(2));
+    } else {
+      el.mouthCavity.setAttribute('opacity', '0');
+    }
+
+    const uLipD = [
+      `M ${cornerX.toFixed(1)} ${cornerY.toFixed(1)}`,
+      `C ${(cornerX + 14).toFixed(1)} ${(uLipPeakY + 3).toFixed(1)} ${(uLipPeakX - 9).toFixed(1)} ${(uLipPeakY - 1.5).toFixed(1)} ${uLipPeakX.toFixed(1)} ${uLipPeakY.toFixed(1)}`,
+      `C ${(uLipPeakX + 2.2).toFixed(1)} ${(uLipPeakY + 4.8).toFixed(1)} ${(uLipInX + 5).toFixed(1)} ${(uLipInY + 1).toFixed(1)} ${uLipInX.toFixed(1)} ${uLipInY.toFixed(1)}`,
+      `Q ${((cornerX + uLipInX) * 0.54).toFixed(1)} ${(uLipInY + 1.4).toFixed(1)} ${cornerX.toFixed(1)} ${cornerY.toFixed(1)} Z`
+    ].join(' ');
+    el.upperLipFill.setAttribute('d', uLipD);
+
+    const lLipD = [
+      `M ${cornerX.toFixed(1)} ${cornerY.toFixed(1)}`,
+      `Q ${((cornerX + lLipInX) * 0.54).toFixed(1)} ${(lLipInY - 0.5).toFixed(1)} ${lLipInX.toFixed(1)} ${lLipInY.toFixed(1)}`,
+      `C ${(lLipOutX + 3.0).toFixed(1)} ${(lLipInY + 3).toFixed(1)} ${(lLipOutX + 2.2).toFixed(1)} ${(lLipOutY - 3).toFixed(1)} ${lLipOutX.toFixed(1)} ${lLipOutY.toFixed(1)}`,
+      `C ${(lLipOutX - 8).toFixed(1)} ${(lLipOutY + 5).toFixed(1)} ${(cornerX + 11).toFixed(1)} ${(lLipOutY + 2).toFixed(1)} ${cornerX.toFixed(1)} ${cornerY.toFixed(1)} Z`
+    ].join(' ');
+    el.lowerLipFill.setAttribute('d', lLipD);
+
+    // Bounded mouth seam (strictly inside lip contour & clipped to face silhouette!)
+    const seamEndX = Math.min(uLipInX, lLipInX) - 4.2;
+    const seamMidY = (uLipInY + lLipInY) * 0.5 + 0.5 + sm * 1.4;
+    el.lipSeam.setAttribute(
+      'd',
+      `M ${(cornerX + 0.8).toFixed(1)} ${(cornerY - sm * 0.5).toFixed(1)} Q ${((cornerX + seamEndX) * 0.56).toFixed(1)} ${seamMidY.toFixed(1)} ${seamEndX.toFixed(1)} ${((uLipInY + lLipInY) * 0.5).toFixed(1)}`
+    );
+    el.lipSeam.setAttribute('opacity', clamp(0.68 * (1 - mo * 4.8), 0, 0.68).toFixed(2));
+
+    // Delicate subtle wet gloss strictly inside lower lip (never reads as a bright white rim puddle!)
+    el.lowerLipSheen.setAttribute(
+      'd',
+      `M ${(lLipOutX - 9.5).toFixed(1)} ${(lLipOutY - 3.6).toFixed(1)} Q ${(lLipOutX - 4.0).toFixed(1)} ${(lLipOutY - 4.0).toFixed(1)} ${(lLipOutX - 1.5).toFixed(1)} ${(lLipOutY - 1.6).toFixed(1)}`
+    );
+    // Keep gloss subtle during glass contact so it doesn't fuse with glass rim highlight
+    el.lowerLipSheen.setAttribute('opacity', (s.lipWetness * (1 - s.contactBlend * 0.55)).toFixed(2));
+
+    el.underLipShadow.setAttribute(
+      'd',
+      `M ${(creaseX - 10).toFixed(1)} ${(creaseY - 1).toFixed(1)} Q ${(creaseX - 2).toFixed(1)} ${(creaseY + 1.5).toFixed(1)} ${(creaseX + 2).toFixed(1)} ${(creaseY - 2).toFixed(1)}`
+    );
+
+    // Foreground Upper-Lip Overlap Cap (cleanly overlaps the glass left rim during sipping!)
+    const overlapOpacity = smoothstep(0.42, 0.80, s.contactBlend);
+    el.upperLipOverlapRig.setAttribute('opacity', overlapOpacity.toFixed(2));
+    if (overlapOpacity > 0.01) {
+      const skinCapD = [
+        `M 464 300`,
+        `L 473 298`,
+        `C 476 306 481 311 ${uLipPeakX.toFixed(1)} ${uLipPeakY.toFixed(1)}`,
+        `C ${(uLipPeakX + 2.2).toFixed(1)} ${(uLipPeakY + 4.8).toFixed(1)} ${(uLipInX + 5).toFixed(1)} ${(uLipInY + 1).toFixed(1)} ${uLipInX.toFixed(1)} ${uLipInY.toFixed(1)}`,
+        `L ${(cornerX + 10).toFixed(1)} ${(cornerY - 0.5).toFixed(1)}`,
+        `Z`
+      ].join(' ');
+      el.upperLipOverlapSkin.setAttribute('d', skinCapD);
+      el.upperLipOverlapFill.setAttribute('d', uLipD);
+      el.upperLipOverlapRim.setAttribute(
+        'd',
+        `M 474 300 C 477 306 481 311 ${uLipPeakX.toFixed(1)} ${uLipPeakY.toFixed(1)}`
+      );
+    }
+
+    // 2. Refined Side-Profile Eye
+    const ec = s.eyeClose;
+    const smileLift = sm * 2.2;
+    const eyeOuterX = 427.5;
+    const eyeOuterY = 229.0 - smileLift * 0.3;
+    const upperTipX = lerp(455.2, 453.2, ec);
+    const upperTipY = lerp(225.2, 229.8, ec);
+
+    const upperLidMidY = lerp(218.2, 234.6, ec);
+    const lowerLidMidY = lerp(234.4 - smileLift, 234.8, ec);
+
+    const eyeClipD = ec > 0.92
+      ? `M 428 229 L 428 229 Z`
+      : `M ${eyeOuterX.toFixed(1)} ${eyeOuterY.toFixed(1)} Q 443 ${upperLidMidY.toFixed(1)} ${upperTipX.toFixed(1)} ${upperTipY.toFixed(1)} Q 445 ${lowerLidMidY.toFixed(1)} ${eyeOuterX.toFixed(1)} ${eyeOuterY.toFixed(1)} Z`;
+    el.eyeClipPath.setAttribute('d', eyeClipD);
+
+    el.eyeIrisGroup.setAttribute('transform', `translate(${s.gazeX.toFixed(2)}, ${s.gazeY.toFixed(2)})`);
+
+    el.upperEyelidFold.setAttribute(
+      'd',
+      `M ${(eyeOuterX - 1.5).toFixed(1)} ${(223.8 + ec * 2.2).toFixed(1)} Q 442 ${(213.8 + ec * 9.8).toFixed(1)} ${(upperTipX - 1.5).toFixed(1)} ${(219.5 + ec * 6.2).toFixed(1)}`
+    );
+    el.lowerEyelidLine.setAttribute(
+      'd',
+      `M ${(eyeOuterX + 2).toFixed(1)} ${(eyeOuterY + 1.2).toFixed(1)} Q 444 ${(lowerLidMidY + 0.8).toFixed(1)} ${(upperTipX - 3).toFixed(1)} ${(lowerLidMidY - 1.5).toFixed(1)}`
+    );
+    el.lowerEyelidLine.setAttribute('opacity', ((1 - ec * 0.72) * 0.44).toFixed(2));
+
+    el.upperEyelashLine.setAttribute(
+      'd',
+      `M ${eyeOuterX.toFixed(1)} ${eyeOuterY.toFixed(1)} Q 443 ${upperLidMidY.toFixed(1)} ${upperTipX.toFixed(1)} ${upperTipY.toFixed(1)}`
+    );
+
+    const lashSweepY = lerp(-3.6, 2.4, ec);
+    el.lashTip.setAttribute(
+      'd',
+      `M ${(upperTipX - 2.2).toFixed(1)} ${(upperTipY + 0.2).toFixed(1)} Q ${(upperTipX + 2.8).toFixed(1)} ${(upperTipY + lashSweepY * 0.45).toFixed(1)} ${(upperTipX + 5.6).toFixed(1)} ${(upperTipY + lashSweepY).toFixed(1)}`
+    );
+
+    const browRelax = s.contactBlend * 1.4 - sm * 1.4;
+    el.eyebrowShape.setAttribute(
+      'd',
+      `M 417 ${(203.2 + browRelax).toFixed(1)} C 431 ${(195.5 + browRelax).toFixed(1)} 452 ${(194.5 + browRelax).toFixed(1)} 467 ${(199.8 + browRelax).toFixed(1)} C 465 ${(202.8 + browRelax).toFixed(1)} 448 ${(200.8 + browRelax).toFixed(1)} 432 ${(202.4 + browRelax).toFixed(1)} C 424 ${(203.2 + browRelax).toFixed(1)} 419 ${(205.2 + browRelax).toFixed(1)} 417 ${(203.2 + browRelax).toFixed(1)} Z`
+    );
+
+    // 3. Seamless Dynamic Neck & Swallowing Throat
+    const napeHidden    = headToWorld(244, 286, s.headTilt, s.headBobX, s.headBobY);
+    const napeEdge      = headToWorld(244, 344, s.headTilt, s.headBobX, s.headBobY);
+    const headMidHidden = headToWorld(350, 310, s.headTilt, s.headBobX, s.headBobY);
+    const subMentalW    = headToWorld(subMentalX, subMentalY, s.headTilt, s.headBobX, s.headBobY);
+    const chinW         = headToWorld(chinBotX, chinBotY, s.headTilt, s.headBobX, s.headBobY);
+    const jawBackW      = headToWorld(332, 348, s.headTilt, s.headBobX, s.headBobY);
+
+    const sw = s.swallowWave;
+    const larynxY = 474 - sw * 14.5 + s.headTilt * 0.28;
+    const larynxX = 394.5 + sw * 4.6 - s.headTilt * 0.1;
+    const upperThroatX = lerp(subMentalW.x - 4, 391, 0.55) + sw * 2.0;
+    const upperThroatY = lerp(subMentalW.y, larynxY, 0.45);
+    const notchX = 402;
+    const notchY = 562 - s.breath * 2.5;
+
+    const neckD = [
+      `M ${napeHidden.x.toFixed(1)} ${napeHidden.y.toFixed(1)}`,
+      `L ${napeEdge.x.toFixed(1)} ${napeEdge.y.toFixed(1)}`,
+      `C ${(napeEdge.x + 12).toFixed(1)} ${(napeEdge.y + 58).toFixed(1)} 238 466 204 510`,
+      `L 214 584`,
+      `L 426 584`,
+      `L ${notchX.toFixed(1)} ${notchY.toFixed(1)}`,
+      `C ${(notchX - 5).toFixed(1)} ${(notchY - 30).toFixed(1)} ${(larynxX + 1.2).toFixed(1)} ${(larynxY + 32).toFixed(1)} ${larynxX.toFixed(1)} ${larynxY.toFixed(1)}`,
+      `C ${(larynxX + 1.4).toFixed(1)} ${(larynxY - 18).toFixed(1)} ${(upperThroatX + 1.8).toFixed(1)} ${(upperThroatY + 16).toFixed(1)} ${upperThroatX.toFixed(1)} ${upperThroatY.toFixed(1)}`,
+      `C ${(upperThroatX - 1.5).toFixed(1)} ${(upperThroatY - 14).toFixed(1)} ${(subMentalW.x - 2).toFixed(1)} ${(subMentalW.y + 8).toFixed(1)} ${subMentalW.x.toFixed(1)} ${subMentalW.y.toFixed(1)}`,
+      `L ${headMidHidden.x.toFixed(1)} ${headMidHidden.y.toFixed(1)}`,
+      `Z`
+    ].join(' ');
+    el.neckShape.setAttribute('d', neckD);
+    el.neckClipPath.setAttribute('d', neckD);
+
+    el.throatRimLight.setAttribute(
+      'd',
+      `M ${(subMentalW.x - 1).toFixed(1)} ${(subMentalW.y + 4).toFixed(1)} C ${(upperThroatX - 2).toFixed(1)} ${(upperThroatY - 6).toFixed(1)} ${(larynxX + 1.2).toFixed(1)} ${(larynxY - 14).toFixed(1)} ${(larynxX - 0.5).toFixed(1)} ${larynxY.toFixed(1)} C ${(larynxX - 1).toFixed(1)} ${(larynxY + 28).toFixed(1)} ${(notchX - 5).toFixed(1)} ${(notchY - 28).toFixed(1)} ${(notchX - 2).toFixed(1)} ${(notchY - 8).toFixed(1)}`
+    );
+
+    const scmTop = headToWorld(304, 336, s.headTilt, s.headBobX, s.headBobY);
+    el.neckScmShadow.setAttribute(
+      'd',
+      `M ${scmTop.x.toFixed(1)} ${scmTop.y.toFixed(1)} C ${(scmTop.x + 26).toFixed(1)} 426 ${(352 + sw * 2.5).toFixed(1)} 482 384 558 L 352 554 C 330 486 304 428 ${(scmTop.x - 16).toFixed(1)} ${(scmTop.y + 10).toFixed(1)} Z`
+    );
+
+    el.larynxHighlight.setAttribute(
+      'd',
+      `M ${(larynxX - 4).toFixed(1)} ${(larynxY - 15).toFixed(1)} Q ${(larynxX + 0.8).toFixed(1)} ${larynxY.toFixed(1)} ${(larynxX - 4).toFixed(1)} ${(larynxY + 15).toFixed(1)}`
+    );
+    el.larynxHighlight.setAttribute('opacity', (0.28 + sw * 0.52).toFixed(2));
+
+    el.larynxShadow.setAttribute(
+      'd',
+      `M ${(larynxX - 12).toFixed(1)} ${(larynxY - 11).toFixed(1)} Q ${(larynxX - 6.5).toFixed(1)} ${(larynxY + 4).toFixed(1)} ${(larynxX - 12).toFixed(1)} ${(larynxY + 19).toFixed(1)}`
+    );
+    el.larynxShadow.setAttribute('opacity', (0.14 + sw * 0.36).toFixed(2));
+
+    const shadowStretch = 1 + clamp(-s.headTilt / 26, 0, 0.35);
+    el.jawCastShadow.setAttribute(
+      'd',
+      `M ${jawBackW.x.toFixed(1)} ${jawBackW.y.toFixed(1)} C ${(subMentalW.x - 24).toFixed(1)} ${(subMentalW.y + 2).toFixed(1)} ${chinW.x.toFixed(1)} ${chinW.y.toFixed(1)} ${(subMentalW.x + 4).toFixed(1)} ${(subMentalW.y + 10 * shadowStretch).toFixed(1)} C ${(upperThroatX - 4).toFixed(1)} ${(upperThroatY + 14 * shadowStretch).toFixed(1)} 338 ${(430 - sw * 3).toFixed(1)} 278 406 C 266 382 284 348 ${jawBackW.x.toFixed(1)} ${jawBackW.y.toFixed(1)} Z`
+    );
+  }
+
+  // ---------- Glass, Fluid Physics, Pour Stream & Unified Seamless Hand-Wrist-Forearm ----------
+  function updateGlassAndFluid(s, timeSec, dt, sloshAngle, waveAmp) {
+    const glassTransform = `translate(${s.glassX.toFixed(2)}, ${s.glassY.toFixed(2)}) rotate(${s.glassAngle.toFixed(2)})`;
+    el.glassRig.setAttribute('transform', glassTransform);
+    el.handBackRig.setAttribute('transform', glassTransform);
+    el.handFrontRig.setAttribute('transform', glassTransform);
+
+    // 1. Exact Area-Preserving Gravity-Aligned Water Polygon
+    const w = solveWaterGeometry(s.glassAngle, sloshAngle, s.waterFill);
+
+    const surfMidX = w.pLeft && w.pRight ? (w.pLeft.x + w.pRight.x) * 0.5 : 0;
+    const surfMidY = w.pLeft && w.pRight ? (w.pLeft.y + w.pRight.y) * 0.5 : 0;
+    const depthSpan = Math.max(40, w.maxD - w.surfaceD);
+    el.waterBodyGrad.setAttribute('x1', surfMidX.toFixed(1));
+    el.waterBodyGrad.setAttribute('y1', surfMidY.toFixed(1));
+    el.waterBodyGrad.setAttribute('x2', (surfMidX + w.gx * depthSpan).toFixed(1));
+    el.waterBodyGrad.setAttribute('y2', (surfMidY + w.gy * depthSpan).toFixed(1));
+
+    if (w.poly.length >= 3 && w.pLeft && w.pRight) {
+      const nx = -w.gx, ny = -w.gy;
+      const segs = 14;
+      const surfacePoints = [];
+      for (let i = 0; i <= segs; i++) {
+        const u = i / segs;
+        const bx = lerp(w.pLeft.x, w.pRight.x, u);
+        const by = lerp(w.pLeft.y, w.pRight.y, u);
+        const wallEnv = Math.sin(u * Math.PI);
+        const wave = (
+          Math.sin(u * Math.PI * 2.0 + timeSec * 7.2) * 1.0 +
+          Math.sin(u * Math.PI * 3.5 - timeSec * 10.6) * 0.42
+        ) * waveAmp * wallEnv;
+        surfacePoints.push({ x: bx + nx * wave, y: by + ny * wave });
+      }
+
+      const nonSurf = w.poly.filter(pt =>
+        Math.hypot(pt.x - w.pLeft.x, pt.y - w.pLeft.y) > 1.2 &&
+        Math.hypot(pt.x - w.pRight.x, pt.y - w.pRight.y) > 1.2
+      );
+      const cx = w.poly.reduce((acc, p) => acc + p.x, 0) / w.poly.length;
+      const cy = w.poly.reduce((acc, p) => acc + p.y, 0) / w.poly.length;
+      const angRight = Math.atan2(w.pRight.y - cy, w.pRight.x - cx);
+      nonSurf.sort((a, b) => {
+        let da = Math.atan2(a.y - cy, a.x - cx) - angRight;
+        let db = Math.atan2(b.y - cy, b.x - cx) - angRight;
+        if (da < 0) da += Math.PI * 2;
+        if (db < 0) db += Math.PI * 2;
+        return da - db;
+      });
+
+      const bodyParts = [`M ${surfacePoints[0].x.toFixed(1)} ${surfacePoints[0].y.toFixed(1)}`];
+      for (let i = 1; i < surfacePoints.length; i++) {
+        bodyParts.push(`L ${surfacePoints[i].x.toFixed(1)} ${surfacePoints[i].y.toFixed(1)}`);
+      }
+      for (const p of nonSurf) {
+        bodyParts.push(`L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+      }
+      bodyParts.push('Z');
+      const waterPathD = bodyParts.join(' ');
+      el.waterBodyPath.setAttribute('d', waterPathD);
+      el.waterClipPath.setAttribute('d', waterPathD);
+
+      const menDepth = 4.6;
+      const menParts = [`M ${surfacePoints[0].x.toFixed(1)} ${surfacePoints[0].y.toFixed(1)}`];
+      for (let i = 1; i < surfacePoints.length; i++) {
+        const u = i / segs;
+        const lift = Math.sin(u * Math.PI) * menDepth * 0.48;
+        menParts.push(`L ${(surfacePoints[i].x + nx * lift).toFixed(1)} ${(surfacePoints[i].y + ny * lift).toFixed(1)}`);
+      }
+      for (let i = surfacePoints.length - 1; i >= 0; i--) {
+        const u = i / segs;
+        const drop = Math.sin(u * Math.PI) * menDepth;
+        menParts.push(`L ${(surfacePoints[i].x - nx * drop).toFixed(1)} ${(surfacePoints[i].y - ny * drop).toFixed(1)}`);
+      }
+      menParts.push('Z');
+      el.waterMeniscusFill.setAttribute('d', menParts.join(' '));
+
+      const lineParts = [`M ${surfacePoints[0].x.toFixed(1)} ${surfacePoints[0].y.toFixed(1)}`];
+      for (let i = 1; i < surfacePoints.length; i++) {
+        const u = i / segs;
+        const drop = Math.sin(u * Math.PI) * (menDepth * 0.85);
+        lineParts.push(`L ${(surfacePoints[i].x - nx * drop).toFixed(1)} ${(surfacePoints[i].y - ny * drop).toFixed(1)}`);
+      }
+      el.waterSurfaceLine.setAttribute('d', lineParts.join(' '));
+
+      const midGlowX = surfMidX + w.gx * (depthSpan * 0.42);
+      const midGlowY = surfMidY + w.gy * (depthSpan * 0.42);
+      const sway = Math.sin(timeSec * 3.8 + sloshAngle * 0.25) * 6;
+      el.waterInternalGlow.setAttribute(
+        'd',
+        `M ${(midGlowX - 18 + sway).toFixed(1)} ${(midGlowY - 12).toFixed(1)} Q ${(midGlowX + 4).toFixed(1)} ${(midGlowY - 22).toFixed(1)} ${(midGlowX + 20 + sway * 0.5).toFixed(1)} ${(midGlowY + 6).toFixed(1)} Q ${(midGlowX - 2).toFixed(1)} ${(midGlowY + 18).toFixed(1)} ${(midGlowX - 18 + sway).toFixed(1)} ${(midGlowY - 12).toFixed(1)} Z`
+      );
+      el.waterInternalCaustic.setAttribute(
+        'd',
+        `M ${(surfMidX - 22).toFixed(1)} ${(surfMidY + 18).toFixed(1)} Q ${(surfMidX + sway).toFixed(1)} ${(surfMidY + 34).toFixed(1)} ${(surfMidX + 22).toFixed(1)} ${(surfMidY + 26).toFixed(1)}`
+      );
+
+      el.glassFrostRect.setAttribute('y', clamp(surfMidY - 8, -90, 65).toFixed(1));
+    }
+
+    // 2. Rising Micro-Bubbles
+    for (const b of bubbles) {
+      if (dt > 0) {
+        b.x += (-w.gx * b.speed + Math.sin(timeSec * 4 + b.wobblePhase) * 3.5) * dt;
+        b.y += (-w.gy * b.speed) * dt;
+        const proj = w.gx * b.x + w.gy * b.y;
+        if (proj < w.surfaceD + 4 || b.y < -105 || b.y > 92 || Math.abs(b.x) > 38) {
+          b.x = lerp(-24, 24, Math.random());
+          b.y = lerp(60, 86, Math.random());
+        }
+      }
+      b.el.setAttribute('cx', b.x.toFixed(1));
+      b.el.setAttribute('cy', b.y.toFixed(1));
+      b.el.setAttribute('r', b.r.toFixed(2));
+    }
+
+    // 3. Sliding Condensation Droplets
+    const wallDownSpeed = Math.max(0.15, w.gy);
+    for (const d of droplets) {
+      if (d.sliding && dt > 0) {
+        d.y += d.speed * wallDownSpeed * dt;
+        d.x += w.gx * d.speed * 0.12 * dt;
+        if (d.y > 94) {
+          d.y = -32 + Math.random() * 25;
+          d.x = lerp(-26, 26, Math.random());
+        }
+        d.el.setAttribute('transform', `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})`);
+      }
+    }
+
+    // 4. Cohesive Translucent Pour Stream (STRICTLY active only when water physically touches the pouring lip!)
+    const pouring = s.contactBlend > 0.80 && s.mouthOpen > 0.25 && w.rimMargin > -1.0;
+    const pourStrength = pouring
+      ? clamp((w.rimMargin + 1.0) / 10, 0, 1) * clamp((s.mouthOpen - 0.22) / 0.35, 0, 1) * s.contactBlend
+      : 0;
+
+    if (pourStrength > 0.05) {
+      const rimInnerW = glassToWorld(-35, -101, s.glassX, s.glassY, s.glassAngle);
+      const rimLipW   = glassToWorld(-43, -108, s.glassX, s.glassY, s.glassAngle);
+      const mouthInW  = headToWorld(465, 329 + s.mouthOpen * 3.0, s.headTilt, s.headBobX, s.headBobY);
+      const mouthLowW = headToWorld(476, 335 + s.mouthOpen * 4.4, s.headTilt, s.headBobX, s.headBobY);
+      const thick = 2.6 + pourStrength * 3.6;
+
+      const streamD = [
+        `M ${(rimInnerW.x + 2).toFixed(1)} ${(rimInnerW.y - 1).toFixed(1)}`,
+        `Q ${rimLipW.x.toFixed(1)} ${(rimLipW.y - thick * 0.38).toFixed(1)} ${mouthInW.x.toFixed(1)} ${(mouthInW.y - thick * 0.3).toFixed(1)}`,
+        `L ${mouthLowW.x.toFixed(1)} ${(mouthLowW.y + 0.8).toFixed(1)}`,
+        `Q ${(rimLipW.x + 2).toFixed(1)} ${(rimLipW.y + thick * 0.45).toFixed(1)} ${(rimInnerW.x + 5).toFixed(1)} ${(rimInnerW.y + thick * 0.55).toFixed(1)}`,
+        `Z`
+      ].join(' ');
+      el.pourStreamBody.setAttribute('d', streamD);
+      el.pourStreamHighlight.setAttribute(
+        'd',
+        `M ${(rimInnerW.x + 3).toFixed(1)} ${(rimInnerW.y + 0.4).toFixed(1)} Q ${rimLipW.x.toFixed(1)} ${(rimLipW.y - 0.5).toFixed(1)} ${(mouthInW.x + 4).toFixed(1)} ${(mouthInW.y - 0.1).toFixed(1)}`
+      );
+      el.pourStreamGroup.setAttribute('opacity', clamp(pourStrength * 0.88, 0, 0.85).toFixed(2));
+      el.mouthWaterGleam.setAttribute(
+        'd',
+        `M 463 ${(327.5 + s.mouthOpen * 2.6).toFixed(1)} Q 470 ${(327 + s.mouthOpen * 2.2).toFixed(1)} 476 ${(329.5 + s.mouthOpen * 3.0).toFixed(1)} L 473 ${(333 + s.mouthOpen * 3.8).toFixed(1)} Q 466 ${(332 + s.mouthOpen * 3.0).toFixed(1)} 463 ${(327.5 + s.mouthOpen * 2.6).toFixed(1)} Z`
+      );
+      el.mouthWaterGleam.setAttribute('opacity', (pourStrength * 0.55).toFixed(2));
+    } else {
+      el.pourStreamGroup.setAttribute('opacity', '0');
+      el.mouthWaterGleam.setAttribute('opacity', '0');
+    }
+
+    // 5. Dynamic Caustic Light Reflections on Cheek & Chin
+    const distToFace = Math.hypot(s.glassX - 515, s.glassY - 365);
+    const causticVis = clamp(1 - (distToFace - 75) / 220, 0, 1) * (0.45 + s.waterFill * 0.55);
+    el.faceCaustics.setAttribute('opacity', (causticVis * 0.52).toFixed(2));
+    if (causticVis > 0.02) {
+      const cShiftX = Math.sin(timeSec * 3.1 + sloshAngle * 0.25) * 5.5;
+      const cShiftY = Math.cos(timeSec * 2.4 - sloshAngle * 0.18) * 4.2;
+      el.faceCaustics.setAttribute('transform', `translate(${cShiftX.toFixed(1)}, ${cShiftY.toFixed(1)})`);
+    }
+
+    // 6. ONE SINGLE UNIFIED SEAMLESS FOREARM + WRIST + BACK-OF-HAND + PALM PATH!
+    // Guarantees ZERO seam, ZERO tonal step, and full anatomical wrist thickness at EVERY tilt (+4° to -73°)!
+    const pGlassTop = glassToWorld(37, -18, s.glassX, s.glassY, s.glassAngle);
+    const pKnuckle  = glassToWorld(60,  -4, s.glassX, s.glassY, s.glassAngle);
+    const pBackHand = glassToWorld(67,  28, s.glassX, s.glassY, s.glassAngle);
+    const pGlassBot = glassToWorld(34,  68, s.glassX, s.glassY, s.glassAngle);
+    const wristCtr  = glassToWorld(58,  76, s.glassX, s.glassY, s.glassAngle);
+
+    const elbowLift = clamp((450 - s.glassY) * 0.36, -50, 140);
+    const elbowCtr  = { x: 925, y: 695 - elbowLift * 0.65 };
+
+    const dx = elbowCtr.x - wristCtr.x;
+    const dy = elbowCtr.y - wristCtr.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / len, uy = dy / len;
+    // Perpendicular unit normal pointing toward upper-right (dorsal edge of forearm)
+    const nx = uy, ny = -ux;
+
+    const wristHalf = 24.0;
+    const midHalf   = 33.0;
+    const elbowHalf = 44.0;
+
+    const wTop = { x: wristCtr.x + nx * wristHalf, y: wristCtr.y + ny * wristHalf };
+    const wBot = { x: wristCtr.x - nx * wristHalf, y: wristCtr.y - ny * wristHalf };
+    const eTop = { x: elbowCtr.x + nx * elbowHalf, y: elbowCtr.y + ny * elbowHalf };
+    const eBot = { x: elbowCtr.x - nx * elbowHalf, y: elbowCtr.y - ny * elbowHalf };
+
+    const midX = lerp(wristCtr.x, elbowCtr.x, 0.48);
+    const midY = lerp(wristCtr.y, elbowCtr.y, 0.48);
+    const cTop = { x: midX + nx * (midHalf + 2), y: midY + ny * (midHalf + 2) };
+    const cBot = { x: midX - nx * (midHalf + 4), y: midY - ny * (midHalf + 4) };
+
+    // Smooth tangent blend points connecting dorsal hand -> wristTop and wristBot -> lower palm heel
+    const backToWristCtrl = {
+      x: lerp(pBackHand.x, wTop.x, 0.55) + nx * 5,
+      y: lerp(pBackHand.y, wTop.y, 0.55) + ny * 5
+    };
+    const wristToHeelCtrl = {
+      x: lerp(wBot.x, pGlassBot.x, 0.52) - nx * 4 - ux * 6,
+      y: lerp(wBot.y, pGlassBot.y, 0.52) - ny * 4 - uy * 6
+    };
+
+    const unifiedArmHandD = [
+      `M ${pGlassTop.x.toFixed(1)} ${pGlassTop.y.toFixed(1)}`,
+      `C ${pKnuckle.x.toFixed(1)} ${pKnuckle.y.toFixed(1)} ${pBackHand.x.toFixed(1)} ${pBackHand.y.toFixed(1)} ${backToWristCtrl.x.toFixed(1)} ${backToWristCtrl.y.toFixed(1)}`,
+      `Q ${wTop.x.toFixed(1)} ${wTop.y.toFixed(1)} ${cTop.x.toFixed(1)} ${cTop.y.toFixed(1)}`,
+      `T ${eTop.x.toFixed(1)} ${eTop.y.toFixed(1)}`,
+      `L ${eBot.x.toFixed(1)} ${eBot.y.toFixed(1)}`,
+      `Q ${cBot.x.toFixed(1)} ${cBot.y.toFixed(1)} ${wBot.x.toFixed(1)} ${wBot.y.toFixed(1)}`,
+      `Q ${wristToHeelCtrl.x.toFixed(1)} ${wristToHeelCtrl.y.toFixed(1)} ${pGlassBot.x.toFixed(1)} ${pGlassBot.y.toFixed(1)}`,
+      `Z`
+    ].join(' ');
+    el.armHandUnified.setAttribute('d', unifiedArmHandD);
+
+    // Align armHandGrad smoothly across the forearm cross-section (lit from upper-right, shaded below!)
+    el.armHandGrad.setAttribute('x1', (midX + nx * 46).toFixed(1));
+    el.armHandGrad.setAttribute('y1', (midY + ny * 46).toFixed(1));
+    el.armHandGrad.setAttribute('x2', (midX - nx * 58).toFixed(1));
+    el.armHandGrad.setAttribute('y2', (midY - ny * 58).toFixed(1));
+
+    el.armHandRimLight.setAttribute(
+      'd',
+      `M ${pKnuckle.x.toFixed(1)} ${pKnuckle.y.toFixed(1)} Q ${pBackHand.x.toFixed(1)} ${pBackHand.y.toFixed(1)} ${backToWristCtrl.x.toFixed(1)} ${backToWristCtrl.y.toFixed(1)} Q ${(wTop.x - nx * 1.5).toFixed(1)} ${(wTop.y - ny * 1.5).toFixed(1)} ${(cTop.x - nx * 1.5).toFixed(1)} ${(cTop.y - ny * 1.5).toFixed(1)} T ${(eTop.x - nx * 1.5).toFixed(1)} ${(eTop.y - ny * 1.5).toFixed(1)}`
+    );
+
+    el.armHandUnderShadow.setAttribute(
+      'd',
+      `M ${(eBot.x + nx * 6).toFixed(1)} ${(eBot.y + ny * 6).toFixed(1)} Q ${(cBot.x + nx * 6).toFixed(1)} ${(cBot.y + ny * 6).toFixed(1)} ${(wBot.x + nx * 5).toFixed(1)} ${(wBot.y + ny * 5).toFixed(1)}`
+    );
+
+    return pourStrength;
+  }
+
+  function updateDustMotes(timeSec, dt) {
+    for (const m of motes) {
+      if (dt > 0) {
+        m.x += (m.vx + Math.sin(timeSec * 0.7 + m.phase) * 2.2) * dt;
+        m.y += (m.vy + Math.cos(timeSec * 0.55 + m.phase) * 1.4) * dt;
+        if (m.x < 140) m.x = 950;
+        if (m.y > 635) m.y = 10;
+      }
+      const twinkle = 0.55 + 0.45 * Math.sin(timeSec * 1.6 + m.phase);
+      m.el.setAttribute('cx', m.x.toFixed(1));
+      m.el.setAttribute('cy', m.y.toFixed(1));
+      m.el.setAttribute('opacity', (m.baseOpacity * twinkle).toFixed(2));
+    }
+  }
+
+  // ---------- Main Animation Loop & Secondary Physics ----------
+  let playing = true;
+  let speedIndex = 1;
+  const speeds = [0.5, 1.0, 1.5];
+  const moods = [
+    { key: 'morning',  label: 'Morning' },
+    { key: 'golden',   label: 'Golden' },
+    { key: 'bluehour', label: 'Blue Hour' }
+  ];
+  let moodIndex = 0;
+
+  let cycleTime = 0.25;
+  let wallTime = 0;
+  let lastTimestamp = null;
+  let scrubbing = false;
+
+  let sloshAngle = 0;
+  let sloshVel = 0;
+  let waveEnergy = 0.6;
+  let prevGlassAngle = 4.0;
+  let prevGlassX = 645;
+  let prevGlassVelX = 0;
+  let prevHeadTilt = 0;
+  let hairLag = 0;
+  let hairLagVel = 0;
+
+  function stepFrame(dt, isScrub) {
+    const s = evaluateChoreography(cycleTime);
+
+    if (isScrub) {
+      const sPrev = evaluateChoreography((cycleTime - 0.05 + CYCLE_DURATION) % CYCLE_DURATION);
+      const dAng = s.glassAngle - sPrev.glassAngle;
+      sloshAngle = clamp(dAng * 1.15, -13, 13);
+      sloshVel = 0;
+      waveEnergy = clamp(0.45 + Math.abs(dAng) * 0.4, 0.45, 2.8);
+      hairLag = clamp((s.headTilt - sPrev.headTilt) * 1.2, -5, 5);
+    } else if (dt > 0) {
+      const safeDt = Math.min(dt, 0.04);
+      const angVel = (s.glassAngle - prevGlassAngle) / safeDt;
+      const linVelX = (s.glassX - prevGlassX) / safeDt;
+      const linAccX = (linVelX - prevGlassVelX) / safeDt;
+
+      const sloshDrive = clamp(angVel * 0.32 - linAccX * 0.012, -260, 260);
+      const sloshAcc = -34.0 * sloshAngle - 4.3 * sloshVel + sloshDrive;
+      sloshVel += sloshAcc * safeDt;
+      sloshAngle = clamp(sloshAngle + sloshVel * safeDt, -16, 16);
+
+      const targetWave = clamp(0.42 + Math.abs(sloshVel) * 0.03 + Math.abs(sloshAngle) * 0.13, 0.42, 3.0);
+      waveEnergy = lerp(waveEnergy, targetWave, clamp(safeDt * 4.5, 0, 1));
+
+      const headVel = (s.headTilt - prevHeadTilt) / safeDt;
+      const hairAcc = -28 * hairLag - 5.6 * hairLagVel - headVel * 0.48;
+      hairLagVel += hairAcc * safeDt;
+      hairLag = clamp(hairLag + hairLagVel * safeDt, -6, 6);
+
+      prevGlassAngle = s.glassAngle;
+      prevGlassX = s.glassX;
+      prevGlassVelX = linVelX;
+      prevHeadTilt = s.headTilt;
+    }
+
+    updateCharacter(s, hairLag);
+    const pourStrength = updateGlassAndFluid(s, wallTime, isScrub ? 0 : dt, sloshAngle, waveEnergy);
+    updateDustMotes(wallTime, isScrub ? 0 : dt);
+    soundEngine.update(cycleTime, pourStrength, Math.abs(sloshAngle) / 10, s.contactBlend);
+
+    el.phaseLabel.textContent = s.phase;
+    if (!scrubbing) {
+      el.scrubber.value = cycleTime.toFixed(2);
+    }
+  }
+
+  function animate(timestamp) {
+    if (lastTimestamp === null) lastTimestamp = timestamp;
+    const rawDt = Math.min((timestamp - lastTimestamp) / 1000, 0.06);
+    lastTimestamp = timestamp;
+
+    const scaledDt = playing && !scrubbing ? rawDt * speeds[speedIndex] : 0;
+    wallTime += rawDt;
+
+    if (playing && !scrubbing) {
+      cycleTime += scaledDt;
+      if (cycleTime >= CYCLE_DURATION) {
+        cycleTime -= CYCLE_DURATION;
+        const s0 = evaluateChoreography(cycleTime);
+        prevGlassAngle = s0.glassAngle;
+        prevGlassX = s0.glassX;
+        prevGlassVelX = 0;
+      }
+      stepFrame(scaledDt, false);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // ---------- Controls & Keyboard Shortcuts ----------
+  function setPlaying(next) {
+    playing = next;
+    el.pauseIcon.style.display = playing ? '' : 'none';
+    el.playIcon.style.display = playing ? 'none' : '';
+  }
+
+  el.playPauseBtn.addEventListener('click', () => setPlaying(!playing));
+
+  el.sipBtn.addEventListener('click', () => {
+    cycleTime = 1.05;
+    const s = evaluateChoreography(cycleTime);
+    prevGlassAngle = s.glassAngle;
+    prevGlassX = s.glassX;
+    prevGlassVelX = 0;
+    setPlaying(true);
+    stepFrame(0, true);
+  });
+
+  el.scrubber.addEventListener('pointerdown', () => { scrubbing = true; });
+  window.addEventListener('pointerup', () => {
+    if (scrubbing) {
+      scrubbing = false;
+      const s = evaluateChoreography(cycleTime);
+      prevGlassAngle = s.glassAngle;
+      prevGlassX = s.glassX;
+      prevGlassVelX = 0;
+    }
+  });
+  el.scrubber.addEventListener('input', (e) => {
+    cycleTime = parseFloat(e.target.value);
+    wallTime += 0.03;
+    stepFrame(0, true);
+  });
+
+  el.speedBtn.addEventListener('click', () => {
+    speedIndex = (speedIndex + 1) % speeds.length;
+    el.speedBtn.textContent = `${speeds[speedIndex]}×`;
+  });
+
+  function cycleMood() {
+    moodIndex = (moodIndex + 1) % moods.length;
+    document.body.setAttribute('data-mood', moods[moodIndex].key);
+    el.moodBtn.textContent = moods[moodIndex].label;
+  }
+  el.moodBtn.addEventListener('click', cycleMood);
+  el.soundBtn.addEventListener('click', () => soundEngine.toggle());
+
+  let hudVisible = true;
+  function toggleHud() {
+    hudVisible = !hudVisible;
+    el.hud.classList.toggle('hidden', !hudVisible);
+    el.toggleHudBtn.textContent = hudVisible ? 'Controls · H' : 'Show · H';
+  }
+  el.toggleHudBtn.addEventListener('click', toggleHud);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === 'r' || e.key === 'R') { el.sipBtn.click(); }
+    else if (e.key === 'l' || e.key === 'L') { cycleMood(); }
+    else if (e.key === 'm' || e.key === 'M') { soundEngine.toggle(); }
+    else if (e.key === 'h' || e.key === 'H') { toggleHud(); }
+  });
+
+  // Optional URL query ?t=3.25&mood=golden for instant frame preview
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('mood')) {
+    const m = params.get('mood');
+    const idx = moods.findIndex(x => x.key === m);
+    if (idx >= 0) {
+      moodIndex = idx;
+      document.body.setAttribute('data-mood', m);
+      el.moodBtn.textContent = moods[idx].label;
+    }
+  }
+  if (params.has('t')) {
+    cycleTime = clamp(parseFloat(params.get('t')) || 0, 0, CYCLE_DURATION);
+    setPlaying(false);
+  }
+
+  stepFrame(0, true);
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
