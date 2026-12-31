@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year's Eve Fireworks — Hello 2027</title>
+  <style>
+    :root {
+      --gold: #f6d98a;
+      --gold-deep: #c9a24a;
+      --ink: #070b18;
+      --panel: rgba(8, 12, 28, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink);
+      color: #f4efe4;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .brand {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: rgba(246, 217, 138, 0.78);
+      text-shadow: 0 0 18px rgba(246, 217, 138, 0.35);
+    }
+
+    .brand strong {
+      display: block;
+      margin-top: 8px;
+      letter-spacing: 0.18em;
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff8e8;
+    }
+
+    .hint {
+      position: absolute;
+      left: 50%;
+      bottom: 142px;
+      transform: translateX(-50%);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(244, 239, 228, 0.62);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.4s ease;
+    }
+
+    .hint.hidden {
+      opacity: 0;
+    }
+
+    .controls {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(246, 217, 138, 0.55);
+      background: linear-gradient(180deg, rgba(42, 32, 12, 0.92), rgba(18, 14, 8, 0.92));
+      color: var(--gold);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.35),
+        0 10px 30px rgba(0, 0, 0, 0.35),
+        0 0 24px rgba(246, 217, 138, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.35),
+        0 12px 34px rgba(0, 0, 0, 0.4),
+        0 0 32px rgba(246, 217, 138, 0.32);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .banner {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(255, 236, 186, 0.0);
+      text-shadow: 0 0 20px rgba(255, 214, 120, 0.0);
+      transition: color 0.4s ease, text-shadow 0.4s ease;
+    }
+
+    .banner.show {
+      color: rgba(255, 236, 186, 0.92);
+      text-shadow: 0 0 24px rgba(255, 214, 120, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="hud">
+    <div class="brand">New Year's Eve<strong>Fireworks</strong></div>
+    <div class="banner" id="banner">Grand Finale</div>
+    <div class="hint" id="hint">Click the sky to launch a rocket</div>
+    <div class="controls">
+      <button id="finale" type="button">Grand Finale</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("sky");
+      const ctx = canvas.getContext("2d");
+      const finaleBtn = document.getElementById("finale");
+      const hint = document.getElementById("hint");
+      const banner = document.getElementById("banner");
+
+      const PALETTE = [
+        "#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0",
+        "#f72585", "#b5179e", "#ff9f1c", "#ffffff",
+        "#80ffdb", "#f15bb5", "#fee440", "#00bbf9"
+      ];
+
+      let W = 0;
+      let H = 0;
+      let dpr = 1;
+      let stars = [];
+      let skyline = [];
+      let rockets = [];
+      let particles = [];
+      let sparks = [];
+      let finaleLock = false;
+      let firstLaunch = false;
+      let audioCtx = null;
+      let lastTs = 0;
+      let frameDt = 1;
+      let skyFade = 0.28;
+      let textPhase = false;
+
+      const GRAVITY = 0.045;
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seedStars();
+        buildSkyline();
+        paintSky(true);
+      }
+
+      function seedStars() {
+        const count = Math.floor((W * H) / 4200);
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.78,
+          r: rand(0.4, 1.5),
+          a: rand(0.25, 0.95),
+          tw: rand(0.008, 0.03),
+          p: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function buildSkyline() {
+        skyline = [];
+        let x = -20;
+        while (x < W + 40) {
+          const w = rand(28, 78);
+          const h = rand(H * 0.08, H * 0.22);
+          const windows = [];
+          const cols = Math.max(2, Math.floor(w / 12));
+          const rows = Math.max(2, Math.floor(h / 16));
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (Math.random() > 0.45) {
+                windows.push({
+                  x: 6 + c * 12,
+                  y: 10 + r * 16,
+                  on: Math.random() > 0.25
+                });
+              }
+            }
+          }
+          skyline.push({ x, w, h, windows, tone: rand(8, 18) });
+          x += w + rand(4, 14);
+        }
+      }
+
+      function paintSky(full) {
+        if (full) {
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#030614");
+          g.addColorStop(0.45, "#0a1230");
+          g.addColorStop(0.78, "#16102a");
+          g.addColorStop(1, "#1c1224");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          ctx.fillStyle = `rgba(5, 8, 20, ${skyFade})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      function drawStars(t) {
+        for (const s of stars) {
+          const a = s.a * (0.65 + 0.35 * Math.sin(t * s.tw + s.p));
+          ctx.fillStyle = `rgba(255, 248, 230, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const moonX = W * 0.82;
+        const moonY = H * 0.16;
+        const moon = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 46);
+        moon.addColorStop(0, "rgba(255, 248, 220, 0.95)");
+        moon.addColorStop(0.45, "rgba(255, 236, 180, 0.28)");
+        moon.addColorStop(1, "rgba(255, 236, 180, 0)");
+        ctx.fillStyle = moon;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f4ecd4";
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawSkyline() {
+        const base = H;
+        ctx.fillStyle = "#070910";
+        ctx.fillRect(0, H * 0.86, W, H * 0.14);
+
+        for (const b of skyline) {
+          ctx.fillStyle = `rgb(${b.tone}, ${b.tone + 2}, ${b.tone + 8})`;
+          ctx.fillRect(b.x, base - b.h, b.w, b.h);
+          for (const win of b.windows) {
+            ctx.fillStyle = win.on ? "rgba(255, 214, 120, 0.55)" : "rgba(40, 48, 70, 0.7)";
+            ctx.fillRect(b.x + win.x, base - b.h + win.y, 5, 7);
+          }
+        }
+
+        const glow = ctx.createLinearGradient(0, H * 0.78, 0, H);
+        glow.addColorStop(0, "rgba(255, 170, 70, 0)");
+        glow.addColorStop(1, "rgba(255, 140, 50, 0.08)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, H * 0.78, W, H * 0.22);
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function playLaunch() {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, t);
+        osc.frequency.exponentialRampToValueAtTime(520, t + 0.28);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.03, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      }
+
+      function playBoom(big) {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const bufferSize = audioCtx.sampleRate * (big ? 0.45 : 0.28);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.6);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(big ? 900 : 1400, t);
+        filter.frequency.exponentialRampToValueAtTime(180, t + (big ? 0.4 : 0.25));
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(big ? 0.18 : 0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 0.45 : 0.28));
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start(t);
+      }
+
+      class Rocket {
+        constructor(targetX, targetY, options = {}) {
+          this.x = options.x ?? clamp(targetX + rand(-40, 40), 30, W - 30);
+          this.y = H + 8;
+          this.tx = targetX;
+          this.ty = targetY;
+          this.color = options.color || pick(PALETTE);
+          this.speed = options.speed || rand(9.5, 12.5);
+          this.onExplode = options.onExplode || null;
+          this.trailHue = this.color;
+          this.alive = true;
+          const dx = this.tx - this.x;
+          const dy = this.ty - this.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          this.vx = (dx / dist) * this.speed;
+          this.vy = (dy / dist) * this.speed;
+          playLaunch();
+        }
+
+        update() {
+          this.x += this.vx * frameDt;
+          this.y += this.vy * frameDt;
+          this.vy += 0.012 * frameDt;
+          this.vx *= Math.pow(0.995, frameDt);
+          this.vy *= Math.pow(0.995, frameDt);
+
+          if (!textPhase || Math.random() > 0.35) {
+            sparks.push({
+              x: this.x + rand(-1.2, 1.2),
+              y: this.y + rand(2, 6),
+              vx: rand(-0.4, 0.4),
+              vy: rand(0.6, 1.8),
+              life: rand(12, 22),
+              max: 22,
+              color: this.trailHue,
+              size: rand(1.1, 2.2)
+            });
+          }
+
+          const reached = this.y <= this.ty || this.vy >= -0.4;
+          if (reached) {
+            this.alive = false;
+            if (this.onExplode) this.onExplode(this.x, this.y, this.color);
+            else explode(this.x, this.y, this.color);
+          }
+        }
+
+        draw() {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = this.color;
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#fff6d8";
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      class Particle {
+        constructor(opts) {
+          this.x = opts.x;
+          this.y = opts.y;
+          this.vx = opts.vx;
+          this.vy = opts.vy;
+          this.color = opts.color;
+          this.life = opts.life;
+          this.max = opts.life;
+          this.size = opts.size;
+          this.gravity = opts.gravity ?? GRAVITY;
+          this.drag = opts.drag ?? 0.975;
+          this.target = opts.target || null;
+          this.hold = !!opts.hold;
+          this.sparkle = !!opts.sparkle;
+          this.glow = opts.glow ?? 10;
+          this.formed = false;
+        }
+
+        update() {
+          if (this.target && !this.formed) {
+            const dx = this.target.x - this.x;
+            const dy = this.target.y - this.y;
+            this.vx += dx * 0.055 * frameDt;
+            this.vy += dy * 0.055 * frameDt;
+            this.vx *= Math.pow(0.82, frameDt);
+            this.vy *= Math.pow(0.82, frameDt);
+            if (dx * dx + dy * dy < 3.2) {
+              this.formed = true;
+              this.vx = 0;
+              this.vy = 0;
+            }
+            this.x += this.vx * frameDt;
+            this.y += this.vy * frameDt;
+            return;
+          }
+
+          if (this.hold && this.formed) {
+            this.x = this.target.x + Math.sin(performance.now() * 0.006 + this.target.x) * 0.25;
+            this.y = this.target.y + Math.cos(performance.now() * 0.005 + this.target.y) * 0.25;
+            return;
+          }
+
+          this.vy += this.gravity * frameDt;
+          this.vx *= Math.pow(this.drag, frameDt);
+          this.vy *= Math.pow(this.drag, frameDt);
+          this.x += this.vx * frameDt;
+          this.y += this.vy * frameDt;
+          this.life -= frameDt;
+        }
+
+        draw() {
+          const t = Math.max(this.life / this.max, 0);
+          const alpha = this.hold && this.formed ? 0.95 : t;
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = this.color;
+          const flicker = this.sparkle && !this.hold && Math.random() > 0.55 ? 1.6 : 1;
+          const radius = this.size * flicker;
+          ctx.globalAlpha = alpha * 0.28;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, radius * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function explode(x, y, color, count) {
+        playBoom(false);
+        const n = count || Math.floor(rand(90, 140));
+        const secondary = pick(PALETTE);
+        for (let i = 0; i < n; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const speed = rand(1.2, 7.4) * (Math.random() > 0.85 ? 1.35 : 1);
+          const hueMix = Math.random() > 0.72 ? secondary : color;
+          particles.push(new Particle({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: Math.random() > 0.9 ? "#ffffff" : hueMix,
+            life: rand(55, 110),
+            size: rand(1.3, 2.8),
+            gravity: rand(0.035, 0.06),
+            drag: rand(0.968, 0.984),
+            sparkle: Math.random() > 0.7,
+            glow: rand(8, 16)
+          }));
+        }
+
+        for (let i = 0; i < 18; i++) {
+          const angle = rand(0, Math.PI * 2);
+          particles.push(new Particle({
+            x,
+            y,
+            vx: Math.cos(angle) * rand(0.4, 2.2),
+            vy: Math.sin(angle) * rand(0.4, 2.2),
+            color: "#fff4cc",
+            life: rand(18, 36),
+            size: rand(1.6, 3.2),
+            gravity: 0.02,
+            drag: 0.96,
+            glow: 18
+          }));
+        }
+      }
+
+      function launchAt(x, y) {
+        const targetY = clamp(y, H * 0.12, H * 0.62);
+        const targetX = clamp(x, 40, W - 40);
+        rockets.push(new Rocket(targetX, targetY));
+        if (!firstLaunch) {
+          firstLaunch = true;
+          hint.classList.add("hidden");
+        }
+      }
+
+      function sampleTextPoints() {
+        const off = document.createElement("canvas");
+        off.width = W;
+        off.height = H;
+        const octx = off.getContext("2d");
+        const twoLines = W < 900;
+        const lines = twoLines ? ["HELLO", "2027"] : ["HELLO 2027"];
+        let size = twoLines ? Math.floor(W * 0.18) : Math.floor(W * 0.105);
+        octx.textAlign = "center";
+        octx.textBaseline = "middle";
+        octx.fillStyle = "#fff";
+        octx.letterSpacing = "0.08em";
+
+        const fit = () => {
+          octx.font = `700 ${size}px "Avenir Next", "Segoe UI", sans-serif`;
+          return Math.max(...lines.map((line) => octx.measureText(line).width));
+        };
+
+        while (fit() > W * 0.88 && size > 28) size -= 2;
+
+        const lineGap = size * 1.12;
+        const startY = H * 0.34 - ((lines.length - 1) * lineGap) / 2;
+        lines.forEach((line, i) => octx.fillText(line, W / 2, startY + i * lineGap));
+
+        const img = octx.getImageData(0, 0, W, H).data;
+        let step = W < 700 ? 4 : 5;
+        const collect = (gap) => {
+          const pts = [];
+          for (let y = 0; y < H; y += gap) {
+            for (let x = 0; x < W; x += gap) {
+              const a = img[(y * W + x) * 4 + 3];
+              if (a > 140) pts.push({ x, y });
+            }
+          }
+          return pts;
+        };
+        let points = collect(step);
+        while (points.length > 1600 && step < 9) {
+          step += 1;
+          points = collect(step);
+        }
+        return points;
+      }
+
+      function clusterPoints(points, clusterSize) {
+        const sorted = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+        const clusters = [];
+        for (let i = 0; i < sorted.length; i += clusterSize) {
+          const group = sorted.slice(i, i + clusterSize);
+          const cx = group.reduce((s, p) => s + p.x, 0) / group.length;
+          const cy = group.reduce((s, p) => s + p.y, 0) / group.length;
+          clusters.push({ cx, cy, points: group });
+        }
+        return clusters;
+      }
+
+      function spawnTextBurst(cluster) {
+        playBoom(true);
+        const colors = ["#ffe08a", "#fff6d0", "#ffd166", "#ffffff", "#ffcf70"];
+        cluster.points.forEach((p, i) => {
+          const angle = rand(0, Math.PI * 2);
+          const speed = rand(2.2, 5.8);
+          particles.push(new Particle({
+            x: cluster.cx,
+            y: cluster.cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: colors[i % colors.length],
+            life: 280,
+            size: rand(1.35, 2.05),
+            target: p,
+            hold: true,
+            sparkle: false,
+            glow: 16
+          }));
+        });
+      }
+
+      function wait(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function waitUntil(predicate, timeout) {
+        const start = performance.now();
+        while (performance.now() - start < timeout) {
+          if (predicate()) return true;
+          await wait(80);
+        }
+        return false;
+      }
+
+      async function runGrandFinale() {
+        if (finaleLock) return;
+        finaleLock = true;
+        finaleBtn.disabled = true;
+        banner.classList.add("show");
+        hint.classList.add("hidden");
+        ensureAudio();
+
+        const barrage = 18;
+        for (let i = 0; i < barrage; i++) {
+          const x = rand(W * 0.12, W * 0.88);
+          const y = rand(H * 0.14, H * 0.48);
+          rockets.push(new Rocket(x, y, { speed: rand(10, 13.5) }));
+          await wait(rand(110, 190));
+        }
+
+        await waitUntil(() => rockets.length === 0, 7000);
+        await wait(900);
+        skyFade = 0.58;
+        textPhase = true;
+
+        const points = sampleTextPoints();
+        const clusters = clusterPoints(points, W < 700 ? 26 : 34);
+        for (let i = 0; i < clusters.length; i++) {
+          const c = clusters[i];
+          rockets.push(new Rocket(c.cx, c.cy, {
+            x: clamp(c.cx + rand(-30, 30), 24, W - 24),
+            speed: rand(12, 14.5),
+            color: "#ffe08a",
+            onExplode: () => spawnTextBurst(c)
+          }));
+          await wait(55);
+        }
+
+        await waitUntil(() => {
+          const held = particles.filter((p) => p.hold);
+          return rockets.length === 0 && held.length > 0 && held.every((p) => p.formed);
+        }, 7000);
+
+        await wait(7000);
+
+        for (const p of particles) {
+          if (p.hold) {
+            p.hold = false;
+            p.target = null;
+            p.formed = false;
+            p.gravity = rand(0.03, 0.055);
+            p.drag = 0.98;
+            p.vx = rand(-1.2, 1.2);
+            p.vy = rand(-0.4, 1.4);
+            p.life = rand(55, 95);
+            p.max = p.life;
+          }
+        }
+
+        await wait(900);
+        textPhase = false;
+        skyFade = 0.28;
+
+        for (let i = 0; i < 10; i++) {
+          rockets.push(new Rocket(rand(W * 0.1, W * 0.9), rand(H * 0.16, H * 0.5)));
+          await wait(120);
+        }
+
+        await wait(1600);
+        banner.classList.remove("show");
+        finaleBtn.disabled = false;
+        finaleLock = false;
+      }
+
+      function updateSparks() {
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx * frameDt;
+          s.y += s.vy * frameDt;
+          s.vy += 0.03 * frameDt;
+          s.life -= frameDt;
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+      }
+
+      function drawSparks() {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const s of sparks) {
+          ctx.globalAlpha = s.life / s.max;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function frame(ts) {
+        const t = ts || 0;
+        frameDt = lastTs ? Math.min(2.4, (t - lastTs) / 16.666) : 1;
+        lastTs = t;
+        paintSky(false);
+        drawStars(t);
+        drawSkyline();
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          rockets[i].update();
+          if (rockets[i].alive) rockets[i].draw();
+          else rockets.splice(i, 1);
+        }
+
+        updateSparks();
+        drawSparks();
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.update();
+          if (p.life <= 0 || p.y > H + 20) particles.splice(i, 1);
+          else p.draw();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.target !== canvas) return;
+        ensureAudio();
+        launchAt(e.clientX, e.clientY);
+      });
+
+      finaleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        runGrandFinale();
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
