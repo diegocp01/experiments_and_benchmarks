@@ -1,0 +1,16 @@
+{
+  "name": "enterprise-cvn-65",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}
